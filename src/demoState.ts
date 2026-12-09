@@ -3,11 +3,13 @@
 // only. Nothing is sent anywhere. "Reset demo" puts it back to the start.
 
 import { useSyncExternalStore } from 'react'
+import type { Role } from './roles'
 
 export type DemoState = {
   version: number
   lifetimePoints: number // counts toward level, never goes down
   walletPoints: number // spendable in the store
+  role: Role // who the demo is "viewing as"
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -17,6 +19,7 @@ const startingState: DemoState = {
   version: VERSION,
   lifetimePoints: 0,
   walletPoints: 0,
+  role: 'teen',
 }
 
 function load(): DemoState {

@@ -35,6 +35,16 @@ children's information, ever.**
   approvers (no logos). Sponsors are made-up businesses.
 - Photos are illustrations of activities only: wide shots, no faces, no names.
 
+## App structure
+- `src/roles.ts`: the 4 roles, their sample person, and each role's bottom tabs
+  (Teen: Explore/Map/Check in/Store/Me · Parent: My kids/Events/Photos ·
+  Host: My events/Submit/Live code · Approver: To approve/Safety).
+- The "Viewing as" button (top right) opens a bottom sheet to switch role. Reset demo lives
+  in the same sheet. The chosen role is remembered on reload; reset goes back to Teen.
+- Role colors: Teen lime, Parent sky blue, Host pink, Approver violet.
+- Icons are drawn in code (`src/components/Icon.tsx`), not emoji.
+- Unbuilt tabs show `src/screens/Placeholder.tsx` ("built in Step N").
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -51,8 +61,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
 ## Build steps
 - [x] 0. Setup: project, CLAUDE.md, demo memory + Reset demo
 - [x] GitHub account (CommunityCool/community-cool) + publish workflow (.github/workflows/deploy.yml)
-- [ ] GitHub Pages switched on → https://communitycool.github.io/community-cool/
-- [ ] 1. App shell (tabs, role switcher, demo tag)
+- [x] GitHub Pages switched on → https://communitycool.github.io/community-cool/
+- [x] 1. App shell (tabs, role switcher, demo tag)
 - [ ] 2. Fake data + Explore list with filters
 - [ ] 3. Event page (I'm going, counts, host photos, reactions)
 - [ ] 4. Map view

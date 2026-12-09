@@ -1,70 +1,49 @@
 import { useState } from 'react'
 import { currentCommunity } from './community/sun-prairie'
-import { resetDemo, updateDemo, useDemo } from './demoState'
+import { updateDemo, useDemo } from './demoState'
+import { roles, tabsByRole, type Role, type TabId } from './roles'
+import { Icon } from './components/Icon'
+import { RoleSheet } from './components/RoleSheet'
+import { TabBar } from './components/TabBar'
+import { Placeholder } from './screens/Placeholder'
 
 export default function App() {
   const demo = useDemo()
-  const [confirmReset, setConfirmReset] = useState(false)
+  const tabs = tabsByRole[demo.role]
+  const [tabId, setTabId] = useState<TabId>(tabs[0].id)
+  const [sheetOpen, setSheetOpen] = useState(false)
+
+  const tab = tabs.find((t) => t.id === tabId) ?? tabs[0]
+  const role = roles.find((r) => r.id === demo.role)!
+
+  function pickRole(r: Role) {
+    updateDemo((s) => ({ ...s, role: r }))
+    setTabId(tabsByRole[r][0].id)
+    setSheetOpen(false)
+  }
 
   return (
     <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <span className="logo">Community <span className="accent">Cool</span></span>
+          <span className="city">{currentCommunity.name}, {currentCommunity.state}</span>
+        </div>
+        <button className={'viewing ' + demo.role} onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
+          <small>Viewing as</small>
+          <span>{role.label} <Icon name="chevron" size={16} /></span>
+        </button>
+      </header>
       <div className="demo-tag">SAMPLE DATA — DEMO ONLY</div>
 
-      <header className="hero">
-        <h1>
-          Community <span className="accent">Cool</span>
-        </h1>
-        <p className="sub">
-          {currentCommunity.name}, {currentCommunity.state}
-        </p>
-      </header>
+      <main className="screen" key={demo.role + tab.id}>
+        <Placeholder tab={tab} />
+      </main>
 
-      <section className="card">
-        <p className="label">Setup check</p>
-        <p className="big">{demo.walletPoints} pts</p>
-        <button
-          className="btn primary"
-          onClick={() =>
-            updateDemo((s) => ({
-              ...s,
-              walletPoints: s.walletPoints + 50,
-              lifetimePoints: s.lifetimePoints + 50,
-            }))
-          }
-        >
-          + 50 test points
-        </button>
-        <p className="hint">
-          Tap it, then reload the page: the points stay. “Reset demo” sets
-          them back to zero.
-        </p>
-      </section>
+      <TabBar tabs={tabs} active={tab.id} onPick={setTabId} />
 
-      <button className="btn ghost" onClick={() => setConfirmReset(true)}>
-        Reset demo
-      </button>
-
-      {confirmReset && (
-        <div className="overlay" role="dialog" aria-modal="true">
-          <div className="dialog">
-            <h2>Reset the demo?</h2>
-            <p>All points, check-ins and prizes go back to the start.</p>
-            <div className="row">
-              <button className="btn ghost" onClick={() => setConfirmReset(false)}>
-                Cancel
-              </button>
-              <button
-                className="btn danger"
-                onClick={() => {
-                  resetDemo()
-                  setConfirmReset(false)
-                }}
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-        </div>
+      {sheetOpen && (
+        <RoleSheet current={demo.role} onPick={pickRole} onClose={() => setSheetOpen(false)} />
       )}
     </div>
   )
