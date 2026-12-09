@@ -1,0 +1,69 @@
+# Community Cool — project decisions
+
+## What this is
+A clickable **demo** web app to win buy-in from the Sun Prairie (WI) school
+district, city, and sponsors. Teens find local public events, check in,
+earn points, level up, and redeem prizes. **Fake sample data only. No real
+children's information, ever.**
+
+## Working with the owner
+- The owner has never coded. Explain steps in plain language.
+- Build in small pieces and show each one working (phone-size screenshots,
+  later the live link) before moving on.
+- Keep this file updated with every decision.
+
+## Tech decisions
+- React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
+- `base: './'` in vite.config.ts lets the same build work on GitHub Pages and inside Capacitor (iPhone/Android wrapper later; Capacitor `webDir` = `dist`).
+- No server for the demo. State lives on the device (localStorage) in `src/demoState.ts`.
+  A "Reset demo" button returns it to the starting point. Bump `VERSION` there if the state shape changes.
+- Multi-city ready: city-specific settings live in `src/community/<city>.ts`.
+  Sun Prairie is first (`src/community/sun-prairie.ts`).
+- Points/levels numbers live only in `src/rules.ts`.
+- Hosting: GitHub (code) + GitHub Pages (https demo link). claude.ai artifact
+  links can't be used: they block map images and GPS.
+- Map: real OpenStreetMap via Leaflet, with OSM attribution shown.
+
+## Demo decisions (from the owner)
+- Shown with a web link opened on phones.
+- A "Viewing as:" role switcher (Teen / Parent / Host / Approver), with no passwords.
+- Check-in defaults to a "Pretend I'm at the event" button. There's an option for real phone GPS.
+- Look: dark-mode-first, bright and sporty, preteen/teen style (Snapchat/TikTok/Instagram
+  patterns). Near-black background, lime + pink + violet accents, Outfit font,
+  bottom tab bar, story-style rings, progress rings, small celebratory animations.
+- A "SAMPLE DATA — DEMO ONLY" tag is always visible. Real orgs are named only as
+  approvers (no logos). Sponsors are made-up businesses.
+- Photos are illustrations of activities only: wide shots, no faces, no names.
+
+## Starting rules (src/rules.ts)
+Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
+daily max 200 · one check-in per event · within 150 m during event hours.
+8 levels from Rookie to Local Legend. Level (lifetime points) never goes down;
+the wallet is spendable.
+
+## Safety rules (must hold everywhere)
+No chat, comments, or DMs. Only approved hosts post photos; kids can't post.
+Positive-only reactions (🔥 👏 ❤️ "I want to go!"). Kids are never named or
+tagged in photos. Parents choose a photo setting, and any parent can request
+removal. Show counts only, never names, for who's going or checked in. Teen
+profiles are minimal. Admins can remove content and suspend accounts.
+
+## Build steps
+- [x] 0. Setup: project, CLAUDE.md, demo memory + Reset demo
+- [ ] GitHub account + GitHub Pages link
+- [ ] 1. App shell (tabs, role switcher, demo tag)
+- [ ] 2. Fake data + Explore list with filters
+- [ ] 3. Event page (I'm going, counts, host photos, reactions)
+- [ ] 4. Map view
+- [ ] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
+- [ ] 6. Points & levels, minimal profile
+- [ ] 7. Store & redeem (pickup ticket / QR coupon)
+- [ ] 8. Parent view (approve, photo setting, removal request, chaperone)
+- [ ] 9. Host view (submit event, rotating code, photo upload guidance)
+- [ ] 10. Approver/admin view (queues, remove content, suspend)
+- [ ] 11. Polish, go live, meeting demo script
+
+## Later / undecided (do NOT build yet)
+Parent-approved friends list · preset quick messages · monthly attendance
+bonus · real accounts with real kids (needs COPPA parental consent + a
+legal/privacy review) · real sponsors · App Store release.
