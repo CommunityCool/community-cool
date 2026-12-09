@@ -1,0 +1,130 @@
+import { useEffect, useRef } from 'react'
+import { categoryById } from '../data/categories'
+import { placeById } from '../data/places'
+import { hostById } from '../data/hosts'
+import { baseCount, photosFor } from '../data/photos'
+import { currentCommunity } from '../community/sun-prairie'
+import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
+import { updateDemo, useDemo } from '../demoState'
+import { CategoryArt } from '../components/CategoryArt'
+import { PhotoArt } from '../components/PhotoArt'
+import { Icon } from '../components/Icon'
+
+// Positive reactions only. There is no "dislike" anywhere in the app.
+const eventReactions = [
+  { kind: 'fire', label: '🔥' },
+  { kind: 'clap', label: '👏' },
+  { kind: 'love', label: '❤️' },
+  { kind: 'want', label: 'I want to go!' },
+]
+const photoReactions = eventReactions.slice(0, 3)
+
+function Reactions({ id, options }: { id: string; options: typeof eventReactions }) {
+  const demo = useDemo()
+  const mine = demo.reactions[id] ?? []
+  const toggle = (kind: string) =>
+    updateDemo((s) => {
+      const cur = s.reactions[id] ?? []
+      const next = cur.includes(kind) ? cur.filter((k) => k !== kind) : [...cur, kind]
+      return { ...s, reactions: { ...s.reactions, [id]: next } }
+    })
+  return (
+    <div className="reactions" role="group" aria-label="Reactions">
+      {options.map((r) => {
+        const on = mine.includes(r.kind)
+        return (
+          <button key={r.kind} className={'react' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggle(r.kind)}>
+            <span>{r.label}</span>
+            <strong>{baseCount(id, r.kind) + (on ? 1 : 0)}</strong>
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; onBack: () => void; onCheckIn: () => void }) {
+  const demo = useDemo()
+  const top = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    top.current?.scrollTo(0, 0)
+  }, [e.id])
+
+  const now = new Date()
+  const live = isLive(e, now)
+  const cat = categoryById[e.category]
+  const place = placeById[e.placeId]
+  const host = hostById[e.hostId]
+  const approver = currentCommunity.approvers.find((a) => a.id === e.approverId)
+  const imGoing = demo.going.includes(e.id)
+  const goingCount = e.going + (imGoing ? 1 : 0)
+  const photos = photosFor(e, live)
+  const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' +
+    encodeURIComponent(`${place.name}, ${place.address}, ${currentCommunity.name}, ${currentCommunity.state}`)
+
+  const toggleGoing = () =>
+    updateDemo((s) => ({
+      ...s,
+      going: s.going.includes(e.id) ? s.going.filter((x) => x !== e.id) : [...s.going, e.id],
+    }))
+
+  return (
+    <div className="event-page" ref={top} role="dialog" aria-modal="true" aria-label={e.title}>
+      <div className="ep-hero">
+        <CategoryArt category={e.category} scene={e.scene} />
+        <button className="back" onClick={onBack} aria-label="Back"><Icon name="back" /></button>
+        <span className="pill" style={{ background: cat.color }}>{cat.label}</span>
+        {live && <span className="pill live">LIVE</span>}
+      </div>
+
+      <div className="ep-body">
+        <p className="ep-when">{live ? 'Happening now' : dayLabel(e.start, now)} · {timeRange(e)}</p>
+        <h1 className="ep-title">{e.title}</h1>
+
+        <div className="stats">
+          {live && (
+            <div className="stat"><strong>{e.checkedIn}</strong><span>checked in</span></div>
+          )}
+          <div className="stat"><strong>{goingCount}</strong><span>going</span></div>
+        </div>
+        <p className="fine"><Icon name="shield" size={14} /> Only numbers are shown, never names.</p>
+
+        <div className="ep-actions">
+          {live && (
+            <button className="btn primary big" onClick={onCheckIn}><Icon name="check" /> Check in</button>
+          )}
+          <button className={'btn big ' + (imGoing ? 'going-on' : live ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}>
+            {imGoing ? <><Icon name="check" /> You’re going</> : 'I’m going'}
+          </button>
+        </div>
+
+        <Reactions id={e.id} options={eventReactions} />
+
+        <ul className="facts">
+          <li><Icon name="calendar" size={20} /><div><strong>{e.start.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</strong><span>{timeRange(e)}</span></div></li>
+          <li><Icon name="pin" size={20} /><div><strong>{place.name}</strong><span>{place.address}, {currentCommunity.name} · <a href={mapsUrl} target="_blank" rel="noopener">Directions</a></span></div></li>
+          <li><Icon name="users" size={20} /><div><strong>{e.grades}</strong><span>Free · open to the public</span></div></li>
+          <li><Icon name="user" size={20} /><div><strong>Hosted by {host.name}</strong>
+            <span className="approved"><Icon name="shield" size={14} /> Approved by {approver?.name}</span></div></li>
+        </ul>
+
+        <h2 className="ep-h2">About</h2>
+        <p className="ep-blurb">{e.blurb}</p>
+
+        <h2 className="ep-h2">Photos from the host</h2>
+        <p className="fine">Only approved hosts post photos. Wide shots only; no one is ever named or tagged.</p>
+        <div className="photos">
+          {photos.map((ph) => (
+            <figure key={ph.id} className="photo">
+              <div className="photo-img"><PhotoArt s={ph.scene} v={ph.variant} /></div>
+              <figcaption><strong>{ph.caption}</strong><span>{host.name} · {ph.when}</span></figcaption>
+              <Reactions id={ph.id} options={photoReactions} />
+            </figure>
+          ))}
+        </div>
+
+        <p className="no-chat">No comments or messages here. Just good vibes.</p>
+      </div>
+    </div>
+  )
+}

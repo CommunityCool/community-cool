@@ -54,8 +54,24 @@ children's information, ever.**
   Their map positions are ESTIMATES. Check them against the real map in Step 4.
 - Host adults are made up. Orgs appear as hosts/approvers only by name.
 - Counts ("going", "here now") are numbers only, never names.
-- Event pictures are drawn illustrations per category (`components/CategoryArt.tsx`), with no people.
+- Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people. Each event
+  sets a `scene` matching its activity (volleyball, controller, stickers, code, ...). Owner
+  asked that pictures always match the activity, e.g. no basketball hoop on a volleyball event.
+  **Step 9: the host submission form must include a scene picker** (with a suggestion from the title)
+  so future events get the right picture.
+- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue.
+  People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters: All / Weekend / each of the next 14 days, plus a category.
+
+## Event page (src/screens/EventPage.tsx)
+- Opens over Explore. The address shows `#event-<id>`, so the phone back gesture closes it
+  and a link can open one event directly.
+- Shows: when, a "checked in" count (live events) and a "going" count, an "I'm going" toggle
+  (+1 to the count, remembered), a Check in button on live events, positive reactions on the
+  event and on each photo (sample counts + yours), place + Directions (Google Maps search link),
+  grades, free, "Hosted by" + "Approved by <org>" badge, about, and a swipeable host photo row.
+- Safety text on the page: "Only numbers are shown, never names", "Only approved hosts post
+  photos…", "No comments or messages here."
 
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
@@ -76,7 +92,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] GitHub Pages switched on → https://communitycool.github.io/community-cool/
 - [x] 1. App shell (tabs, role switcher, demo tag)
 - [x] 2. Fake data + Explore list with filters
-- [ ] 3. Event page (I'm going, counts, host photos, reactions)
+- [x] 3. Event page (I'm going, counts, host photos, reactions)
 - [ ] 4. Map view
 - [ ] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
 - [ ] 6. Points & levels, minimal profile
@@ -87,6 +103,9 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [ ] 11. Polish, go live, meeting demo script
 
 ## Later / undecided (do NOT build yet)
+**Remind the owner (asked Dec 9, 2026):** add elementary schools, middle schools, and
+community centers as places. Bring this up at Step 11 or when places are next touched.
+
 Parent-approved friends list · preset quick messages · monthly attendance
 bonus · real accounts with real kids (needs COPPA parental consent + a
 legal/privacy review) · real sponsors · App Store release.

@@ -10,6 +10,8 @@ export type DemoState = {
   lifetimePoints: number // counts toward level, never goes down
   walletPoints: number // spendable in the store
   role: Role // who the demo is "viewing as"
+  going: string[] // event ids the teen tapped "I'm going" on
+  reactions: Record<string, string[]> // event/photo id -> reactions the teen gave
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -20,6 +22,8 @@ const startingState: DemoState = {
   lifetimePoints: 0,
   walletPoints: 0,
   role: 'teen',
+  going: [],
+  reactions: {},
 }
 
 function load(): DemoState {

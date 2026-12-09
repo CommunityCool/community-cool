@@ -48,7 +48,7 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
           <div className="stories">
             {live.map((e) => (
               <button key={e.id} className="story" onClick={() => onOpen(e)}>
-                <span className="ring"><CategoryArt category={e.category} className="story-art" /></span>
+                <span className="ring"><CategoryArt category={e.category} scene={e.scene} className="story-art" /></span>
                 <span className="story-name">{e.title.replace(/^Open Gym: /, '')}</span>
               </button>
             ))}
@@ -93,7 +93,7 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
             return (
               <button key={e.id} className="ev-card" onClick={() => onOpen(e)}>
                 <div className="ev-art">
-                  <CategoryArt category={e.category} />
+                  <CategoryArt category={e.category} scene={e.scene} />
                   <span className="pill" style={{ background: c.color }}>{c.label}</span>
                   {liveNow && <span className="pill live">LIVE</span>}
                 </div>
