@@ -9,6 +9,14 @@ import { Placeholder } from './screens/Placeholder'
 import { Explore } from './screens/Explore'
 import { EventPage } from './screens/EventPage'
 import { MapScreen } from './screens/MapScreen'
+import { CheckInScreen } from './screens/CheckInScreen'
+import { CheckInSheet } from './components/CheckInSheet'
+import { Burst } from './components/Burst'
+import { celebrate } from './celebrate'
+import { checkOut, isActive, settleStay } from './points'
+import { distanceMeters } from './geo'
+import { placeById } from './data/places'
+import { rules } from './rules'
 import { buildEvents } from './events'
 
 export default function App() {
@@ -42,6 +50,51 @@ export default function App() {
   useEffect(() => {
     document.body.style.overflow = openEvent ? 'hidden' : ''
   }, [openEvent])
+
+  // Check-in panel
+  const [checkInId, setCheckInId] = useState<string | null>(null)
+  const checkInEvent = events.find((e) => e.id === checkInId)
+
+  // Every few seconds, count any stay bonus earned (works even with the panel closed).
+  useEffect(() => {
+    const t = setInterval(() => {
+      let gained = 0
+      updateDemo((s) => {
+        let next = s
+        for (const e of events) {
+          const c = next.checkins[e.id]
+          if (!c || c.endedAt !== null) continue
+          const [n, got] = settleStay(next, e, Date.now())
+          next = n
+          gained += got
+        }
+        return next
+      })
+      if (gained > 0) celebrate(gained, 'Stay bonus')
+    }, 5000)
+    return () => clearInterval(t)
+  }, [events])
+
+  // Real-GPS check-ins: if the phone moves well away from the event, the stay bonus stops.
+  const watchingGps = events.some((e) => {
+    const c = demo.checkins[e.id]
+    return c?.gps && isActive(c, e, Date.now())
+  })
+  useEffect(() => {
+    if (!watchingGps || !('geolocation' in navigator)) return
+    const id = navigator.geolocation.watchPosition((p) => {
+      const here = { lat: p.coords.latitude, lng: p.coords.longitude }
+      for (const e of events) {
+        const c = demo.checkins[e.id]
+        if (!c?.gps || !isActive(c, e, Date.now())) continue
+        if (distanceMeters(here, placeById[e.placeId]) > rules.checkInRadiusMeters * 2) {
+          updateDemo((s) => checkOut(s, e, Date.now())[0])
+          setToast(`You left ${placeById[e.placeId].name}, so your stay bonus stopped.`)
+        }
+      }
+    }, undefined, { enableHighAccuracy: true, maximumAge: 30000 })
+    return () => navigator.geolocation.clearWatch(id)
+  }, [watchingGps, events, demo.checkins])
 
   useEffect(() => {
     if (!toast) return
@@ -77,6 +130,8 @@ export default function App() {
           <Explore onOpen={(e) => open(e.id)} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'checkin' ? (
+          <CheckInScreen onOpen={(e) => open(e.id)} onCheckIn={(e) => setCheckInId(e.id)} />
         ) : (
           <Placeholder tab={tab} />
         )}
@@ -85,8 +140,11 @@ export default function App() {
       <TabBar tabs={tabs} active={tab.id} onPick={setTabId} />
 
       {openEvent && (
-        <EventPage event={openEvent} onBack={close} onCheckIn={() => setToast('Check-in comes in Step 5')} />
+        <EventPage event={openEvent} onBack={close} onCheckIn={() => setCheckInId(openEvent.id)} />
       )}
+
+      {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}
+      <Burst />
 
       {toast && <div className="toast" role="status">{toast}</div>}
 

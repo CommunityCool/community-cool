@@ -1,0 +1,94 @@
+// Automatic checks for the points rules. Run with: npm test
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  award, checkIn, checkOut, earnedToday, enterHostCode, hostCodeFor, currentMinute,
+  settleStay, skipAhead, stayBonusFor, type PointsState,
+} from '../src/points.ts'
+import { rules } from '../src/rules.ts'
+
+const T0 = new Date(2026, 11, 9, 18, 0).getTime() // 6:00 PM local
+const min = (m: number) => m * 60000
+const ev = (id: string, startMin = -30, endMin = 120) => ({ id, start: new Date(T0 + min(startMin)), end: new Date(T0 + min(endMin)) })
+const fresh = (): PointsState => ({ lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] })
+
+function mustCheckIn(s: PointsState, e: ReturnType<typeof ev>, at = T0) {
+  const r = checkIn(s, e, at)
+  assert.ok(r.ok, 'check-in should work')
+  return r.state
+}
+
+test('base points: same for every event', () => {
+  const s = mustCheckIn(fresh(), ev('a'))
+  assert.equal(s.walletPoints, rules.basePoints)
+  assert.equal(s.lifetimePoints, rules.basePoints)
+})
+
+test('one check-in per event', () => {
+  const s = mustCheckIn(fresh(), ev('a'))
+  const again = checkIn(s, ev('a'), T0 + min(5))
+  assert.equal(again.ok, false)
+})
+
+test('only during event hours', () => {
+  assert.equal(checkIn(fresh(), ev('early', 30, 120), T0).ok, false)
+  assert.equal(checkIn(fresh(), ev('over', -120, -1), T0).ok, false)
+})
+
+test('stay bonus: +10 per full 15 minutes, capped at +60', () => {
+  assert.equal(stayBonusFor(14), 0)
+  assert.equal(stayBonusFor(15), 10)
+  assert.equal(stayBonusFor(44), 20)
+  assert.equal(stayBonusFor(90), 60)
+  assert.equal(stayBonusFor(300), 60)
+  const e = ev('a')
+  let s = mustCheckIn(fresh(), e)
+  ;[s] = settleStay(s, e, T0 + min(31))
+  assert.equal(s.walletPoints, 50 + 20)
+  ;[s] = settleStay(s, e, T0 + min(31)) // calling again gives nothing extra
+  assert.equal(s.walletPoints, 70)
+})
+
+test('stay bonus stops when the event ends and at check-out', () => {
+  const short = ev('short', -10, 20) // ends 20 min after check-in
+  let s = mustCheckIn(fresh(), short)
+  ;[s] = settleStay(s, short, T0 + min(200))
+  assert.equal(s.walletPoints, 50 + 10)
+  const e = ev('b')
+  let t = mustCheckIn(fresh(), e)
+  ;[t] = checkOut(t, e, T0 + min(16))
+  ;[t] = settleStay(t, e, T0 + min(100))
+  assert.equal(t.walletPoints, 50 + 10)
+})
+
+test('demo skip-ahead adds 15 minutes at a time', () => {
+  const e = ev('a')
+  let s = mustCheckIn(fresh(), e)
+  for (let i = 0; i < 8; i++) [s] = skipAhead(s, e, T0)
+  assert.equal(s.walletPoints, 50 + 60)
+})
+
+test('host code: right code works once, wrong code fails, last minute’s code still works', () => {
+  const e = ev('a')
+  const s = mustCheckIn(fresh(), e)
+  const now = T0 + min(3)
+  assert.equal(enterHostCode(s, e, '----', now).ok, false)
+  const prev = hostCodeFor('a', currentMinute(now) - 1)
+  const r = enterHostCode(s, e, prev, now)
+  assert.ok(r.ok)
+  if (r.ok) {
+    assert.equal(r.state.walletPoints, 50 + rules.hostCodeBonus)
+    assert.equal(enterHostCode(r.state, e, hostCodeFor('a', currentMinute(now)), now).ok, false)
+  }
+  assert.equal(enterHostCode(s, e, hostCodeFor('a', currentMinute(now) - 2), now).ok, false)
+})
+
+test('daily max: never more than the limit in one day, but resets the next day', () => {
+  let s = fresh()
+  for (const id of ['a', 'b', 'c', 'd', 'e']) s = mustCheckIn(s, ev(id))
+  assert.equal(earnedToday(s, T0), rules.dailyMax)
+  assert.equal(s.walletPoints, rules.dailyMax)
+  const [tomorrow, got] = award(s, 'x', 'base', 50, T0 + min(24 * 60))
+  assert.equal(got, 50)
+  assert.equal(tomorrow.walletPoints, rules.dailyMax + 50)
+})

@@ -22,10 +22,10 @@ export type EventSeed = {
 
 export const eventSeeds: EventSeed[] = [
   { id: 'hoops-night', scene: 'basketball', title: 'Open Gym: Hoops Night', category: 'open-gym', placeId: 'east-high', hostId: 'dana', approverId: 'parks',
-    when: { live: true, minutesIn: 35, minutesLeft: 85 }, grades: 'Grades 6–12', going: 41, checkedIn: 23,
+    when: { live: true, minutesIn: 35, minutesLeft: 100 }, grades: 'Grades 6–12', going: 41, checkedIn: 23,
     blurb: 'Pickup basketball, all skill levels. Teams get mixed up every game. Bring water and gym shoes.' },
   { id: 'sticker-lab', scene: 'stickers', title: 'Teen Sticker Design Lab', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
-    when: { live: true, minutesIn: 20, minutesLeft: 70 }, grades: 'Grades 6–12', going: 18, checkedIn: 11,
+    when: { live: true, minutesIn: 20, minutesLeft: 95 }, grades: 'Grades 6–12', going: 18, checkedIn: 11,
     blurb: 'Design your own stickers and print them on the library’s cutter. All supplies provided.' },
   { id: 'girls-bball', scene: 'basketball', title: 'Cardinals Girls Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
     when: { day: 0, start: '19:15', end: '21:00' }, grades: 'All ages', going: 96, checkedIn: 0,

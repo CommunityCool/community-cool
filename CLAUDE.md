@@ -14,6 +14,8 @@ children's information, ever.**
 
 ## Tech decisions
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
+- `npm test` runs the automatic points tests (`tests/points.test.ts`, Node's built-in test runner).
+  The publish workflow runs them before every build, so broken points math never goes live.
 - `base: './'` in vite.config.ts lets the same build work on GitHub Pages and inside Capacitor (iPhone/Android wrapper later; Capacitor `webDir` = `dist`).
 - No server for the demo. State lives on the device (localStorage) in `src/demoState.ts`.
   A "Reset demo" button returns it to the starting point. Bump `VERSION` there if the state shape changes.
@@ -87,6 +89,22 @@ children's information, ever.**
 - Cloud workspace: a personal environment "community-cool" allows tile.openstreetmap.org and
   nominatim.openstreetmap.org, so Claude can screenshot the map and look up places.
 
+## Check-in (src/points.ts, components/CheckInSheet.tsx, screens/CheckInScreen.tsx)
+- All points rules are plain functions in `src/points.ts` (checkIn, settleStay, enterHostCode,
+  checkOut, skipAhead, award with the daily max). Every award is written to a ledger.
+- Location: "Pretend I'm there" (default, works anywhere, for meetings) or "Real GPS"
+  (must be within the radius + up to 100 m of GPS accuracy). In GPS mode the phone keeps
+  watching: moving more than 2× the radius away ends the stay bonus.
+- Only during event hours; one check-in per event. Stay bonus counts automatically every
+  few seconds, stops at check-out or when the event ends.
+- Demo-only helpers (yellow, dashed): "skip ahead 15 min" and "peek at the host's screen".
+- Host code: 4 digits, changes every minute, made from the event id + the current minute
+  (the host's Live code screen in Step 9 must use `hostCodeFor`). Last minute's code still works.
+- The two live events last long enough to earn the full +60 stay bonus.
+- Big "+50" celebration with confetti (`components/Burst.tsx`, triggered by `celebrate()`).
+- Meeting demo path: Check in tab → Hoops Night (+50) → peek + enter code (+25) →
+  skip ahead ×3 (+30) = 105 → Sticker Lab (+50) → skip ahead until the 200 daily max.
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -108,7 +126,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 2. Fake data + Explore list with filters
 - [x] 3. Event page (I'm going, counts, host photos, reactions)
 - [x] 4. Map view
-- [ ] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
+- [x] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
 - [ ] 6. Points & levels, minimal profile
 - [ ] 7. Store & redeem (pickup ticket / QR coupon)
 - [ ] 8. Parent view (approve, photo setting, removal request, chaperone)

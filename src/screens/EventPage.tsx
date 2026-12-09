@@ -90,8 +90,11 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         <p className="fine"><Icon name="shield" size={14} /> Only numbers are shown, never names.</p>
 
         <div className="ep-actions">
-          {live && (
+          {live && !demo.checkins[e.id] && (
             <button className="btn primary big" onClick={onCheckIn}><Icon name="check" /> Check in</button>
+          )}
+          {demo.checkins[e.id] && (
+            <button className="btn big going-on" onClick={onCheckIn}><Icon name="check" /> Checked in · see points</button>
           )}
           <button className={'btn big ' + (imGoing ? 'going-on' : live ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}>
             {imGoing ? <><Icon name="check" /> You’re going</> : 'I’m going'}

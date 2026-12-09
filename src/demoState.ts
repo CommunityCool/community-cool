@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { Role } from './roles'
+import type { CheckIn, LedgerEntry } from './points'
 
 export type DemoState = {
   version: number
@@ -12,6 +13,9 @@ export type DemoState = {
   role: Role // who the demo is "viewing as"
   going: string[] // event ids the teen tapped "I'm going" on
   reactions: Record<string, string[]> // event/photo id -> reactions the teen gave
+  locationMode: 'pretend' | 'gps' // how check-in confirms you're at the event
+  checkins: Record<string, CheckIn> // event id -> the teen's one check-in there
+  ledger: LedgerEntry[] // every point award (for the daily max and history)
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -24,6 +28,9 @@ const startingState: DemoState = {
   role: 'teen',
   going: [],
   reactions: {},
+  locationMode: 'pretend',
+  checkins: {},
+  ledger: [],
 }
 
 function load(): DemoState {
