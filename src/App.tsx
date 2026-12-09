@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { currentCommunity } from './community/sun-prairie'
 import { updateDemo, useDemo } from './demoState'
 import { roles, tabsByRole, type Role, type TabId } from './roles'
@@ -6,12 +6,20 @@ import { Icon } from './components/Icon'
 import { RoleSheet } from './components/RoleSheet'
 import { TabBar } from './components/TabBar'
 import { Placeholder } from './screens/Placeholder'
+import { Explore } from './screens/Explore'
 
 export default function App() {
   const demo = useDemo()
   const tabs = tabsByRole[demo.role]
   const [tabId, setTabId] = useState<TabId>(tabs[0].id)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!toast) return
+    const t = setTimeout(() => setToast(null), 2200)
+    return () => clearTimeout(t)
+  }, [toast])
 
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0]
   const role = roles.find((r) => r.id === demo.role)!
@@ -37,10 +45,16 @@ export default function App() {
       <div className="demo-tag">SAMPLE DATA — DEMO ONLY</div>
 
       <main className="screen" key={demo.role + tab.id}>
-        <Placeholder tab={tab} />
+        {tab.id === 'explore' ? (
+          <Explore onOpen={(e) => setToast(`“${e.title}” page comes in Step 3`)} />
+        ) : (
+          <Placeholder tab={tab} />
+        )}
       </main>
 
       <TabBar tabs={tabs} active={tab.id} onPick={setTabId} />
+
+      {toast && <div className="toast" role="status">{toast}</div>}
 
       {sheetOpen && (
         <RoleSheet current={demo.role} onPick={pickRole} onClose={() => setSheetOpen(false)} />

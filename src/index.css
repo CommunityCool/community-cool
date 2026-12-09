@@ -143,3 +143,57 @@ button { font: inherit; color: inherit; }
   .screen, .sheet { animation: none; }
   .btn, .tab, .role { transition: none; }
 }
+
+/* ---------- Explore ---------- */
+.explore { display: flex; flex-direction: column; gap: 14px; }
+.page-title { font-size: 28px; line-height: 1.1; margin: 4px 0 2px; text-wrap: balance; }
+.section-label { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0 0 8px; color: var(--muted); }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pink); box-shadow: 0 0 0 0 var(--pink); animation: pulse 1.6s infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 8px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+/* Story-style circles for events happening now */
+.stories { display: flex; gap: 14px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.stories::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
+.story { flex: none; width: 78px; border: 0; background: none; padding: 0; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ring { width: 74px; height: 74px; border-radius: 50%; padding: 3px;
+  background: conic-gradient(var(--lime), var(--pink), var(--violet), var(--lime)); }
+.story-art { width: 100%; height: 100%; border-radius: 50%; border: 3px solid var(--bg); display: block; }
+.story-name { font-size: 12px; font-weight: 600; text-align: center; line-height: 1.2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Filter chips (scroll sideways) */
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+.chip { flex: none; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 999px; padding: 0 14px; min-height: 40px; font-weight: 600; font-size: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--ink); color: #111; border-color: var(--ink); }
+.chip.day { flex-direction: column; justify-content: center; gap: 0; border-radius: 16px; min-width: 52px; min-height: 52px; padding: 0 10px; line-height: 1.1; }
+.chip.day small { font-size: 11px; font-weight: 600; opacity: 0.75; }
+.chip.day strong { font-size: 18px; }
+.chip:focus-visible, .ev-card:focus-visible, .story:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+
+/* Event cards */
+.day-group { display: flex; flex-direction: column; gap: 12px; }
+.day-head { font-size: 18px; margin: 10px 0 0; }
+.ev-card { border: 0; padding: 0; text-align: left; cursor: pointer; background: var(--surface);
+  border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; transition: transform 0.12s; }
+.ev-card:active { transform: scale(0.98); }
+.ev-art { position: relative; aspect-ratio: 16 / 8; }
+.ev-art svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pill { position: absolute; top: 10px; left: 10px; color: #111; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px; }
+.pill.live { left: auto; right: 10px; background: var(--pink); color: #fff; letter-spacing: 0.04em; }
+.ev-body { padding: 12px 16px 14px; }
+.ev-body h3 { margin: 0 0 2px; font-size: 19px; line-height: 1.2; }
+.ev-meta { margin: 0; color: var(--muted); font-size: 14px; }
+.ev-count { margin: 8px 0 0; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--lime); }
+.empty { text-align: center; padding: 40px 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.empty p { margin: 0; }
+.empty .btn { margin-top: 12px; }
+
+.toast { position: fixed; z-index: 20; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom)); max-width: min(400px, 90vw);
+  background: var(--ink); color: #111; font-weight: 600; padding: 12px 18px; border-radius: 16px;
+  box-shadow: 0 10px 30px #0008; animation: up 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .live-dot, .toast { animation: none; } }

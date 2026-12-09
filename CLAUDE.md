@@ -45,6 +45,18 @@ children's information, ever.**
 - Icons are drawn in code (`src/components/Icon.tsx`), not emoji.
 - Unbuilt tabs show `src/screens/Placeholder.tsx` ("built in Step N").
 
+## Sample data (src/data/)
+- 20 fake events (`events.ts`). Dates are written as "days from today" and times are
+  local, so the demo always looks current. Two events are always "happening now"
+  (rounded to quarter hours) so the check-in can be shown at any meeting.
+- Events that have ended are hidden from Explore.
+- Places (`places.ts`) are real public Sun Prairie places with checked addresses.
+  Their map positions are ESTIMATES. Check them against the real map in Step 4.
+- Host adults are made up. Orgs appear as hosts/approvers only by name.
+- Counts ("going", "here now") are numbers only, never names.
+- Event pictures are drawn illustrations per category (`components/CategoryArt.tsx`), with no people.
+- Explore filters: All / Weekend / each of the next 14 days, plus a category.
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -63,7 +75,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] GitHub account (CommunityCool/community-cool) + publish workflow (.github/workflows/deploy.yml)
 - [x] GitHub Pages switched on → https://communitycool.github.io/community-cool/
 - [x] 1. App shell (tabs, role switcher, demo tag)
-- [ ] 2. Fake data + Explore list with filters
+- [x] 2. Fake data + Explore list with filters
 - [ ] 3. Event page (I'm going, counts, host photos, reactions)
 - [ ] 4. Map view
 - [ ] 5. Check-in (pretend/GPS, stay bonus, host code, limits)

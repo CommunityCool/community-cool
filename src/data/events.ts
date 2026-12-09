@@ -1,0 +1,82 @@
+// FAKE sample events. Dates are written as "days from today" so the demo
+// always looks current, whenever it is shown.
+
+import type { CategoryId } from './categories'
+
+export type EventSeed = {
+  id: string
+  title: string
+  category: CategoryId
+  placeId: string
+  hostId: string
+  approverId: string // which org approved it (see community file)
+  // when: either "live" (happening right now in every demo) or a day + times
+  when: { live: true; minutesIn: number; minutesLeft: number } | { day: number; start: string; end: string }
+  grades: string
+  blurb: string
+  going: number // sample "planning to go" count
+  checkedIn: number // sample "checked in" count (only for live events)
+}
+
+export const eventSeeds: EventSeed[] = [
+  { id: 'hoops-night', title: 'Open Gym: Hoops Night', category: 'open-gym', placeId: 'east-high', hostId: 'dana', approverId: 'parks',
+    when: { live: true, minutesIn: 35, minutesLeft: 85 }, grades: 'Grades 6–12', going: 41, checkedIn: 23,
+    blurb: 'Pickup basketball, all skill levels. Teams get mixed up every game. Bring water and gym shoes.' },
+  { id: 'sticker-lab', title: 'Teen Sticker Design Lab', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+    when: { live: true, minutesIn: 20, minutesLeft: 70 }, grades: 'Grades 6–12', going: 18, checkedIn: 11,
+    blurb: 'Design your own stickers and print them on the library’s cutter. All supplies provided.' },
+  { id: 'girls-bball', title: 'Cardinals Girls Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
+    when: { day: 0, start: '19:15', end: '21:00' }, grades: 'All ages', going: 96, checkedIn: 0,
+    blurb: 'Come cheer on the Cardinals. Student section wears red!' },
+  { id: 'game-tourney', title: 'Teen Video Game Tournament', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+    when: { day: 1, start: '16:00', end: '18:00' }, grades: 'Grades 6–12', going: 34, checkedIn: 0,
+    blurb: 'Bracket-style racing game tournament on the big screen. Snacks provided.' },
+  { id: 'volley-open', title: 'Open Gym: Volleyball', category: 'open-gym', placeId: 'west-high', hostId: 'parks', approverId: 'parks',
+    when: { day: 1, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 22, checkedIn: 0,
+    blurb: 'Drop-in volleyball. Nets up, balls provided. Beginners welcome.' },
+  { id: 'robotics', title: 'Intro to Robotics Workshop', category: 'workshop', placeId: 'west-high', hostId: 'lee', approverId: 'commed',
+    when: { day: 2, start: '16:30', end: '18:00' }, grades: 'Grades 6–9', going: 15, checkedIn: 0,
+    blurb: 'Build and code a small robot to run a maze. No experience needed.' },
+  { id: 'scavenger', title: 'Sheehan Park Trail Scavenger Hunt', category: 'park', placeId: 'sheehan', hostId: 'parks', approverId: 'parks',
+    when: { day: 3, start: '13:00', end: '15:00' }, grades: 'All ages', going: 27, checkedIn: 0,
+    blurb: 'Grab a clue card and explore the trails. Finish the hunt for a bonus sticker.' },
+  { id: 'teen-night-explore', title: 'Teen Night at Explore: Clay & Paint', category: 'art', placeId: 'museum', hostId: 'museum', approverId: 'museum',
+    when: { day: 3, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 19, checkedIn: 0,
+    blurb: 'The museum after hours, just for teens. Make a clay piece and paint it.' },
+  { id: 'art-night', title: 'Teen Art Night: Big Canvas Murals', category: 'art', placeId: 'library', hostId: 'marcus', approverId: 'museum',
+    when: { day: 4, start: '17:00', end: '19:00' }, grades: 'Grades 6–12', going: 24, checkedIn: 0,
+    blurb: 'Work in small groups on giant canvas panels that get hung up around town.' },
+  { id: 'parade', title: 'Downtown Community Parade', category: 'parade', placeId: 'downtown', hostId: 'city', approverId: 'city',
+    when: { day: 5, start: '10:00', end: '12:00' }, grades: 'All ages', going: 212, checkedIn: 0,
+    blurb: 'Floats, school bands, and local clubs down Main Street. Find a spot early!' },
+  { id: 'boys-bball', title: 'Cardinals Boys Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
+    when: { day: 5, start: '19:00', end: '21:00' }, grades: 'All ages', going: 118, checkedIn: 0,
+    blurb: 'Big home game. Student section theme will be posted by the host.' },
+  { id: 'first-aid', title: 'Babysitting & First Aid Basics', category: 'workshop', placeId: 'east-high', hostId: 'lee', approverId: 'commed',
+    when: { day: 6, start: '09:00', end: '12:00' }, grades: 'Ages 11–15', going: 12, checkedIn: 0,
+    blurb: 'Learn the basics of caring for younger kids and simple first aid. Certificate included.' },
+  { id: 'book-pizza', title: 'Book Club + Pizza Night', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+    when: { day: 7, start: '17:30', end: '19:00' }, grades: 'Grades 7–12', going: 14, checkedIn: 0,
+    blurb: 'Talk about this month’s pick (or just come for pizza and pick next month’s book).' },
+  { id: 'futsal', title: 'Open Gym: Futsal', category: 'open-gym', placeId: 'west-high', hostId: 'dana', approverId: 'parks',
+    when: { day: 8, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 29, checkedIn: 0,
+    blurb: 'Indoor 5-on-5 soccer. Short games, lots of subs. Indoor shoes only.' },
+  { id: 'jv-bball', title: 'JV Basketball Doubleheader', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
+    when: { day: 8, start: '17:00', end: '19:30' }, grades: 'All ages', going: 37, checkedIn: 0,
+    blurb: 'Two JV games back to back. Free entry for students.' },
+  { id: 'cooking', title: 'Cooking Class: Easy Dinners', category: 'workshop', placeId: 'east-high', hostId: 'lee', approverId: 'commed',
+    when: { day: 9, start: '16:00', end: '17:30' }, grades: 'Grades 7–12', going: 16, checkedIn: 0,
+    blurb: 'Make (and eat) three quick dinners you can cook at home.' },
+  { id: 'fun-run', title: 'Angell Park Fun Run', category: 'park', placeId: 'angell', hostId: 'parks', approverId: 'parks',
+    when: { day: 10, start: '09:00', end: '11:00' }, grades: 'All ages', going: 58, checkedIn: 0,
+    blurb: 'A 1-mile and 5K loop. Walk, jog or run. Not timed, just for fun.' },
+  { id: 'coding-club', title: 'Teen Coding Club', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+    when: { day: 11, start: '16:00', end: '17:30' }, grades: 'Grades 6–12', going: 13, checkedIn: 0,
+    blurb: 'Make a simple game in your browser. Laptops provided.' },
+  { id: 'kickball', title: 'Wetmore Park Kickball', category: 'park', placeId: 'wetmore', hostId: 'dana', approverId: 'parks',
+    when: { day: 12, start: '15:30', end: '17:00' }, grades: 'Grades 6–12', going: 31, checkedIn: 0,
+    blurb: 'Rain, sun or snow, it’s kickball. Teams picked randomly at the start.' },
+  { id: 'zine-camp', title: 'Art Camp Day: Comics & Zines', category: 'art', placeId: 'museum', hostId: 'marcus', approverId: 'museum',
+    when: { day: 13, start: '10:00', end: '14:00' }, grades: 'Grades 6–10', going: 20, checkedIn: 0,
+    blurb: 'Draw your own comic and fold it into a mini zine. Lunch provided.' },
+]
