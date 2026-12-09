@@ -51,7 +51,9 @@ children's information, ever.**
   (rounded to quarter hours) so the check-in can be shown at any meeting.
 - Events that have ended are hidden from Explore.
 - Places (`places.ts`) are real public Sun Prairie places with checked addresses.
-  Their map positions are ESTIMATES. Check them against the real map in Step 4.
+  Map positions come from OpenStreetMap (Dec 2026) and were checked by zooming in on each pin
+  (screenshots/step4-pin-check.png). Parks use the park's center (Wetmore: east shelter);
+  Angell Park's center is on the speedway infield; schools use OSM's school point (on campus).
 - Host adults are made up. Orgs appear as hosts/approvers only by name.
 - Counts ("going", "here now") are numbers only, never names.
 - Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people. Each event
@@ -73,6 +75,18 @@ children's information, ever.**
 - Safety text on the page: "Only numbers are shown, never names", "Only approved hosts post
   photos…", "No comments or messages here."
 
+## Map (src/screens/MapScreen.tsx)
+- Leaflet 1.9.4 with OpenStreetMap tiles, shown darkened (CSS filter) to match the app.
+  OSM attribution is always visible. Pins are drawn in code (no image files), colored by
+  category, with a count when a place has several events. Live pins pulse pink.
+- Filters: Next 2 weeks / Happening now / Today / Tomorrow / Next 7 days, plus category.
+  The map zooms to fit the shown pins. Tap a pin for a sheet listing that place's events,
+  and tap one to open the event page.
+- OSM's free tile server is fine for a demo. A real launch with heavy use needs its own or
+  a paid tile provider (OSM tile usage policy).
+- Cloud workspace: a personal environment "community-cool" allows tile.openstreetmap.org and
+  nominatim.openstreetmap.org, so Claude can screenshot the map and look up places.
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -93,7 +107,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 1. App shell (tabs, role switcher, demo tag)
 - [x] 2. Fake data + Explore list with filters
 - [x] 3. Event page (I'm going, counts, host photos, reactions)
-- [ ] 4. Map view
+- [x] 4. Map view
 - [ ] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
 - [ ] 6. Points & levels, minimal profile
 - [ ] 7. Store & redeem (pickup ticket / QR coupon)

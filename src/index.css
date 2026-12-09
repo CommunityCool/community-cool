@@ -249,3 +249,46 @@ button { font: inherit; color: inherit; }
 .photo .reactions { padding: 0 12px; }
 .no-chat { text-align: center; color: var(--muted); font-size: 14px; margin: 16px 0 0; }
 @media (prefers-reduced-motion: reduce) { .event-page { animation: none; } }
+
+/* ---------- Map ---------- */
+.app.full { height: 100dvh; min-height: 0; overflow: hidden; }
+.app.full .screen { padding: 0; position: relative; display: flex; }
+.map-screen { position: relative; flex: 1; display: flex; margin-top: 6px; }
+.map-box { flex: 1; background: #1a1a26; }
+/* Dark-mode version of the street map, to match the app */
+.map-box .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6); }
+.map-box .leaflet-control-attribution { background: #0b0b12cc; color: var(--muted); font-size: 11px; }
+.map-box .leaflet-control-attribution a { color: var(--sky); }
+.map-box .leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); width: 40px; height: 40px; line-height: 40px; }
+.map-box { font-family: inherit; }
+.map-filters { position: absolute; z-index: 500; top: 8px; left: 0; right: 0; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.map-filters .chips { margin: 0; padding: 0 12px; pointer-events: auto; }
+.map-filters .chip { box-shadow: 0 4px 14px #0009; }
+.map-empty { position: absolute; z-index: 500; left: 50%; top: 45%; transform: translateX(-50%); background: var(--surface);
+  padding: 12px 18px; border-radius: 16px; font-weight: 600; }
+
+/* Pins */
+.pin-wrap { background: none; border: 0; }
+.pin { position: relative; width: 34px; height: 34px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg);
+  background: var(--c); border: 3px solid #0b0b12; box-shadow: 0 6px 14px #000a; display: grid; place-items: center; }
+.pin i { width: 10px; height: 10px; border-radius: 50%; background: #0b0b12; }
+.pin b { position: absolute; top: -8px; right: -8px; transform: rotate(45deg); min-width: 22px; height: 22px; padding: 0 5px;
+  border-radius: 11px; background: #fff; color: #111; font: 800 13px/22px Outfit, sans-serif; text-align: center; }
+.pin-live::after { content: ''; position: absolute; inset: -8px; border-radius: 50% 50% 50% 0; border: 3px solid var(--pink); animation: pinpulse 1.6s infinite; }
+@keyframes pinpulse { from { opacity: 1; } to { opacity: 0; transform: scale(1.3); } }
+
+/* Place sheet */
+.place-sheet { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 0; max-height: 55%; overflow-y: auto;
+  background: var(--surface); border-radius: 26px 26px 0 0; padding: 10px 16px 16px; box-shadow: 0 -10px 30px #000a; animation: up 0.2s ease-out; }
+.place-sheet h2 { margin: 2px 0 0; font-size: 22px; }
+.place-sheet p { margin: 0 0 12px; font-size: 14px; }
+.place-list { display: flex; flex-direction: column; gap: 10px; }
+.mini-card { display: flex; gap: 12px; align-items: center; text-align: left; border: 0; background: var(--surface2);
+  border-radius: 16px; padding: 8px; cursor: pointer; min-height: 72px; }
+.mini-card:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.mini-art { flex: none; width: 76px; height: 56px; border-radius: 12px; }
+.mini-text { display: flex; flex-direction: column; }
+.mini-text strong { font-size: 16px; line-height: 1.2; }
+.mini-text small { color: var(--muted); font-size: 13px; }
+.mini-text .mini-count { color: var(--lime); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .pin-live::after, .place-sheet { animation: none; } }

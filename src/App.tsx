@@ -8,6 +8,7 @@ import { TabBar } from './components/TabBar'
 import { Placeholder } from './screens/Placeholder'
 import { Explore } from './screens/Explore'
 import { EventPage } from './screens/EventPage'
+import { MapScreen } from './screens/MapScreen'
 import { buildEvents } from './events'
 
 export default function App() {
@@ -58,7 +59,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className={'app' + (tab.id === 'map' ? ' full' : '')}>
       <header className="topbar">
         <div className="brand">
           <span className="logo">Community <span className="accent">Cool</span></span>
@@ -74,6 +75,8 @@ export default function App() {
       <main className="screen" key={demo.role + tab.id}>
         {tab.id === 'explore' ? (
           <Explore onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'map' ? (
+          <MapScreen onOpen={(e) => open(e.id)} />
         ) : (
           <Placeholder tab={tab} />
         )}

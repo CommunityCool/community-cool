@@ -21,8 +21,8 @@ export const sunPrairie: Community = {
   id: 'sun-prairie-wi',
   name: 'Sun Prairie',
   state: 'WI',
-  // Downtown Sun Prairie
-  mapCenter: { lat: 43.1836, lng: -89.2137 },
+  // Middle of the event places (from OpenStreetMap)
+  mapCenter: { lat: 43.1785, lng: -89.2330 },
   mapZoom: 13,
   approvers: [
     { id: 'city', name: 'City of Sun Prairie', approves: ['parade', 'festival'] },
