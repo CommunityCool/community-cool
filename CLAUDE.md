@@ -50,7 +50,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
 
 ## Build steps
 - [x] 0. Setup: project, CLAUDE.md, demo memory + Reset demo
-- [ ] GitHub account + GitHub Pages link
+- [x] GitHub account (CommunityCool/community-cool) + publish workflow (.github/workflows/deploy.yml)
+- [ ] GitHub Pages switched on → https://communitycool.github.io/community-cool/
 - [ ] 1. App shell (tabs, role switcher, demo tag)
 - [ ] 2. Fake data + Explore list with filters
 - [ ] 3. Event page (I'm going, counts, host photos, reactions)
