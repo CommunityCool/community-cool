@@ -808,3 +808,135 @@ button { font: inherit; color: inherit; }
 .me-h2 small { font-size: 14px; font-weight: 600; margin-left: 6px; }
 .plan-remind { display: flex; align-items: center; gap: 4px; color: var(--lime) !important; margin-top: 2px; }
 .activity li .btn.sm { flex: none; padding: 0 12px; }
+
+/* ======================================================================
+   Design pass (Dec 2026, owner asked): more modern and a bit more mature.
+   One grotesk font (Archivo), quieter surfaces, smaller radii, accents used
+   sparingly, compact event list, poster covers / photos instead of drawings.
+   ====================================================================== */
+:root {
+  --bg: #09090b; --surface: #141418; --surface2: #1c1c22; --line: #26262e; --ink: #f5f5f7; --muted: #8d8d98;
+  --r-lg: 18px; --r-md: 12px; --r-sm: 8px;
+  font-family: 'Archivo Variable', system-ui, -apple-system, sans-serif;
+  font-feature-settings: 'ss01';
+}
+body { background: #000; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
+.page-title { font-size: 26px; font-weight: 800; }
+.section-label { text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); }
+.day-head { text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: var(--muted); margin: 14px 0 2px; }
+.me-h2 { font-size: 18px; }
+
+/* header */
+.topbar-wrap { background: rgba(9, 9, 11, 0.86); border-bottom: 1px solid #ffffff0d; }
+.logo { font-size: 20px; font-weight: 800; }
+.accent { background: none; color: var(--lime); -webkit-background-clip: initial; background-clip: initial; }
+.city { font-size: 12px; }
+.viewing { background: var(--surface2) !important; color: var(--ink) !important; border: 1px solid var(--line); border-radius: var(--r-md); min-height: 40px; }
+.viewing small { opacity: 0.6; }
+.viewing span::before { content: ''; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--lime); }
+.viewing.parent span::before { background: var(--sky); }
+.viewing.host span::before { background: var(--pink); }
+.viewing.approver span::before { background: var(--violet); }
+.pts-chip { border-radius: var(--r-md); border-width: 1px; min-height: 40px; }
+.demo-tag { font-size: 10px; letter-spacing: 0.12em; border-radius: 4px; background: #17171c; }
+
+/* tab bar */
+.tabbar { background: rgba(9, 9, 11, 0.92); border-top-color: #ffffff12; }
+.tab { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; }
+
+/* buttons & chips */
+.btn { border-radius: var(--r-md); font-weight: 700; }
+.btn.big { font-weight: 800; }
+.chip { border-width: 1px; border-color: var(--line); background: transparent; min-height: 36px; font-size: 13px; padding: 0 12px; border-radius: 999px; }
+.chip.on { background: var(--ink); color: #0b0b0e; }
+.chip.day { border-radius: var(--r-md); min-height: 50px; min-width: 50px; }
+.chip svg { opacity: 0.85; }
+.sheet { border-radius: 22px 22px 0 0; background: #141418; border-top: 1px solid #ffffff14; }
+
+/* Discover entry: a dark card with a thin gradient edge */
+.discover-btn { background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(100deg, var(--violet), var(--pink), var(--lime)) border-box;
+  border: 1px solid transparent; border-radius: var(--r-lg); box-shadow: none; margin: 0 0 6px; }
+.disc-btn-icon { background: var(--ink); color: #0b0b0e; }
+.disc-btn-icon svg { fill: #0b0b0e; }
+.discover-btn strong { font-size: 17px; }
+.discover-btn small { color: var(--muted); opacity: 1; }
+
+/* Happening now: big cards you swipe sideways */
+.now-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px; padding: 0 16px 4px; scrollbar-width: none; }
+.now-rail::-webkit-scrollbar { display: none; }
+.now-card { flex: none; width: 78%; max-width: 320px; scroll-snap-align: start; border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: pointer;
+  display: flex; flex-direction: column; gap: 4px; }
+.now-img { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 0 0 1px #ffffff14; }
+.live-tag { position: absolute; z-index: 6; top: 10px; right: 10px; background: var(--pink); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; padding: 4px 8px; border-radius: 6px;
+  display: flex; align-items: center; gap: 6px; }
+.live-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1.4s infinite; }
+@keyframes blink { 50% { opacity: 0.2; } }
+.now-title { margin-top: 6px; font-weight: 800; font-size: 16px; line-height: 1.2; }
+.now-meta { font-size: 13px; color: var(--lime); font-weight: 600; }
+.now-card:active .now-img { transform: scale(0.98); }
+
+/* Compact event list: small square picture on the left, details on the right */
+.day-group { gap: 4px; }
+.ev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ev-list li + li { border-top: 1px solid #ffffff0d; }
+.ev-row { width: 100%; display: flex; gap: 12px; align-items: center; padding: 9px 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.ev-row:active { opacity: 0.7; }
+.ev-row:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; border-radius: var(--r-md); }
+.ev-thumb { flex: none; width: 76px; height: 76px; border-radius: var(--r-md); overflow: hidden; box-shadow: 0 0 0 1px #ffffff10; }
+.ev-text { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ev-when { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+.ev-when.live { color: var(--pink); letter-spacing: 0.08em; }
+.ev-text strong { font-size: 16px; line-height: 1.2; font-weight: 700; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ev-place { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ev-foot { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.ev-cat { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); opacity: 0.8; }
+.ev-mine { display: inline-flex; align-items: center; gap: 3px; color: var(--lime); font-weight: 700; }
+
+/* Every picture box holds a cover or photo */
+.mini-art { width: 56px; height: 56px; border-radius: var(--r-sm); overflow: hidden; flex: none; }
+.q-art { height: 170px; overflow: hidden; }
+.gs-art { width: 72px; height: 72px; border-radius: var(--r-md); overflow: hidden; }
+.pv-art, .preview .pv-art { overflow: hidden; border-radius: var(--r-md); }
+.preview .pv-art { width: 240px; height: 150px; }
+.cover-preview { aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; margin: 4px 0 6px; box-shadow: 0 0 0 1px #ffffff14; }
+.cover-photo { display: flex; gap: 8px; flex-wrap: wrap; margin: 4px 0 10px; }
+.upload-btn { position: relative; overflow: hidden; cursor: pointer; }
+.upload-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.problems-inline { color: var(--pink); font-size: 14px; margin: 0 0 8px; }
+.field.inline { margin-top: 10px; }
+.disc-art { position: absolute; inset: 0; }
+
+/* Event page: a slim bar (back + labels) above the cover card, so nothing hides the poster text */
+.ep-hero { aspect-ratio: auto; height: calc(64px + (100vw - 32px) * 0.625); max-height: 330px; }
+.ep-hero::after { display: none; }
+.ep-hero > .cover { position: absolute; top: 64px; left: 16px; right: 16px; bottom: 0; width: auto; height: auto; border-radius: var(--r-lg); box-shadow: 0 0 0 1px #ffffff14; }
+.ep-hero .back { top: 12px; left: 16px; z-index: 7; background: var(--surface2); }
+.ep-hero .pill { top: 22px; bottom: auto; left: auto; right: 16px; z-index: 7; border-radius: 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ep-hero .pill.live { right: auto; left: 72px; top: 22px; }
+.disc-art .cv-frame { right: 96px; }
+.ep-body { padding-top: 14px; }
+
+/* Prize covers (typographic) */
+.prize-cover { container-type: size; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 9cqi 10cqi; background: var(--pc); color: #0b0b0e; font-family: 'Archivo Variable', sans-serif; line-height: 0.86; }
+.prize-cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, #ffffff40, transparent 45%, #0000002a); pointer-events: none; }
+.pc-a, .pc-b { font-weight: 900; font-stretch: 70%; text-transform: uppercase; letter-spacing: -0.01em; }
+.pc-a { font-size: 30cqi; }
+.pc-b { font-size: 19cqi; }
+.pc-notch { position: absolute; top: 50%; width: 9cqi; height: 9cqi; margin-top: -4.5cqi; border-radius: 50%; background: var(--bg); }
+.pc-notch.l { left: -4.5cqi; }
+.pc-notch.r { right: -4.5cqi; }
+.prize-art, .ps-art, .tk-art, .mini-art.prize-cover { overflow: hidden; }
+.ps-art { border-radius: var(--r-lg); }
+
+/* Badges & avatars (flat) */
+.badge-art { display: grid; place-items: center; border-radius: 50%; color: #5a5a66; background: #1c1c22; box-shadow: inset 0 0 0 2px #2c2c34; }
+.badge-art.on { color: var(--bc); background: color-mix(in srgb, var(--bc) 14%, #141418); box-shadow: inset 0 0 0 2px var(--bc); }
+.badge { border-radius: var(--r-md); }
+.badge.earned { background: var(--surface); border-color: color-mix(in srgb, #fff 12%, transparent); }
+.avatar { display: grid; place-items: center; border-radius: 50%; color: #fff; font-weight: 800; font-stretch: 110%; text-shadow: 0 1px 2px #0003; flex: none; }
+
+/* Calmer cards */
+.wallet-card, .streak-card, .hist-list li, .activity li, .today-card, .kid-card, .q-card, .host-ev { border-radius: var(--r-md); }
+.streak-card.hot { background: linear-gradient(120deg, #2a160c, #22121e); }

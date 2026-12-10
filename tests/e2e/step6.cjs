@@ -31,7 +31,7 @@ const out = '/home/user/community-cool/screenshots/';
   // avatar
   await p.click('.ring-wrap'); await p.click('.av-opt >> nth=3'); await p.waitForTimeout(200);
   await p.reload(); await p.waitForTimeout(800); await p.click('.tab:has-text("Me")'); await p.waitForTimeout(400);
-  console.log('after reload:', await p.textContent('.lvl-name'), 'chip', await p.textContent('.pts-chip'), 'avatar kept', await p.$eval('.ring-wrap .avatar linearGradient', g => g.id));
+  console.log('after reload:', await p.textContent('.lvl-name'), 'chip', await p.textContent('.pts-chip'), 'avatar kept', await p.$eval('.ring-wrap .avatar', a => a.getAttribute('style')));
   await p.evaluate(() => window.scrollTo(0, 700)); await p.waitForTimeout(300);
   await p.screenshot({ path: out + 'step6-me-ladder.png' });
   await p.evaluate(() => window.scrollTo(0, 99999)); await p.waitForTimeout(300);

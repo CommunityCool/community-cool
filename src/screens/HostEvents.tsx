@@ -2,11 +2,11 @@ import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { placeById } from '../data/places'
-import type { CategoryId } from '../data/categories'
 import { currentCommunity } from '../community/sun-prairie'
 import { isHidden } from '../family'
 import { useDemo } from '../demoState'
-import { CategoryArt, type SceneId } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
+import { submissionCover } from '../admin'
 import { PostPhotos } from '../components/PostPhotos'
 import { Icon } from '../components/Icon'
 import { goingCount, hereNow } from '../counts'
@@ -47,7 +47,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
         return (
           <section key={e.id} className={'host-ev' + (live ? ' live' : '')}>
             <button className="host-ev-top" onClick={() => onOpen(e)}>
-              <CategoryArt category={e.category} scene={e.scene} className="mini-art" />
+              <div className="mini-art"><EventImage event={e} /></div>
               <span className="mini-text">
                 <small className={live ? 'live-word' : 'muted'}>{live ? '● LIVE NOW' : dayLabel(e.start, now)} · {timeRange(e)}</small>
                 <strong>{e.title}</strong>
@@ -76,7 +76,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
       ) : subs.map((s) => (
         <section key={s.id} className="host-ev">
           <div className="host-ev-top">
-            <CategoryArt category={s.category as CategoryId} scene={s.scene as SceneId} className="mini-art" />
+            <div className="mini-art"><EventImage event={submissionCover(s, Date.now())} /></div>
             <span className="mini-text">
               <small className="muted">{subDay(s.at, s.day)} · {nice(s.start)} – {nice(s.end)}</small>
               <strong>{s.title}</strong>

@@ -3,7 +3,7 @@ import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, timeRange, type DemoEvent } from '../events'
 import { downloadIcs, googleCalendarUrl, REMINDER_MINUTES, type CalEvent } from '../calendar'
 import { showNotice } from '../notice'
-import { CategoryArt } from './CategoryArt'
+import { EventImage } from './EventCover'
 import { Icon } from './Icon'
 
 export const calEventFor = (e: DemoEvent): CalEvent => {
@@ -28,7 +28,7 @@ export function GoingSheet({ event: e, onClose }: { event: DemoEvent; onClose: (
       <div className="sheet going-sheet" onClick={(ev) => ev.stopPropagation()}>
         <div className="grabber" />
         <div className="gs-head">
-          <CategoryArt category={e.category} scene={e.scene} className="gs-art" />
+          <div className="gs-art"><EventImage event={e} /></div>
           <div>
             <h2>You’re going! 🎉</h2>
             <p className="muted">{e.title}<br />{dayLabel(e.start)} · {timeRange(e)}</p>

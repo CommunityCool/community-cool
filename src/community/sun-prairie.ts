@@ -36,3 +36,10 @@ export const sunPrairie: Community = {
 
 // The community the demo is showing right now
 export const currentCommunity = sunPrairie
+
+// School teams, for scoreboard covers on game events. Colors from the district's 2019
+// announcement / Wikipedia (checked Dec 2026): East Cardinals red & black, West Wolves navy & sky blue.
+export const teams = {
+  east: { name: 'Cardinals', short: 'SPE', color: '#c8102e', color2: '#111111' },
+  west: { name: 'Wolves', short: 'SPW', color: '#1b2a4a', color2: '#7ec8f0' },
+} as const

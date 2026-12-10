@@ -7,7 +7,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(1500);
   await p.screenshot({ path: out + 'step3-explore-new-art.png', fullPage: true });
   // open a future event
-  await p.click('.ev-card:has-text("Volleyball")'); await p.waitForTimeout(400);
+  await p.click('.ev-row:has-text("Volleyball")'); await p.waitForTimeout(400);
   const going = () => p.textContent('.stat:has-text("going") strong');
   console.log('url', p.url().split('/').pop(), 'going before', await going());
   await p.click('.ep-actions .btn:has-text("going")'); console.log('going after tap', await going(), await p.textContent('.ep-actions'));
@@ -20,7 +20,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.click('.back'); await p.waitForTimeout(300);
   console.log('after back: page closed', !(await p.$('.event-page')), p.url().split('/').pop());
   // live event + phone back gesture
-  await p.click('.story >> nth=0'); await p.waitForTimeout(400);
+  await p.click('.now-card >> nth=0'); await p.waitForTimeout(400);
   await p.screenshot({ path: out + 'step3-event-live.png' });
   await p.click('.ep-actions .btn:has-text("Check in")'); await p.waitForTimeout(2500); console.log('check-in sheet:', await p.textContent('.ci-sheet h2')); await p.click('.ci-sheet .btn:has-text("Done")'); await p.waitForTimeout(300);
   await p.evaluate(() => document.querySelector('.ep-h2:last-of-type').scrollIntoView()); await p.waitForTimeout(300);

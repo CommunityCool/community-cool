@@ -2,13 +2,17 @@
 // always looks current, whenever it is shown.
 
 import type { CategoryId } from './categories'
-import type { SceneId } from '../components/CategoryArt'
+import type { SceneId } from '../scenes'
+import type { CoverStyle, Game } from '../covers'
 
 export type EventSeed = {
   id: string
   title: string
   category: CategoryId
-  scene?: SceneId // picture; if left out, the category's default is used
+  scene?: SceneId // the activity (icon + cover wording); if left out, the category's default is used
+  game?: Game // school games get a scoreboard cover
+  cover?: CoverStyle // poster style, if not the usual one for the category
+  photo?: string // cover photo (photo library id); without one, a poster cover is shown
   placeId: string
   hostId: string
   approverId: string // which org approved it (see community file)
@@ -30,7 +34,7 @@ export const eventSeeds: EventSeed[] = [
   { id: 'family-build', scene: 'blocks', title: 'Family Build Hour', category: 'museum', placeId: 'museum', hostId: 'museum', approverId: 'museum',
     when: { live: true, minutesIn: 15, minutesLeft: 105 }, grades: 'All ages', going: 26, checkedIn: 14,
     blurb: 'Giant foam blocks, marble runs and build challenges. Younger kids come with a parent; teens welcome to help build.' },
-  { id: 'girls-bball', scene: 'basketball', title: 'Cardinals Girls Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
+  { id: 'girls-bball', scene: 'basketball', game: { team: 'east', vs: 'Verona', home: true, sport: 'Girls basketball' }, title: 'Cardinals Girls Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
     when: { day: 0, start: '19:15', end: '21:00' }, grades: 'All ages', going: 96, checkedIn: 0,
     blurb: 'Come cheer on the Cardinals. Student section wears red!' },
   { id: 'game-tourney', scene: 'controller', title: 'Teen Video Game Tournament', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
@@ -54,7 +58,7 @@ export const eventSeeds: EventSeed[] = [
   { id: 'parade', scene: 'parade', title: 'Downtown Community Parade', category: 'parade', placeId: 'downtown', hostId: 'city', approverId: 'city',
     when: { day: 5, start: '10:00', end: '12:00' }, grades: 'All ages', going: 212, checkedIn: 0,
     blurb: 'Floats, school bands, and local clubs down Main Street. Find a spot early!' },
-  { id: 'boys-bball', scene: 'basketball', title: 'Cardinals Boys Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
+  { id: 'boys-bball', scene: 'basketball', game: { team: 'east', vs: 'Middleton', home: true, sport: 'Boys basketball' }, title: 'Cardinals Boys Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
     when: { day: 5, start: '19:00', end: '21:00' }, grades: 'All ages', going: 118, checkedIn: 0,
     blurb: 'Big home game. Student section theme will be posted by the host.' },
   { id: 'first-aid', scene: 'first-aid', title: 'Babysitting & First Aid Basics', category: 'workshop', placeId: 'east-high', hostId: 'lee', approverId: 'commed',
@@ -66,7 +70,7 @@ export const eventSeeds: EventSeed[] = [
   { id: 'futsal', scene: 'soccer', title: 'Open Gym: Futsal', category: 'open-gym', placeId: 'west-high', hostId: 'dana', approverId: 'parks',
     when: { day: 8, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 29, checkedIn: 0,
     blurb: 'Indoor 5-on-5 soccer. Short games, lots of subs. Indoor shoes only.' },
-  { id: 'jv-bball', scene: 'basketball', title: 'JV Basketball Doubleheader', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
+  { id: 'jv-bball', scene: 'basketball', game: { team: 'west', vs: 'Memorial', home: true, sport: 'JV basketball' }, title: 'Wolves JV Basketball Doubleheader', category: 'sports', placeId: 'west-high', hostId: 'spasd-athletics', approverId: 'district',
     when: { day: 8, start: '17:00', end: '19:30' }, grades: 'All ages', going: 37, checkedIn: 0,
     blurb: 'Two JV games back to back. Free entry for students.' },
   { id: 'cooking', scene: 'cooking', title: 'Cooking Class: Easy Dinners', category: 'workshop', placeId: 'east-high', hostId: 'lee', approverId: 'commed',

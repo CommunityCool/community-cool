@@ -21,7 +21,7 @@ const URL = process.argv[2] || 'http://localhost:5173/';
     console.log('   switched to:', (await p.textContent('.viewing span')).trim());
     await p.click('.viewing'); await p.click('.role:has-text("Teen")'); await p.waitForTimeout(300);
     // pin sheet still opens over map and event page shows on top
-    await p.click('.tab:has-text("Explore")'); await p.click('.ev-card:has-text("Hoops")'); await p.waitForTimeout(400);
+    await p.click('.tab:has-text("Explore")'); await p.click('.ev-row:has-text("Hoops")'); await p.waitForTimeout(400);
     const before = Number(await p.textContent('.stats .stat:first-child strong'));
     await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(2600);
     await p.click('.ci-sheet .btn:has-text("Done")'); await p.waitForTimeout(400);
@@ -29,7 +29,7 @@ const URL = process.argv[2] || 'http://localhost:5173/';
     console.log('2) checked in count:', before, '→', after);
     await p.screenshot({ path: out + 'fix-checked-in-count.png' });
     await p.click('.event-page .back'); await p.waitForTimeout(300);
-    console.log('   explore card:', await p.textContent('.ev-card:has-text("Hoops") .ev-meta').catch(async () => (await p.textContent('.ev-card:has-text("Hoops")')).match(/\d+ here now · \d+ going/)?.[0]));
+    console.log('   explore card:', await p.textContent('.ev-row:has-text("Hoops") .ev-foot').catch(async () => (await p.textContent('.ev-row:has-text("Hoops")')).match(/\d+ here now · \d+ going/)?.[0]));
     await p.close();
   }
   // 3 at several hours
@@ -38,14 +38,14 @@ const URL = process.argv[2] || 'http://localhost:5173/';
     const p = await b.newPage(phone(hour)); p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(600);
     const info = await p.evaluate(() => new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
-    const live = await p.$$eval('.story', x => x.length);
+    const live = await p.$$eval('.now-card', x => x.length);
     await p.click('.tab:has-text("Check in")'); await p.waitForTimeout(300);
     const msg = live ? '' : (await p.$$eval('p', x => x.map(n => n.textContent))).find(t => t.startsWith('Nothing is happening')) || '';
     // every event time shown in Explore within 8 AM–9 PM
     await p.click('.tab:has-text("Explore")'); await p.waitForTimeout(300);
-    const times = await p.$$eval('.ev-card', cs => cs.map(c => c.textContent));
+    const times = await p.$$eval('.ev-row', cs => cs.map(c => c.textContent));
     const mins = (t) => { const m = t.match(/(\d+):(\d\d) (AM|PM)/); return ((+m[1] % 12) + (m[3] === 'PM' ? 12 : 0)) * 60 + +m[2]; };
-    const bad = times.map(t => t.match(/\d+:\d\d [AP]M – \d+:\d\d [AP]M/)[0]).filter(r => { const [a, z] = r.split(' – '); return mins(a) < 480 || mins(z) > 1260 || mins(z) <= mins(a); });
+    const bad = times.map(t => t.match(/\d+:\d\d [AP]M – \d+:\d\d [AP]M/)?.[0]).filter(Boolean).filter(r => { const [a, z] = r.split(' – '); return mins(a) < 480 || mins(z) > 1260 || mins(z) <= mins(a); });
     console.log(`3) local ${info}: happening now ${live}${msg ? ' | ' + msg.trim() : ''} | out-of-hours times: ${bad.length}`);
     if (hour === 23) await p.screenshot({ path: out + 'fix-late-night.png' });
     await p.close();

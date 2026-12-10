@@ -33,12 +33,18 @@ children's information, ever.**
 - Shown with a web link opened on phones.
 - A "Viewing as:" role switcher (Teen / Parent / Host / Approver), with no passwords.
 - Check-in defaults to a "Pretend I'm at the event" button. There's an option for real phone GPS.
-- Look: dark-mode-first, bright and sporty, preteen/teen style (Snapchat/TikTok/Instagram
-  patterns). Near-black background, lime + pink + violet accents, Outfit font,
-  bottom tab bar, story-style rings, progress rings, small celebratory animations.
+- Look: dark-mode-first, teen-app patterns (Snapchat/TikTok/Instagram), bottom tab bar, progress rings,
+  small celebratory animations. **Design pass (Dec 2026, owner asked: "modern and a bit mature, not a kids'
+  app")**: near-black flat surfaces (#09090b / #141418), smaller corners (12 px), lime/pink/violet used
+  sparingly, one font: **Archivo** (variable width, OFL, bundled via @fontsource; Fraunces only for the
+  "book cover" poster style). Small uppercase section labels, outline chips, "Viewing as" is a dark chip
+  with a role-color dot. Logo is plain white with lime "Cool". All design-pass CSS is one block at the end
+  of `src/index.css` ("Design pass").
 - A "SAMPLE DATA — DEMO ONLY" tag is always visible (pinned in the sticky header). Real orgs are named only as
   approvers (no logos). Sponsors are made-up businesses.
-- Photos are illustrations of activities only: wide shots, no faces, no names.
+- Event pictures: a **real photo of the place or activity (no faces)** when the event has one, otherwise a
+  **poster-style cover** (see Event covers). In the real app hosts upload the cover photo.
+  Demo stock photos: not added yet (waiting on the owner's choice of photo source; see Later).
 
 ## App structure
 - `src/roles.ts`: the 4 roles, their sample person, and each role's bottom tabs
@@ -47,7 +53,8 @@ children's information, ever.**
 - The "Viewing as" button (top right) opens a bottom sheet to switch role. Reset demo lives
   in the same sheet. The chosen role is remembered on reload; reset goes back to Teen.
 - Role colors: Teen lime, Parent sky blue, Host pink, Approver violet.
-- Icons are drawn in code (`src/components/Icon.tsx`), not emoji.
+- Icons: **one set only, Lucide** (lucide-react, ISC license), used small: nav bar, category chips, labels.
+  `src/components/Icon.tsx` maps our names to Lucide icons. No custom cartoon drawings anywhere.
 - All tabs are built. (`src/screens/Placeholder.tsx` is no longer shown anywhere.)
 
 ## Sample data (src/data/)
@@ -71,23 +78,40 @@ children's information, ever.**
   (SchoolDigger etc.), positions from OSM and checked on the map (screenshots/step11-pin-check.png);
   Prairie View and Patrick Marsh pins were moved from their fields onto the buildings.
   Elementary events are "All ages" family events (good for chaperone mode).
+- School games (design pass): Cardinals girls (vs Verona) and boys (vs Middleton) basketball at East;
+  the JV doubleheader is now "Wolves JV Basketball Doubleheader" at West (vs Memorial); the sample pending
+  volleyball is "Wolves Volleyball: Home Game" (vs Verona). Opponents are real conference schools, games are made up.
 - Host adults are made up. Orgs appear as hosts/approvers only by name.
 - Counts ("going", "here now") are numbers only, never names.
-- Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people.
-  Phase 1 (owner asked): one consistent bold glossy "3D" style: one shaded object with a shine spot and
-  soft shadow on a bright category gradient with sparkles (screenshots/phase1-all-pictures.png). The
-  volleyball has real curved striped panels. Category chips show small matching icons (`CategoryIcon`)
-  instead of colored dots; Sports' icon is a soccer ball so it differs from Open gym's basketball. Each event
-  sets a `scene` matching its activity (volleyball, controller, stickers, code, ...). Owner
-  asked that pictures always match the activity, e.g. no basketball hoop on a volleyball event.
-  The host Submit form has a picture picker that suggests a picture from the title
-  (`suggestScene` in `src/hostRules.ts`, tested: "Volleyball" → the volleyball picture).
-- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue.
+- **Event covers** (design pass, replaced the Phase 1 glossy drawings; `src/covers.ts` tested,
+  `components/EventCover.tsx`, `src/covers.css`): poster-style covers made from the event's own words, with
+  bold type, textured gradients and film grain. Each kind has its own look, not just a color:
+  - School games → **Scoreboard**: team color band, "CARDINALS VS VERONA", LED clock, Home/Away.
+    Games set `game: { team, vs, home, sport }`; team names/colors in `community/sun-prairie.ts` `teams`
+    (East Cardinals red/black, West Wolves navy/sky blue, from Wikipedia + WIBA; opponents are Big Eight schools).
+  - Open gym → **Drop-in**: court lines, tape strip "ALL SKILL LEVELS · FREE", big "DROP IN".
+  - Sports → **Athletic** (varsity stripes, big number) · Workshops → **Blueprint** (blue / cutting mat /
+    graph paper) · Art → **Print** (risograph blobs, misprinted title) · Library → **Book cover** (serif) ·
+    Parks → **Trail map** (contour lines, real coordinates) · Parades → **Gig poster** · Museum → **Modern**.
+  - 3 variants per style, picked from the event id, so neighbors differ. Text auto-sizes (`fitSize`, tested).
+  - The same cover works at every size (CSS container queries): a small square thumbnail shows one strong
+    element (e.g. "DROP IN", the LED clock), wide cards show the full poster, Discover shows it tall.
+  - Hosts can pick another poster style (`cover`) or upload a photo (`photo`); scoreboard stays for games.
+  - `scene` (activity, `src/scenes.ts`) now only picks the small icon; Submit suggests it from the title.
+- **Explore list is compact** (owner asked): a 76 px square picture on the left, time / title / place /
+  category + counts on the right, ~5–6 per phone screen. Big pictures only in **Happening now** (wide cards
+  you swipe sideways, with a LIVE tag) and the **Discover** feed. The event page shows the cover as a card
+  under a slim bar with the back button and labels, so nothing hides the poster's text.
+- Store prizes are typographic gift-card covers (`components/PrizeArt.tsx`, e.g. "SLICE + DRINK").
+  Badges are flat rings with a Lucide icon (`BadgeArt.tsx`); avatars are a color gradient with an initial
+  (`Avatar.tsx`; 8 to pick from, Mia shows "M").
+- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue (to be
+  replaced by real no-face stock photos once the owner picks a photo source).
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters: All / Weekend / each of the next 14 days, plus a category.
 - **Discover feed** (Phase 1, `screens/Discover.tsx`): the gradient "Discover" button on Explore opens a full-screen,
   swipe-up feed (CSS scroll-snap), one event per screen, using the same day/category filters as the list.
-  Each screen: tall picture (`CategoryArt variant="tall"`), category/LIVE/grades, title, when, where, counts.
+  Each screen: tall cover/photo (`EventImage`), category/LIVE/grades, title, when, where, counts.
   Right-side buttons: I'm going (teens only), 🔥 reaction, Details (opens the event page on top). "1 / N" counter,
   "Swipe up for more" hint, back button or Esc closes. No comments, counts only.
 - "I'm going" is shared code (`src/going.ts` `toggleGoing`), used by the event page and Discover.
@@ -138,7 +162,7 @@ children's information, ever.**
 - Teen header shows a lime points chip (wallet balance) that opens the Me tab.
 - Level-up celebration (`components/LevelUp.tsx`) appears ~1.5 s after the points pop when the
   level rises. 8 hexagon level badges (`components/LevelBadge.tsx`), colors climb cool → gold.
-- Me tab (minimal profile): preset avatar (no photos of kids; 8 drawn avatars to pick from),
+- Me tab (minimal profile): preset avatar (no photos of kids; 8 color + initial avatars to pick from),
   "Jordan R." (first name + last initial only), level ring, wallet + Store button, counts
   (events, minutes out, host codes), level ladder, recent points (shows "(daily max)" when
   capped), privacy notes ("approved by your parent", "only you and your parent see this page").
@@ -150,7 +174,7 @@ children's information, ever.**
   `weeklyStreak` (tested) gives count, best, this-week-done and the last 6 weeks. A streak isn't lost until a
   whole week is missed. `components/StreakCard.tsx` on Me (with week strip) and on Check in (compact).
 - **Badges** (`badgesFor`, tested), 6 of them: First check-in, Code cracker, Explorer (3 kinds of events),
-  On a roll (3-week streak), Stayed till the end (full +60), First prize. Glossy drawn medals
+  On a roll (3-week streak), Stayed till the end (full +60), First prize. Flat ring + icon
   (`components/BadgeArt.tsx`), grey when locked, progress bar for Explorer/On a roll. A "Badge unlocked!" card
   (`components/BadgePop.tsx`) pops up ~2.4 s after earning (only for badges earned while the app is open).
   Visits, streak and badges all come from the points ledger (`src/useProgress.ts`).
@@ -212,7 +236,9 @@ children's information, ever.**
 - **My events:** her upcoming events with counts only (checked in, going, photos posted). Live ones
   get "Live code" and "Post photo". Below: "Sent for approval" with status (Waiting for <org>).
 - **Submit:** title, kind (routes to that kind's approver, shown live: "Goes to Parks & Rec"),
-  picture (suggested from title; "Change picture" grid of all 20), place, day (next 14), start/end,
+  **Cover**: live preview; "Upload a cover photo" (shrunk on the phone to a ~1000 px JPEG, stored only on
+  this phone; a required "No one's face can be recognized" tick) or a poster style ("Auto" or pick one),
+  plus an Activity (suggested from title, sets the small icon), place, day (next 14), start/end,
   who it's for, description, 3 promises (free & public, public place, photo rules). Errors listed
   if anything's missing. Saved to `demo.submissions` (status `pending`).
   Approved submissions become normal events everywhere (see Approver view).
@@ -276,13 +302,21 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 9. Host view (submit event, rotating code, photo upload guidance)
 - [x] 10. Approver/admin view (queues, remove content, suspend)
 - [x] 11. Polish, go live, meeting demo script (`DEMO-SCRIPT.md`)
-- [x] Phase 1 (owner asked): glossy pictures + category icons, Discover feed, weekly streaks, badges,
+- [x] Design pass (owner asked, Dec 2026): poster covers per event kind, scoreboard covers for school games,
+  Lucide icons only, compact Explore list, typographic prizes, flat badges/avatars, Archivo font, calmer
+  dark look, host cover photo upload. (Stock photos waiting on the owner; see Later.)
+- [x] Phase 1 (owner asked): glossy pictures (later replaced by the design pass) + category icons, Discover feed, weekly streaks, badges,
   I'm going → reminder + Add to calendar, full points history with "Something's wrong?"
 
 ## Later / undecided (do NOT build yet)
 (Done in Step 11: middle schools, 3 elementary schools and a community building were added.
 More elementary schools could be added later: Eastside, Westside, C.H. Bird, Horizon, Meadow View,
 Token Springs.)
+
+**Demo stock photos (waiting on owner):** free-licensed photos of places/activities with no faces, each
+with credit/license/source recorded in `src/data/photoLibrary.ts` (empty for now) and a Photo credits
+screen. Wikimedia's API asks automated tools to identify themselves with a contact link, and Unsplash's
+API needs a key, so the owner chooses how. Then replace the drawn host photos too.
 
 Parent-approved friends list · preset quick messages · monthly attendance
 bonus · real accounts with real kids (needs COPPA parental consent + a

@@ -25,7 +25,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   await p.screenshot({ path: out + 'step10-library.png' });
   // teen sees approved event
   await as(p, 'Teen'); await p.waitForTimeout(300);
-  console.log('teen explore has volleyball:', !!(await p.$('.ev-card:has-text("Open Gym: Volleyball")')));
+  console.log('teen explore has volleyball:', !!(await p.$('.ev-row:has-text("Open Gym: Volleyball")')));
   // host sees statuses
   await as(p, 'Host'); await p.waitForTimeout(300);
   console.log('host events include volleyball:', await p.$$eval('.host-ev .mini-text strong', x => x.map(n => n.textContent)), '| status', await p.$$eval('.status', x => x.map(n => n.textContent)));
@@ -46,7 +46,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   // effects
   await as(p, 'Teen'); await p.waitForTimeout(300);
   console.log('teen banner:', await p.textContent('.wait-banner.paused p'));
-  console.log('hoops hidden (dana paused):', !(await p.$('.ev-card:has-text("Hoops")')), '| sticker hidden:', !(await p.$('.ev-card:has-text("Sticker")')));
+  console.log('hoops hidden (dana paused):', !(await p.$('.ev-row:has-text("Hoops")')), '| sticker hidden:', !(await p.$('.ev-row:has-text("Sticker")')));
   await p.click('.tab:has-text("Check in")'); await p.waitForTimeout(300);
   const btn = await p.$('.ci-row .btn'); if (btn) { await btn.click(); await p.waitForTimeout(300); console.log('check-in toast:', await p.textContent('.toast').catch(() => 'none')); }
   await p.screenshot({ path: out + 'step10-teen-paused.png' });

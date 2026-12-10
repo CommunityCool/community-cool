@@ -2,16 +2,10 @@
 
 import { eventSeeds, type EventSeed } from './data/events'
 import { liveWindow } from './liveTimes'
+import { at } from './dates'
+export { at }
 
 export type DemoEvent = EventSeed & { start: Date; end: Date }
-
-function at(day: number, hhmm: string) {
-  const [h, m] = hhmm.split(':').map(Number)
-  const d = new Date()
-  d.setHours(h, m, 0, 0)
-  d.setDate(d.getDate() + day)
-  return d
-}
 
 export function buildEvents(now = new Date(), extra: EventSeed[] = []): DemoEvent[] {
   return [...eventSeeds, ...extra]

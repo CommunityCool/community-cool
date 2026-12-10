@@ -1,3 +1,4 @@
+import { at } from './dates.ts'
 // Approver and Safety-team rules, written as plain functions so they can be
 // tested automatically (tests/admin.test.ts).
 import type { Submission } from './hostRules'
@@ -27,6 +28,7 @@ export function toSeed(sub: Submission, now: number): EventSeed {
   return {
     id: sub.id, title: sub.title, category: sub.category, scene: sub.scene as EventSeed['scene'], placeId: sub.placeId,
     hostId: sub.hostId, approverId: sub.approverId, grades: sub.grades, blurb: sub.blurb, going: 0, checkedIn: 0,
+    cover: sub.cover, photo: sub.photo, game: sub.game,
     when: { day: sub.day - (dayNumber(now) - dayNumber(sub.at)), start: sub.start, end: sub.end },
   }
 }
@@ -46,4 +48,11 @@ export function adminRemovePhoto<S extends { removals: Removal[] }>(s: S, photoI
 
 export function toggle(list: string[], id: string, on: boolean) {
   return on ? [...new Set([...list, id])] : list.filter((x) => x !== id)
+}
+
+// What a submission's cover looks like before it's approved (queue cards, host's list).
+export function submissionCover(sub: Submission, now: number) {
+  const seed = toSeed(sub, now)
+  const w = seed.when as { day: number; start: string; end: string }
+  return { ...seed, start: at(w.day, w.start), end: at(w.day, w.end) }
 }

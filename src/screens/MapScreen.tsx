@@ -6,7 +6,9 @@ import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById, type Place } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
-import { CategoryArt, CategoryIcon } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
+import { categoryIcon } from '../scenes'
+import { Icon } from '../components/Icon'
 import { goingCount } from '../counts'
 import { useDemo } from '../demoState'
 
@@ -129,7 +131,7 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
           <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>Everything</button>
           {categories.map((c) => (
             <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-              <CategoryIcon category={c.id} /> {c.label}
+              <Icon name={categoryIcon[c.id]} size={16} /> {c.label}
             </button>
           ))}
         </div>
@@ -145,7 +147,7 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
           <div className="place-list">
             {selectedEvents.map((e) => (
               <button key={e.id} className="mini-card" onClick={() => onOpen(e)}>
-                <CategoryArt category={e.category} scene={e.scene} className="mini-art" />
+                <div className="mini-art"><EventImage event={e} /></div>
                 <span className="mini-text">
                   <strong>{e.title}</strong>
                   <small>{isLive(e, now) ? 'Happening now' : dayLabel(e.start, now)} · {timeRange(e)}</small>

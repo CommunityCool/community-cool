@@ -21,7 +21,7 @@ export const tabsByRole: Record<Role, Tab[]> = {
   teen: [
     { id: 'explore', label: 'Explore', icon: 'compass', comingIn: 'Step 2' },
     { id: 'map', label: 'Map', icon: 'pin', comingIn: 'Step 4' },
-    { id: 'checkin', label: 'Check in', icon: 'check', comingIn: 'Step 5' },
+    { id: 'checkin', label: 'Check in', icon: 'scan', comingIn: 'Step 5' },
     { id: 'store', label: 'Store', icon: 'gift', comingIn: 'Step 7' },
     { id: 'me', label: 'Me', icon: 'user', comingIn: 'Step 6' },
   ],

@@ -102,7 +102,7 @@ function MiaCard({ events }: { events: DemoEvent[] }) {
   return (
     <section className="kid-card">
       <div className="kid-head">
-        <Avatar n={mia.avatar} size={56} />
+        <Avatar n={mia.avatar} size={56} initial="M" />
         <div><h2>{mia.name}</h2><span className="chap-pill"><Icon name="users" size={14} /> Chaperone mode</span></div>
       </div>
       <p className="muted small">{mia.name.split(' ')[0]} is in {mia.grade}th grade, too young for an account (grade {OWN_ACCOUNT_FROM_GRADE}+).

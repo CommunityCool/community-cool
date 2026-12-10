@@ -6,7 +6,7 @@ import { baseCount, allPhotosFor } from '../data/photos'
 import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { updateDemo, useDemo } from '../demoState'
-import { CategoryArt } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
 import { PhotoArt } from '../components/PhotoArt'
 import { Icon } from '../components/Icon'
 import { isHidden, gradesAllow } from '../family'
@@ -76,7 +76,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   return (
     <div className="event-page" ref={top} role="dialog" aria-modal="true" aria-label={e.title}>
       <div className="ep-hero">
-        <CategoryArt category={e.category} scene={e.scene} />
+        <EventImage event={e} />
         <button className="back" onClick={onBack} aria-label="Back"><Icon name="back" /></button>
         <span className="pill" style={{ background: cat.color }}>{cat.label}</span>
         {live && <span className="pill live">LIVE</span>}

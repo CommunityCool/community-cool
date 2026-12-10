@@ -3,9 +3,9 @@ import { currentCommunity } from '../community/sun-prairie'
 import { hostById } from '../data/hosts'
 import { placeById } from '../data/places'
 import { categoryById } from '../data/categories'
-import { decide, queueFor } from '../admin'
+import { decide, queueFor, submissionCover } from '../admin'
 import { updateDemo, useDemo } from '../demoState'
-import { CategoryArt, type SceneId } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
 import { Icon } from '../components/Icon'
 import type { Submission } from '../hostRules'
 
@@ -31,7 +31,7 @@ function QueueCard({ s, org }: { s: Submission; org: { id: string; name: string 
     }))
   return (
     <section className="q-card">
-      <CategoryArt category={s.category} scene={s.scene as SceneId} className="q-art" />
+      <div className="q-art"><EventImage event={submissionCover(s, Date.now())} /></div>
       <div className="q-body">
         <small className="muted">{categoryById[s.category].label} · sent {ago(s.at)}</small>
         <h2>{s.title}</h2>

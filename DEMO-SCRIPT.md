@@ -75,8 +75,8 @@ What they care about: **using parks and buildings, low staff effort, and a city 
 
 1. **Map.** **Teen → Map**: parks, schools, the library, the museum, downtown and the Westside
    Community Services Building. Try the filters: **Happening now** shows the 3 live events; **Parks** shows park events.
-2. **Host → Submit** an event, e.g. "Open Gym: Volleyball": the right picture is suggested,
-   and it says **Goes to Parks & Rec**.
+2. **Host → Submit** an event, e.g. "Open Gym: Volleyball": the cover preview turns into a "DROP IN" poster
+   (or tap **Upload a cover photo**; a "no faces" tick is required), and it says **Goes to Parks & Rec**.
 3. **Approver** (Parks & Rec) → **Approve** with one tap. Switch to **Teen**: it's in Explore.
 4. Show **Decline** with a reason, and **Safety → Take down** an event.
 5. "Each organization only sees its own events: City, District, Community Ed, Library,

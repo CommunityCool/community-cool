@@ -1,3 +1,4 @@
+import type { CoverStyle, Game } from './covers'
 // Host rules (which org approves an event, which picture fits it), written as
 // plain functions so they can be tested automatically (tests/host.test.ts).
 import type { CategoryId } from './data/categories'
@@ -51,7 +52,10 @@ export type Submission = {
   hostId: string
   title: string
   category: CategoryId
-  scene: string // picture id (see components/CategoryArt.tsx)
+  scene: string // activity (see src/scenes.ts)
+  cover?: CoverStyle // poster style chosen by the host (default: the category's)
+  photo?: string // cover photo the host uploaded (a small JPEG, kept on this device only)
+  game?: Game // school games get a scoreboard cover
   placeId: string
   day: number // days from the day it was sent
   start: string // "HH:MM"

@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
-import { CategoryArt, CategoryIcon } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
+import { categoryIcon } from '../scenes'
 import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
 import { goingCount, hereNow } from '../counts'
@@ -58,11 +59,15 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
       {live.length > 0 && (
         <section aria-label="Happening now">
           <h2 className="section-label"><span className="live-dot" /> Happening now</h2>
-          <div className="stories">
+          <div className="now-rail">
             {live.map((e) => (
-              <button key={e.id} className="story" onClick={() => onOpen(e)}>
-                <span className="ring"><CategoryArt category={e.category} scene={e.scene} className="story-art" /></span>
-                <span className="story-name">{e.title.replace(/^Open Gym: /, '')}</span>
+              <button key={e.id} className="now-card" onClick={() => onOpen(e)}>
+                <div className="now-img">
+                  <EventImage event={e} />
+                  <span className="live-tag">LIVE</span>
+                </div>
+                <span className="now-title">{e.title}</span>
+                <span className="now-meta">{hereNow(e, demo)} here now · ends {e.end.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
               </button>
             ))}
           </div>
@@ -84,7 +89,7 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
         <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>Everything</button>
         {categories.map((c) => (
           <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-            <CategoryIcon category={c.id} /> {c.label}
+            <Icon name={categoryIcon[c.id]} size={16} /> {c.label}
           </button>
         ))}
       </div>
@@ -100,27 +105,30 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
       {groups.map((g) => (
         <section key={g.label} className="day-group">
           <h2 className="day-head">{g.label}</h2>
-          {g.items.map((e) => {
-            const c = categoryById[e.category]
-            const liveNow = isLive(e, now)
-            return (
-              <button key={e.id} className="ev-card" onClick={() => onOpen(e)}>
-                <div className="ev-art">
-                  <CategoryArt category={e.category} scene={e.scene} />
-                  <span className="pill" style={{ background: c.color }}>{c.label}</span>
-                  {liveNow && <span className="pill live">LIVE</span>}
-                </div>
-                <div className="ev-body">
-                  <h3>{e.title}</h3>
-                  <p className="ev-meta">{timeRange(e)} · {placeById[e.placeId].name}</p>
-                  <p className="ev-count">
-                    <Icon name="users" size={16} />
-                    {liveNow ? `${hereNow(e, demo)} here now · ` : ''}{goingCount(e, demo)} going
-                  </p>
-                </div>
-              </button>
-            )
-          })}
+          <ul className="ev-list">
+            {g.items.map((e) => {
+              const c = categoryById[e.category]
+              const liveNow = isLive(e, now)
+              const mine = demo.going.includes(e.id)
+              return (
+                <li key={e.id}>
+                  <button className="ev-row" onClick={() => onOpen(e)}>
+                    <div className="ev-thumb"><EventImage event={e} /></div>
+                    <span className="ev-text">
+                      <small className={liveNow ? 'ev-when live' : 'ev-when'}>{liveNow ? 'LIVE NOW' : timeRange(e)}</small>
+                      <strong>{e.title}</strong>
+                      <span className="ev-place">{placeById[e.placeId].name}</span>
+                      <span className="ev-foot">
+                        <span className="ev-cat"><Icon name={categoryIcon[e.category]} size={13} /> {c.label}</span>
+                        <span>{liveNow ? `${hereNow(e, demo)} here · ` : ''}{goingCount(e, demo)} going</span>
+                        {mine && <span className="ev-mine"><Icon name="tick" size={13} /> You’re going</span>}
+                      </span>
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
         </section>
       ))}
     </div>

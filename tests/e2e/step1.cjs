@@ -7,7 +7,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.goto('http://localhost:5173/'); await p.waitForTimeout(1500);
   await p.screenshot({ path: out + 'step1-teen-explore.png' });
   await p.click('.tab:has-text("Map")');
-  console.log('teen map:', await p.textContent('.placeholder h1'));
+  console.log('teen map shown:', !!(await p.$('.map-screen')));
   await p.click('.viewing'); await p.waitForTimeout(400);
   await p.screenshot({ path: out + 'step1-viewing-as.png' });
   await p.click('.role:has-text("Host")'); await p.waitForTimeout(300);

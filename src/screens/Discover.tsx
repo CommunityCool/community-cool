@@ -3,7 +3,7 @@ import { categoryById } from '../data/categories'
 import { placeById } from '../data/places'
 import { baseCount } from '../data/photos'
 import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
-import { CategoryArt } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
 import { Icon } from '../components/Icon'
 import { updateDemo, useDemo } from '../demoState'
 import { goingCount, hereNow } from '../counts'
@@ -59,7 +59,7 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
           const fired = (demo.reactions[e.id] ?? []).includes('fire')
           return (
             <section key={e.id} className="disc-card" aria-label={e.title}>
-              {Math.abs(i - index) <= 2 && <CategoryArt category={e.category} scene={e.scene} variant="tall" className="disc-art" />}
+              {Math.abs(i - index) <= 2 && <div className="disc-art"><EventImage event={e} /></div>}
               <div className="disc-shade" />
 
               <div className="disc-rail">

@@ -1,0 +1,84 @@
+// Poster-style covers for events without a photo. Each kind of event gets its own
+// design language (not just a different color). Pure functions, tested in tests/covers.test.ts.
+
+import type { CategoryId } from './data/categories'
+
+export type CoverStyle =
+  | 'scoreboard' // school games: "CARDINALS vs VERONA · 7:15 · HOME"
+  | 'dropin' // open gym: casual "DROP IN · all skill levels"
+  | 'league' // other sports & fitness: varsity stripes, big number
+  | 'blueprint' // workshops & classes: technical drawing
+  | 'riso' // art: two-ink risograph print
+  | 'editorial' // library: book-cover serif
+  | 'topo' // parks: trail-map contour lines
+  | 'gig' // parades & festivals: gig poster
+  | 'modern' // museum: Swiss modernist shapes
+
+export type Game = { team: 'east' | 'west'; vs: string; home: boolean; sport: string }
+
+export const coverStyles: { id: CoverStyle; label: string }[] = [
+  { id: 'scoreboard', label: 'Scoreboard' },
+  { id: 'dropin', label: 'Drop-in' },
+  { id: 'league', label: 'Athletic' },
+  { id: 'blueprint', label: 'Blueprint' },
+  { id: 'riso', label: 'Print' },
+  { id: 'editorial', label: 'Book cover' },
+  { id: 'topo', label: 'Trail map' },
+  { id: 'gig', label: 'Gig poster' },
+  { id: 'modern', label: 'Modern' },
+]
+
+const byCategory: Record<CategoryId, CoverStyle> = {
+  sports: 'league', 'open-gym': 'dropin', workshop: 'blueprint', art: 'riso',
+  library: 'editorial', park: 'topo', parade: 'gig', museum: 'modern',
+}
+
+export function coverStyleFor(e: { category: CategoryId; game?: Game; cover?: CoverStyle }): CoverStyle {
+  if (e.cover) return e.cover
+  if (e.game) return 'scoreboard'
+  return byCategory[e.category]
+}
+
+// The short name printed on a cover: "Open Gym: Hoops Night" → "Hoops Night"
+export function shortTitle(title: string): string {
+  return title
+    .replace(/^(Middle School )?Open Gym:\s*/i, '')
+    .replace(/^Teen (Night at Explore:\s*)?/i, '')
+    .replace(/^(Cardinals|Wolves)\s+/i, '')
+    .replace(/:\s*Home Game$/i, '')
+    .replace(/\s+Workshop$/i, '')
+    .replace(/^Teen Helpers:\s*/i, '')
+    .trim()
+}
+
+// Same event → same variation, so covers don't change between visits.
+export function variant(id: string, n: number): number {
+  let h = 2166136261
+  for (const ch of id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0
+  return h % n
+}
+
+// Font size (in % of the cover's width) so the title fits: no word wider than the space,
+// and all wrapped lines within the height budget (also in % of width).
+// charWidth = average letter width for that style's font (wide fonts ≈ 0.8, condensed ≈ 0.5).
+export function fitSize(text: string, opts: { width?: number; charWidth?: number; maxHeight?: number; lineHeight?: number; max?: number } = {}): number {
+  const { width = 86, charWidth = 0.6, maxHeight = 30, lineHeight = 0.95, max = 40 } = opts
+  const words = text.split(/\s+/).filter(Boolean)
+  for (let f = max; f > 4; f -= 0.5) {
+    const perLine = width / (f * charWidth) // letters that fit on one line
+    if (Math.max(...words.map((w) => w.length)) > perLine) continue
+    let lines = 1
+    let used = 0
+    for (const w of words) {
+      const need = used ? used + 1 + w.length : w.length
+      if (need > perLine) { lines++; used = w.length } else used = need
+    }
+    if (lines * f * lineHeight <= maxHeight) return f
+  }
+  return 4
+}
+
+export function clock(d: Date): { time: string; ampm: string } {
+  const h = d.getHours()
+  return { time: `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`, ampm: h < 12 ? 'AM' : 'PM' }
+}

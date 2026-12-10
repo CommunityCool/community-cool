@@ -7,7 +7,7 @@ import { isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { earnedToday, isActive } from '../points'
 import { updateDemo, useDemo } from '../demoState'
 import { useNow } from '../useNow'
-import { CategoryArt } from '../components/CategoryArt'
+import { EventImage } from '../components/EventCover'
 import { ActiveStay } from '../components/CheckInSheet'
 import { Icon } from '../components/Icon'
 
@@ -57,7 +57,7 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
         return (
           <div key={e.id} className="ci-row">
             <button className="ci-info" onClick={() => onOpen(e)}>
-              <CategoryArt category={e.category} scene={e.scene} className="mini-art" />
+              <div className="mini-art"><EventImage event={e} /></div>
               <span className="mini-text">
                 <strong>{e.title}</strong>
                 <small>{placeById[e.placeId].name} · until {e.end.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</small>
@@ -76,7 +76,7 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
       {later.map((e) => (
         <div key={e.id} className="ci-row">
           <button className="ci-info" onClick={() => onOpen(e)}>
-            <CategoryArt category={e.category} scene={e.scene} className="mini-art" />
+            <div className="mini-art"><EventImage event={e} /></div>
             <span className="mini-text">
               <strong>{e.title}</strong>
               <small>{placeById[e.placeId].name} · {timeRange(e)}</small>

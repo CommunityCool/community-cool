@@ -13,7 +13,7 @@ export function LevelBadge({ index, size = 48, locked = false }: { index: number
         </linearGradient>
       </defs>
       <path d="M24 2 43 13v22L24 46 5 35V13Z" fill={`url(#${id})`} stroke={locked ? '#4a4a64' : '#fff8'} strokeWidth="2" />
-      <text x="24" y="31" textAnchor="middle" fontFamily="Outfit, sans-serif" fontWeight="800" fontSize="20"
+      <text x="24" y="31" textAnchor="middle" fontFamily="Archivo Variable, sans-serif" fontWeight="800" fontSize="20"
         fill={locked ? '#6a6a84' : '#111'}>{index + 1}</text>
     </svg>
   )
