@@ -43,3 +43,27 @@ export const teams = {
   east: { name: 'Cardinals', short: 'SPE', color: '#c8102e', color2: '#111111' },
   west: { name: 'Wolves', short: 'SPW', color: '#1b2a4a', color2: '#7ec8f0' },
 } as const
+
+// Schools in the weekly School Challenge (Phase 2). The district's 3 middle schools and 2 high schools
+// (district website / Wikipedia, checked Dec 2026). appUsers and weeklyRate are MADE-UP sample numbers:
+// how many students use the app, and roughly what share of them checks in during a normal week.
+export type School = { id: string; name: string; short: string; placeId: string; appUsers: number; weeklyRate: number }
+export const schools: School[] = [
+  { id: 'east', name: 'Sun Prairie East High', short: 'East High', placeId: 'east-high', appUsers: 1120, weeklyRate: 0.29 },
+  { id: 'west', name: 'Sun Prairie West High', short: 'West High', placeId: 'west-high', appUsers: 980, weeklyRate: 0.31 },
+  { id: 'prairie-view', name: 'Prairie View Middle', short: 'Prairie View', placeId: 'prairie-view', appUsers: 410, weeklyRate: 0.34 },
+  { id: 'patrick-marsh', name: 'Patrick Marsh Middle', short: 'Patrick Marsh', placeId: 'patrick-marsh', appUsers: 455, weeklyRate: 0.32 },
+  { id: 'central-heights', name: 'Central Heights Middle', short: 'Central Heights', placeId: 'central-heights', appUsers: 290, weeklyRate: 0.35 },
+]
+
+// Quiet hours for nudges (Phase 2): no nudges during the school day or at night.
+// School day: an undated district bell-times comparison lists middle school 7:40 AM–2:56 PM and
+// East High 8:00 AM–3:22 PM, so 7:30 AM–3:30 PM on weekdays covers both. Confirm with the district
+// before a real launch (and add school holidays, when nudges could be allowed).
+export const quietHours = {
+  schoolDays: [1, 2, 3, 4, 5], // Monday to Friday
+  schoolFrom: 7 * 60 + 30, // minutes after midnight
+  schoolUntil: 15 * 60 + 30,
+  nightFrom: 21 * 60, // no nudges after 9 PM...
+  morningUntil: 7 * 60, // ...until 7 AM
+}

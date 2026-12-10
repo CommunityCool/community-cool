@@ -18,6 +18,10 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 > Teen Sticker Design Lab, Family Build Hour), so check-in works during any daytime meeting.
 > Outside those hours they show as this evening's or tomorrow evening's events, and check-in can't be shown.
 
+> **Sample nudges:** outside school hours (weekday evenings, weekends) one sample nudge may drop in by itself
+> about a minute after you open the app, at most once a day. That's the feature working; just tap the X.
+> During a school-day meeting none appear by themselves; use the **Demo: show** buttons on Me.
+
 ---
 
 ## The core story (5 minutes, for every audience)
@@ -112,6 +116,40 @@ What they care about: **foot traffic from local teens, and their brand next to s
 4. **Photos.** **Host → Post photo**: wide shots, hands and the activity only; **Blur faces & post** shows the
    automatic face-blur step. **Parent → Photos → Remove this photo**: hidden in one tap, the reason is optional.
 
+## Phase 2 add-ons: the social energy (about 1 minute each, any audience)
+
+**School Challenge** (great for the district)
+1. **Explore** → the **School Challenge** card: "Prairie View is 3rd of 5".
+2. Tap it → the full table. Say: "Schools are ranked by the **share** of their app users who got out this week, not
+   raw totals, so a small school can beat a big one. It starts over every Monday."
+3. Point at "School totals only. No student names, ever." (The numbers are samples.)
+
+**I'm bored**
+1. **Explore** → **I'm bored** → what's on now or in the next 2 hours, closest first.
+2. Say: "Distances are from the teen's school. We don't track their location for this."
+3. (Late in the evening, when nothing is on, it shows the next 3 events instead.)
+
+**Unlockable avatars**
+1. **Me** → tap the avatar → **Style / Color / Frame**. Locked ones show a lock and the level that unlocks them.
+2. Tap a locked one: "Prism: Unlocks at Level 5 · Trailblazer". Pick an open one → **Done**.
+3. Say: "Kids never upload photos of themselves. They level up to unlock new looks." (Press **Demo: add a past
+   week** on Me first: the **Level up** card lists what's new for the avatar.)
+
+**Nudges** (sample notifications)
+1. **Me** → **Notifications**: the rules are on screen (never during school, never after 9 PM, max 1 a day).
+2. Tap **Demo: show** on **Popular events**, **Weekly roundup** and **Streak reminders** to show each one.
+3. **Viewing as → Parent** → under Jordan, **Notifications Jordan can get**: untick one, switch back to Teen, and it
+   says "Turned off by your parent".
+
+**Winter Season** (great for sponsors)
+1. **Explore** → the **Winter Season** pill, or **Me** → the snowy **Winter Season** card.
+2. Show the **reward track** (6 steps: avatar frame, avatar color, hot cocoa, stickers, arcade pass, beanie) and the
+   **Winter badges**. With 2 past weeks added, steps 1–2 are unlocked: the **Frost** frame and **Aurora** color appear
+   in the avatar picker.
+3. **Demo: preview** → the **"Your Winter in Sun Prairie"** card: events, points, badges, hours out. Say: "Kids
+   screenshot this and share it. There's no name on it, on purpose." (For real, it opens in the season's last week.)
+4. For sponsors: "Next season, your prize can be on the track."
+
 ---
 
 ## If they ask...
@@ -125,6 +163,11 @@ What they care about: **foot traffic from local teens, and their brand next to s
   only "Jordan checked out of [event] at [time]".
 - **"Can't a kid just drive by, check in and leave?"** They'd get nothing. Check-in points (and first-arrival
   prizes) only lock in after 10 minutes at the event; check out sooner and the points are dropped.
+- **"Won't notifications distract kids in class?"** Never during school (7:30 AM–3:30 PM on weekdays), never after
+  9 PM, at most 1 nudge a day, and parents turn each kind on or off. (School hours should be confirmed with the
+  district before launch.)
+- **"Doesn't a leaderboard single kids out?"** The School Challenge only shows school totals and percentages, never
+  a student's name. Ranking by share keeps it fair for small schools.
 - **"Do kids get in trouble for not showing up?"** No. Saying "I'm going" costs nothing; following through earns +10.
 - **"What about faces in photos?"** Hosts post wide shots, hands and the activity only. Every photo has faces
   blurred automatically before posting (in the demo this step is shown; a real app needs a face-detection tool),

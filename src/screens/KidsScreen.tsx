@@ -13,6 +13,7 @@ import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { PhotoSettingPicker } from '../components/PhotoSettingPicker'
 import { LeftAlerts } from '../components/LeftAlerts'
+import { NudgeSettings } from '../components/NudgeSettings'
 
 const jordan = kids[0]
 const mia = kids[1]
@@ -20,11 +21,12 @@ const time = (t: number) => new Date(t).toLocaleString(undefined, { weekday: 'sh
 
 function ApproveCard() {
   const [ok, setOk] = useState(false)
+  const demo = useDemo()
   return (
     <section className="kid-card approve">
       <p className="eyebrow"><Icon name="inbox" size={16} /> New request</p>
       <div className="kid-head">
-        <Avatar n={jordan.avatar} size={56} />
+        <Avatar look={demo.avatarLook} size={56} />
         <div><h2>{jordan.name} wants to join</h2><span className="muted">{jordan.grade}th grade · sample teen</span></div>
       </div>
       <p className="muted">If you approve, {jordan.name.split(' ')[0]} can:</p>
@@ -61,7 +63,7 @@ function JordanCard({ events }: { events: DemoEvent[] }) {
   return (
     <section className="kid-card">
       <div className="kid-head">
-        <Avatar n={demo.avatar} size={56} />
+        <Avatar look={demo.avatarLook} size={56} />
         <div><h2>{jordan.name}</h2>{demo.suspended.includes('jordan')
           ? <span className="status rejected">Paused by the Safety team. They’ll contact you.</span>
           : <span className="ok-pill"><Icon name="check" size={14} /> Approved by you</span>}</div>
@@ -90,6 +92,7 @@ function JordanCard({ events }: { events: DemoEvent[] }) {
       </>)}
       <PhotoSettingPicker kid="jordan" name={jordan.name} />
       <LeftAlerts kid="jordan" name={jordan.name} />
+      <NudgeSettings name={jordan.name} />
     </section>
   )
 }
@@ -157,7 +160,7 @@ export function KidsScreen() {
       {demo.teenStatus === 'pending' && <ApproveCard />}
       {demo.teenStatus === 'not-now' && (
         <section className="kid-card">
-          <div className="kid-head"><Avatar n={jordan.avatar} size={56} /><div><h2>{jordan.name}</h2><span className="muted">You said “not now”</span></div></div>
+          <div className="kid-head"><Avatar look={demo.avatarLook} size={56} /><div><h2>{jordan.name}</h2><span className="muted">You said “not now”</span></div></div>
           <button className="btn ghost" onClick={() => updateDemo((s) => ({ ...s, teenStatus: 'pending' }))}>Review request again</button>
         </section>
       )}

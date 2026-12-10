@@ -8,10 +8,11 @@ export type Kid = {
   grade: number
   ownAccount: boolean // teens (grade 6+) get their own account after a parent approves
   avatar: number
+  school?: string // school id (community file); used for the School Challenge and "near you"
 }
 
 export const kids: Kid[] = [
-  { id: 'jordan', name: 'Jordan R.', grade: 8, ownAccount: true, avatar: 0 },
+  { id: 'jordan', name: 'Jordan R.', grade: 8, ownAccount: true, avatar: 0, school: 'prairie-view' },
   { id: 'mia', name: 'Mia R.', grade: 4, ownAccount: false, avatar: 5 },
 ]
 

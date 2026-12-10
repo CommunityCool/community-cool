@@ -11,6 +11,7 @@ const ok = (c, m) => { if (!c) { console.log('FAIL: ' + m); process.exitCode = 1
   const b = await chromium.launch();
   const c = await b.newContext({ ...phone(), acceptDownloads: true });
   const p = await c.newPage();
+  await require('./phone.cjs').passPrimer(p);
   const errors = [];
   p.on('pageerror', (e) => errors.push(e.message));
   p.on('console', (m) => m.type() === 'error' && !/tile\.openstreetmap/.test(m.text()) && errors.push(m.text()));
@@ -52,6 +53,8 @@ const ok = (c, m) => { if (!c) { console.log('FAIL: ' + m); process.exitCode = 1
   await p.click('.tab >> text=Check in');
   ok(/0-week streak/.test(await p.textContent('.streak-card')), 'streak starts at 0');
   await p.click('.ci-row >> nth=0 >> button:has-text("Check in")');
+  await p.waitForTimeout(1200);
+  await p.click('.ci-sheet .demo-btn:has-text("skip ahead")'); // points lock in after 10 minutes
   await p.waitForTimeout(300);
   ok(await p.waitForSelector('.badge-pop', { timeout: 8000 }).then(() => true, () => false), 'badge unlocked pop-up after first check-in');
   await shot(p, 'badge-pop');

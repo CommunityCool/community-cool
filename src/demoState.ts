@@ -14,6 +14,8 @@ import { samplePending, sampleRemovals } from './data/samplePending'
 import type { KidId, PhotoSetting } from './data/family'
 import type { ParentAlert } from './family'
 import type { EventReward } from './eventExtras'
+import { defaultLook, type AvatarLook } from './avatars'
+import { allOn, type NudgePrefs, type SentNudge } from './nudges'
 
 export type DemoState = {
   version: number
@@ -43,7 +45,14 @@ export type DemoState = {
   leftAlerts: Record<KidId, boolean> // parent's choice: alert me when my kid checks out / leaves
   parentAlerts: ParentAlert[] // "left at" alerts sent to the parent
   eventRewards: EventReward[] // "first X to check in" prizes the teen won
+  // Phase 2
+  avatarLook: AvatarLook // style + color + frame (some unlock with levels / the season track)
+  nudgePrefs: NudgePrefs // which kinds of nudges the parent allows
+  nudgesSent: SentNudge[] // sample nudges already shown (max 1 a day)
+  seasonClaims: SeasonClaim[] // season reward-track prizes claimed (pickup codes)
 }
+
+export type SeasonClaim = { season: string; step: number; code: string; at: number }
 
 export type PointReport = { key: string; reason: string; at: number }
 
@@ -78,6 +87,10 @@ const startingState: DemoState = {
   leftAlerts: { jordan: false, mia: false },
   parentAlerts: [],
   eventRewards: [],
+  avatarLook: defaultLook,
+  nudgePrefs: allOn,
+  nudgesSent: [],
+  seasonClaims: [],
 }
 
 function load(): DemoState {

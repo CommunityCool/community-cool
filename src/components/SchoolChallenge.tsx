@@ -1,0 +1,96 @@
+import { useMemo, useState } from 'react'
+import { useDemo } from '../demoState'
+import { schools } from '../community/sun-prairie'
+import { kids } from '../data/family'
+import { mondayOf } from '../progress'
+import { challengeTable, lastWeekTable, pct, resetsAt, type SchoolRow } from '../schoolChallenge'
+import { Icon } from './Icon'
+
+const mySchool = kids.find((k) => k.id === 'jordan')!.school
+
+function useChallenge() {
+  const demo = useDemo()
+  return useMemo(() => {
+    const now = Date.now()
+    const monday = mondayOf(now).getTime()
+    // the teen counts for their school once they've checked in this week (points locked in)
+    const checkedInThisWeek = demo.ledger.some((l) => l.kind === 'base' && l.at >= monday)
+    const rows = challengeTable(schools, now, { school: mySchool, checkedInThisWeek })
+    return { rows, me: rows.find((r) => r.mine), checkedInThisWeek, now, last: lastWeekTable(schools, now)[0] }
+  }, [demo.ledger])
+}
+
+const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`
+
+function daysToReset(now: number) {
+  const d = Math.ceil((resetsAt(now) - now) / 86400000)
+  return d <= 1 ? 'resets tonight' : `resets Monday · ${d} days left`
+}
+
+// Small card on Explore. Tap for the full table.
+export function ChallengeCard() {
+  const { rows, me, now } = useChallenge()
+  const [open, setOpen] = useState(false)
+  const top = Math.max(...rows.map((r) => r.share), 0.01)
+  return (
+    <>
+      <button className="challenge-card" onClick={() => setOpen(true)} aria-label="School Challenge: see the full table">
+        <span className="cc-text">
+          <small className="section-label"><Icon name="trophy" size={14} /> School Challenge</small>
+          {me && <strong>{me.short} is {ordinal(me.rank)} of {rows.length}</strong>}
+          <span className="muted small">{me ? `${pct(me.share)} of its app users checked in` : ''} · {daysToReset(now)}</span>
+        </span>
+        <span className="cc-bars" aria-hidden="true">
+          {rows.map((r) => <i key={r.id} className={r.mine ? 'cc-me' : ''} style={{ height: `${12 + 36 * (r.share / top)}px` }} />)}
+        </span>
+        <Icon name="chevron" size={18} className="rot" />
+      </button>
+      {open && <ChallengeSheet onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+function Row({ r, top }: { r: SchoolRow; top: number }) {
+  return (
+    <li className={'ch-row' + (r.mine ? ' ch-me' : '')}>
+      <span className="ch-rank">{r.rank}</span>
+      <span className="ch-main">
+        <strong>{r.short}{r.mine && <em> · your school</em>}</strong>
+        <span className="bar"><i style={{ width: `${(100 * r.share) / top}%` }} /></span>
+        <small>{r.checkedIn.toLocaleString()} of {r.users.toLocaleString()} app users checked in</small>
+      </span>
+      <span className="ch-pct">{pct(r.share)}</span>
+    </li>
+  )
+}
+
+export function ChallengeSheet({ onClose }: { onClose: () => void }) {
+  const { rows, me, checkedInThisWeek, now, last } = useChallenge()
+  const top = Math.max(...rows.map((r) => r.share), 0.01)
+  const week = mondayOf(now).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return (
+    <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="School Challenge" onClick={onClose}>
+      <div className="sheet ch-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="grabber" />
+        <p className="section-label"><Icon name="trophy" size={14} /> School Challenge · week of {week}</p>
+        <h2>Which school gets out the most?</h2>
+        <p className="muted small">
+          Ranked by the <b>share</b> of each school’s app users who checked in at least once this week, so a small
+          school can beat a big one. Starts over every Monday at 12 AM ({daysToReset(now)}).
+        </p>
+        <ol className="ch-list">{rows.map((r) => <Row key={r.id} r={r} top={top} />)}</ol>
+        {me && (
+          <p className={'ch-you' + (checkedInThisWeek ? ' done' : '')}>
+            <Icon name={checkedInThisWeek ? 'check' : 'school'} size={18} />
+            {checkedInThisWeek
+              ? `You’re counted for ${me.short} this week. Nice!`
+              : `Check in at any event this week to count for ${me.short}.`}
+          </p>
+        )}
+        <p className="muted small ch-note"><Icon name="award" size={14} /> Last week: <b>{last.short}</b> won with {pct(last.share)}.</p>
+        <p className="muted small ch-note"><Icon name="shield" size={14} /> School totals only. No student names, ever. Numbers are samples.</p>
+        <button className="btn primary wide" onClick={onClose}>Done</button>
+      </div>
+    </div>
+  )
+}

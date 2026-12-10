@@ -27,13 +27,13 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('me level:', await p.textContent('.lvl-name'), '|', await p.textContent('.me-head p.small'));
   await p.screenshot({ path: out + 'step6-me.png' });
   // demo boost -> Regular
-  await p.click('.me .demo-btn'); await p.waitForTimeout(1800);
+  await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(1800);
   console.log('after boost levelup:', await p.textContent('.lu-card h2').catch(() => 'none'));
   await p.click('.lu-card .btn');
   // avatar
-  await p.click('.ring-wrap'); await p.click('.av-opt >> nth=3'); await p.waitForTimeout(200);
+  await p.click('.ring-wrap'); await p.click('.av-item:has-text("Orbit")'); await p.click('.av-sheet .btn.primary'); await p.waitForTimeout(200);
   await p.reload(); await p.waitForTimeout(800); await p.click('.tab:has-text("Me")'); await p.waitForTimeout(400);
-  console.log('after reload:', await p.textContent('.lvl-name'), 'chip', await p.textContent('.pts-chip'), 'avatar kept', await p.$eval('.ring-wrap .avatar', a => a.getAttribute('style')));
+  console.log('after reload:', await p.textContent('.lvl-name'), 'chip', await p.textContent('.pts-chip'), 'avatar kept', await p.getAttribute('.ring-wrap .avatar-svg', 'data-look'));
   await p.evaluate(() => window.scrollTo(0, 700)); await p.waitForTimeout(300);
   await p.screenshot({ path: out + 'step6-me-ladder.png' });
   await p.evaluate(() => window.scrollTo(0, 99999)); await p.waitForTimeout(300);

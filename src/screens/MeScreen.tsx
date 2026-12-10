@@ -15,7 +15,13 @@ import { reminderText } from '../components/GoingSheet'
 import { showGoingSheet } from '../going'
 import { updateDemo, useDemo } from '../demoState'
 import { roles } from '../roles'
-import { Avatar, avatarCount } from '../components/Avatar'
+import { Avatar } from '../components/Avatar'
+import { AvatarPicker } from '../components/AvatarPicker'
+import { usableLook } from '../avatars'
+import { useSeason } from '../useSeason'
+import { minutesOut } from '../season'
+import { SeasonCard } from '../components/SeasonCard'
+import { NudgeCard } from '../components/NudgeCard'
 import { LevelBadge, levelColors } from '../components/LevelBadge'
 import { Icon } from '../components/Icon'
 
@@ -32,7 +38,9 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
   const now = Date.now()
 
   const attended = visits.length
-  const minutes = events.reduce((t, e) => (demo.checkins[e.id] ? t + stayMinutes(demo.checkins[e.id], e, now) : t), 0)
+  const minutes = minutesOut(events.filter((e) => demo.checkins[e.id]).map((e) => ({ at: demo.checkins[e.id].at, minutes: stayMinutes(demo.checkins[e.id], e, now) })), demo.ledger)
+  const { track } = useSeason()
+  const look = usableLook(demo.avatarLook, lvl.index, track.steps)
   const codes = Object.values(demo.checkins).filter((c) => c.code).length
   const recent = [...demo.ledger].sort((a, b) => b.at - a.at).slice(0, 4)
   const title = (id: string) => events.find((e) => e.id === id)?.title ?? 'Bonus'
@@ -45,13 +53,14 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
   return (
     <div className="me">
       <section className="me-head">
-        <button className="ring-wrap" onClick={() => setPicking(!picking)} aria-label="Change avatar">
+        <button className="ring-wrap" onClick={() => setPicking(true)} aria-label="Change avatar">
           <svg className="lvl-ring" viewBox="0 0 120 120" aria-hidden="true">
             <circle cx="60" cy="60" r={R} stroke="#ffffff1a" strokeWidth="8" fill="none" />
             <circle cx="60" cy="60" r={R} stroke={color} strokeWidth="8" fill="none" strokeLinecap="round"
               strokeDasharray={C} strokeDashoffset={C * (1 - lvl.progress)} transform="rotate(-90 60 60)" />
           </svg>
-          <Avatar n={demo.avatar} size={92} />
+          <Avatar look={look} size={92} />
+          <span className="ring-edit"><Icon name="sparkles" size={14} /></span>
           <span className="ring-badge"><LevelBadge index={lvl.index} size={36} /></span>
         </button>
         <h1>{name}</h1>
@@ -62,15 +71,8 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
       </section>
 
       {picking && (
-        <div className="avatar-pick" role="group" aria-label="Pick an avatar">
-          {Array.from({ length: avatarCount }, (_, i) => (
-            <button key={i} className={'av-opt' + (i === demo.avatar ? ' on' : '')} aria-pressed={i === demo.avatar}
-              onClick={() => { updateDemo((s) => ({ ...s, avatar: i })); setPicking(false) }}>
-              <Avatar n={i} size={52} />
-            </button>
-          ))}
-          <p className="muted small">Avatars only. No photos of you, ever.</p>
-        </div>
+        <AvatarPicker look={look} levelIndex={lvl.index} seasonSteps={track.steps} initial="J"
+          onPick={(l) => updateDemo((s) => ({ ...s, avatarLook: l }))} onClose={() => setPicking(false)} />
       )}
 
       <section className="wallet-card">
@@ -81,6 +83,8 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         </div>
         <button className="btn primary" onClick={onStore}>Store</button>
       </section>
+
+      <SeasonCard />
 
       <StreakCard />
 
@@ -157,6 +161,8 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <button className="btn ghost see-all" onClick={() => setHistory(true)}>See full history · Something wrong?</button>
       )}
       {history && <PointsHistory onClose={() => setHistory(false)} />}
+
+      <NudgeCard />
 
       <section className="privacy">
         <h2 className="me-h2">Privacy</h2>

@@ -28,9 +28,9 @@ import { SafetyScreen } from './screens/SafetyScreen'
 import { LevelUp } from './components/LevelUp'
 import { DeskNote } from './components/DeskNote'
 import { onGoing } from './going'
-import { GoingSheet, reminderText } from './components/GoingSheet'
+import { GoingSheet } from './components/GoingSheet'
+import { useNudges } from './useNudges'
 import { PhoneNotice } from './components/PhoneNotice'
-import { showNotice } from './notice'
 import { BadgePop } from './components/BadgePop'
 import { useProgress } from './useProgress'
 
@@ -95,22 +95,8 @@ export default function App() {
   useEffect(() => onGoing(setGoingId), [])
   const goingEvent = events.find((e) => e.id === goingId)
 
-  // Sample reminder: 1 hour before an event the teen is going to, a phone-style notification pops up once.
-  useEffect(() => {
-    if (demo.role !== 'teen') return
-    const check = () => {
-      const now = Date.now()
-      const due = events.find((e) => demo.going.includes(e.id) && !demo.remindersShown.includes(e.id) &&
-        now >= e.start.getTime() - 60 * 60000 && now < e.start.getTime())
-      if (due) {
-        updateDemo((s) => ({ ...s, remindersShown: [...s.remindersShown, due.id] }))
-        showNotice(reminderText(due))
-      }
-    }
-    check()
-    const t = setInterval(check, 20000)
-    return () => clearInterval(t)
-  }, [events, demo.role, demo.going, demo.remindersShown])
+  // Sample notifications: "I'm going" reminders + nudges, following the nudge rules (src/nudges.ts)
+  useNudges(events)
 
   // Badge unlock pop-up: only for badges earned while the app is open (not on reload)
   const { badges } = useProgress()
@@ -194,7 +180,7 @@ export default function App() {
           </div>
         )}
         {tab.id === 'explore' || tab.id === 'events' ? (
-          <Explore onOpen={(e) => open(e.id)} />
+          <Explore onOpen={(e) => open(e.id)} onSeason={() => setTabId('me')} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
         ) : tab.id === 'queue' ? (

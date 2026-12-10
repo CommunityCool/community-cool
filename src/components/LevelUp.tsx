@@ -1,5 +1,7 @@
 import { levels } from '../rules'
 import { LevelBadge } from './LevelBadge'
+import { unlocksAtLevel } from '../avatars'
+import { Icon } from './Icon'
 
 export function LevelUp({ index, onClose }: { index: number; onClose: () => void }) {
   const next = levels[index + 1]
@@ -13,6 +15,9 @@ export function LevelUp({ index, onClose }: { index: number; onClose: () => void
         <p className="muted">
           {next ? `Next up: ${next.name} at ${next.minPoints.toLocaleString()} pts` : 'You reached the top level. Legendary!'}
         </p>
+        {unlocksAtLevel(index).length > 0 && (
+          <p className="lu-unlocks"><Icon name="sparkles" size={16} /> New for your avatar: {unlocksAtLevel(index).join(' · ')}</p>
+        )}
         <button className="btn primary big wide" onClick={onClose}>Let’s go</button>
       </div>
     </div>
