@@ -61,6 +61,7 @@ export type Submission = {
   approverId: string
   status: 'pending' | 'approved' | 'rejected'
   at: number
+  note?: string // reason, when declined
 }
 
 export type HostPhoto = { id: string; eventId: string; scene: string; variant: number; caption: string; at: number }

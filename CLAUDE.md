@@ -14,7 +14,7 @@ children's information, ever.**
 
 ## Tech decisions
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
-- `npm test` runs the automatic points, store, family and host tests (`tests/*.test.ts`, Node's built-in test runner).
+- `npm test` runs the automatic points, store, family, host and admin tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
@@ -148,7 +148,7 @@ children's information, ever.**
   The host's Live code screen and photo posting show a count ("4 here asked for no photos").
 - **Photo removal:** Photos tab lists host photos; "Ask to remove" → reason → hidden for
   everyone right away (status `pending`), event page says "1 photo hidden after a parent asked".
-  **Step 10: the Safety queue reviews these (keep removed / restore).**
+  The Safety tab reviews these (keep removed / put it back).
 - **Chaperone mode (Mia):** parent checks in on their phone; points (and stay bonus) go to
   `demo.mia`, a separate points record with its own daily max. Only events whose grades include
   the child (`gradesAllow`, tested): "All ages" yes, "Grades 6–12" no.
@@ -163,12 +163,29 @@ children's information, ever.**
   picture (suggested from title; "Change picture" grid of all 20), place, day (next 14), start/end,
   who it's for, description, 3 promises (free & public, public place, photo rules). Errors listed
   if anything's missing. Saved to `demo.submissions` (status `pending`).
-  **Step 10: approver approves/declines; approved submissions must appear in Explore and on the map.**
+  Approved submissions become normal events everywhere (see Approver view).
 - **Live code:** big 4-digit code from `hostCodeFor` (same as the teen's check), countdown ring to
   the next code, "Show it big for the room" (full-screen lime), checked-in/going counts, no-photo count.
 - **Post photo:** "Shoot wide. No faces." rules, no-photo count, pick from 3 drawn sample shots
   (the demo never uses the real camera, so no real photos), caption from a preset list (no one can
   be named), 3 required ticks, then it appears first on the event page and in parents' Photos tab.
+
+## Approver & Safety view (screens/QueueScreen.tsx, SafetyScreen.tsx, src/admin.ts)
+- **All screens get events from `useEvents()`** (`src/useEvents.ts`): sample events + approved
+  submissions (`toSeed`), minus taken-down events and events of paused hosts (`visible`).
+  Host's own My events uses `includeHidden`.
+- **To approve:** "Signed in as staff at <org>" + a demo org switcher (chips with pending counts).
+  Each org sees only its own kinds (`queueFor`, tested; `decide` refuses other orgs, tested).
+  Card: picture, when/where/grades, host + "approved host", description, host's promises.
+  One tap Approve; Decline asks for a reason chip (the host sees it). "Decided" list below.
+- The demo starts with 6 sample pending events, one per org (`data/samplePending.ts`), plus one
+  sample parent photo request (Sticker Lab photo, hidden at start).
+- **Safety** (shared by all orgs): photo removal requests (Keep it removed / Put it back),
+  remove any photo posted today, take down / restore events, pause / un-pause accounts
+  (sample teens show name, last initial, grade only). Destructive actions ask to confirm.
+  Everything is written to an **Action log** (`demo.audit`), with who and when.
+- Pause effects: paused teen gets a banner and check-ins are blocked; parent card says so.
+  Paused host: banner, events hidden from teens/parents, no Live code / Post photo / Submit.
 
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
@@ -196,7 +213,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 7. Store & redeem (pickup ticket / QR coupon)
 - [x] 8. Parent view (approve, photo setting, removal request, chaperone)
 - [x] 9. Host view (submit event, rotating code, photo upload guidance)
-- [ ] 10. Approver/admin view (queues, remove content, suspend)
+- [x] 10. Approver/admin view (queues, remove content, suspend)
 - [ ] 11. Polish, go live, meeting demo script
 
 ## Later / undecided (do NOT build yet)

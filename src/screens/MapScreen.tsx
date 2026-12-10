@@ -1,10 +1,11 @@
+import { useEvents } from '../useEvents'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById, type Place } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
-import { buildEvents, dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
+import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { CategoryArt } from '../components/CategoryArt'
 
 type When = 'now' | 'today' | 'tomorrow' | 'week' | 'all'
@@ -44,7 +45,7 @@ function pinIcon(evs: DemoEvent[], now: Date) {
 
 export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   const now = useMemo(() => new Date(), [])
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   const [when, setWhen] = useState<When>('all')
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
   const [placeId, setPlaceId] = useState<string | null>(null)

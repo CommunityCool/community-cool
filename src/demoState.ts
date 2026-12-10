@@ -9,6 +9,8 @@ import type { Redemption } from './store'
 import type { PointsState } from './points'
 import type { Removal } from './family'
 import type { HostPhoto, Submission } from './hostRules'
+import type { AuditEntry } from './admin'
+import { samplePending, sampleRemovals } from './data/samplePending'
 import type { KidId, PhotoSetting } from './data/family'
 
 export type DemoState = {
@@ -29,6 +31,10 @@ export type DemoState = {
   removals: Removal[] // parents' photo removal requests
   submissions: Submission[] // events hosts sent for approval
   hostPhotos: HostPhoto[] // photos hosts posted during the demo (drawn sample shots)
+  approverOrg: string // which organization the approver works for (demo can switch)
+  removedEvents: string[] // events the Safety team took down
+  suspended: string[] // account ids paused by the Safety team
+  audit: AuditEntry[] // every approver/Safety action, newest last
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -49,9 +55,13 @@ const startingState: DemoState = {
   teenStatus: 'pending',
   photoSettings: { jordan: 'group', mia: 'none' },
   mia: { lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] },
-  removals: [],
-  submissions: [],
+  removals: sampleRemovals(Date.now()),
+  submissions: samplePending(Date.now()),
   hostPhotos: [],
+  approverOrg: 'parks',
+  removedEvents: [],
+  suspended: [],
+  audit: [],
 }
 
 function load(): DemoState {

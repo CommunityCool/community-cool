@@ -14,7 +14,7 @@ export const roles: { id: Role; label: string; who: string }[] = [
   { id: 'teen', label: 'Teen', who: 'Jordan R. · 8th grade (sample)' },
   { id: 'parent', label: 'Parent', who: 'Parent of Jordan + Mia (sample)' },
   { id: 'host', label: 'Host', who: 'Coach Dana · Open Gym (sample)' },
-  { id: 'approver', label: 'Approver', who: 'Parks & Rec staff (sample)' },
+  { id: 'approver', label: 'Approver', who: 'Staff at an approving org + Safety (sample)' },
 ]
 
 export const tabsByRole: Record<Role, Tab[]> = {

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
-import { buildEvents, isLive, type DemoEvent } from '../events'
+import { useEvents } from '../useEvents'
+import { useState } from 'react'
+import { isLive, type DemoEvent } from '../events'
 import { allPhotosFor, type Photo } from '../data/photos'
 import { hostById } from '../data/hosts'
 import { kids, photoSettings, removalReasons } from '../data/family'
@@ -11,7 +12,7 @@ import { Icon } from '../components/Icon'
 export function PhotosScreen({ onSettings }: { onSettings: () => void }) {
   const demo = useDemo()
   const now = new Date()
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   // Live events first (posted today), then a few recent ones
   const list = [...events.filter((e) => isLive(e, now)), ...events.filter((e) => !isLive(e, now) && e.end > now).slice(0, 4)]
   const [asking, setAsking] = useState<{ p: Photo; e: DemoEvent } | null>(null)

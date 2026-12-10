@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
-import { buildEvents, dayLabel, isLive, timeRange, type DemoEvent } from '../events'
+import { useEvents } from '../useEvents'
+import { useState } from 'react'
+import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { placeById } from '../data/places'
 import type { CategoryId } from '../data/categories'
 import { currentCommunity } from '../community/sun-prairie'
@@ -21,10 +22,11 @@ const subDay = (at: number, day: number) => {
 export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; onOpen: (e: DemoEvent) => void; onSubmit: () => void }) {
   const demo = useDemo()
   const now = new Date()
-  const mine = useMemo(() => buildEvents().filter((e) => e.hostId === HOST_ID), [])
+  const mine = useEvents({ includeHidden: true }).filter((e) => e.hostId === HOST_ID)
   const [posting, setPosting] = useState<DemoEvent | null>(null)
   const upcoming = mine.filter((e) => e.end > now)
-  const subs = [...demo.submissions].reverse()
+  const subs = demo.submissions.filter((x) => x.hostId === HOST_ID).reverse()
+  const paused = demo.suspended.includes(HOST_ID)
   const orgName = (id: string) => currentCommunity.approvers.find((a) => a.id === id)?.name ?? id
 
   return (
@@ -37,6 +39,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
       <h1 className="page-title">My events</h1>
       {upcoming.map((e) => {
         const live = isLive(e, now)
+        const down = demo.removedEvents.includes(e.id)
         const here = e.checkedIn + (demo.checkins[e.id] ? 1 : 0)
         const posted = demo.hostPhotos.filter((p) => p.eventId === e.id)
         const hidden = posted.filter((p) => isHidden(demo, p.id)).length
@@ -48,6 +51,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
                 <small className={live ? 'live-word' : 'muted'}>{live ? '● LIVE NOW' : dayLabel(e.start, now)} · {timeRange(e)}</small>
                 <strong>{e.title}</strong>
                 <small className="muted">{placeById[e.placeId].name}</small>
+                {down && <small className="status rejected">Taken down by the Safety team</small>}
               </span>
             </button>
             <div className="host-counts">
@@ -55,7 +59,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
               <span><strong>{e.going + (demo.going.includes(e.id) ? 1 : 0)}</strong> going</span>
               {posted.length > 0 && <span><strong>{posted.length}</strong> photo{posted.length > 1 ? 's' : ''} posted{hidden ? ` (${hidden} hidden)` : ''}</span>}
             </div>
-            {live && (
+            {live && !paused && !demo.removedEvents.includes(e.id) && (
               <div className="row">
                 <button className="btn primary" onClick={onCode}><Icon name="hash" size={18} /> Live code</button>
                 <button className="btn ghost" onClick={() => setPosting(e)}><Icon name="image" size={18} /> Post photo</button>
@@ -76,7 +80,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
               <small className="muted">{subDay(s.at, s.day)} · {nice(s.start)} – {nice(s.end)}</small>
               <strong>{s.title}</strong>
               <span className={'status ' + s.status}>
-                {s.status === 'pending' ? `Waiting for ${orgName(s.approverId)}` : s.status === 'approved' ? `Approved by ${orgName(s.approverId)}` : `Not approved by ${orgName(s.approverId)}`}
+                {s.status === 'pending' ? `Waiting for ${orgName(s.approverId)}` : s.status === 'approved' ? `Approved by ${orgName(s.approverId)}` : `Not approved by ${orgName(s.approverId)}${s.note ? `: ${s.note}` : ''}`}
               </span>
             </span>
           </div>

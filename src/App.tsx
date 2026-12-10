@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEvents } from './useEvents'
+import { useEffect, useRef, useState } from 'react'
 import { currentCommunity } from './community/sun-prairie'
 import { updateDemo, useDemo } from './demoState'
 import { roles, tabsByRole, type Role, type TabId } from './roles'
@@ -21,11 +22,12 @@ import { PhotosScreen } from './screens/PhotosScreen'
 import { HostEvents } from './screens/HostEvents'
 import { SubmitScreen } from './screens/SubmitScreen'
 import { LiveCodeScreen } from './screens/LiveCodeScreen'
+import { QueueScreen } from './screens/QueueScreen'
+import { SafetyScreen } from './screens/SafetyScreen'
 import { LevelUp } from './components/LevelUp'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
 import { rules } from './rules'
-import { buildEvents } from './events'
 
 export default function App() {
   const demo = useDemo()
@@ -36,7 +38,7 @@ export default function App() {
 
   // The open event lives in the address (#event-<id>), so the phone's
   // back gesture closes it, and a link can open an event directly.
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   const readHash = () => (location.hash.startsWith('#event-') ? location.hash.slice(7) : null)
   const [openId, setOpenId] = useState<string | null>(readHash)
   useEffect(() => {
@@ -80,6 +82,10 @@ export default function App() {
   // Check-in panel
   const [checkInId, setCheckInId] = useState<string | null>(null)
   const checkInEvent = events.find((e) => e.id === checkInId)
+  function tryCheckIn(id: string) {
+    if (demo.suspended.includes('jordan') && !demo.checkins[id]) setToast('Your account is paused, so check-ins are off.')
+    else setCheckInId(id)
+  }
 
   // Every few seconds, count any stay bonus earned (works even with the panel closed).
   useEffect(() => {
@@ -168,6 +174,12 @@ export default function App() {
       </header>
 
       <main className="screen" key={demo.role + tab.id}>
+        {((demo.role === 'teen' && demo.suspended.includes('jordan')) || (demo.role === 'host' && demo.suspended.includes('dana'))) && tab.id !== 'map' && (
+          <div className="wait-banner paused">
+            <p><strong>{demo.role === 'teen' ? 'Your account is paused by the Safety team.' : 'Your hosting is paused by the Safety team.'}</strong>
+              <span> {demo.role === 'teen' ? 'Check-ins are off for now. Your parent was told.' : 'Your events are hidden and you can’t post photos.'}</span></p>
+          </div>
+        )}
         {demo.role === 'teen' && demo.teenStatus !== 'approved' && tab.id !== 'map' && (
           <div className="wait-banner">
             <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for your parent to approve your account.' : 'Your parent said “not now.”'}</strong>
@@ -179,6 +191,10 @@ export default function App() {
           <Explore onOpen={(e) => open(e.id)} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'queue' ? (
+          <QueueScreen />
+        ) : tab.id === 'reports' ? (
+          <SafetyScreen />
         ) : tab.id === 'my-events' ? (
           <HostEvents onCode={() => setTabId('code')} onOpen={(e) => open(e.id)} onSubmit={() => setTabId('submit')} />
         ) : tab.id === 'submit' ? (
@@ -194,7 +210,7 @@ export default function App() {
         ) : tab.id === 'me' ? (
           <MeScreen onStore={() => setTabId('store')} />
         ) : tab.id === 'checkin' ? (
-          <CheckInScreen onOpen={(e) => open(e.id)} onCheckIn={(e) => setCheckInId(e.id)} />
+          <CheckInScreen onOpen={(e) => open(e.id)} onCheckIn={(e) => tryCheckIn(e.id)} />
         ) : (
           <Placeholder tab={tab} />
         )}
@@ -203,7 +219,7 @@ export default function App() {
       <TabBar tabs={tabs} active={tab.id} onPick={setTabId} />
 
       {openEvent && (
-        <EventPage event={openEvent} onBack={close} onCheckIn={() => setCheckInId(openEvent.id)} />
+        <EventPage event={openEvent} onBack={close} onCheckIn={() => tryCheckIn(openEvent.id)} />
       )}
 
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}

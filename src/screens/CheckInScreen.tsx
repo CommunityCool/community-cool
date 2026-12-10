@@ -1,7 +1,8 @@
-import { useMemo } from 'react'
+import { useEvents } from '../useEvents'
+
 import { rules } from '../rules'
 import { placeById } from '../data/places'
-import { buildEvents, isLive, sameDay, timeRange, type DemoEvent } from '../events'
+import { isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { earnedToday, isActive } from '../points'
 import { updateDemo, useDemo } from '../demoState'
 import { useNow } from '../useNow'
@@ -12,7 +13,7 @@ import { Icon } from '../components/Icon'
 export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent) => void; onOpen: (e: DemoEvent) => void }) {
   const demo = useDemo()
   const now = useNow(5000)
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   const today = earnedToday(demo, now)
   const live = events.filter((e) => isLive(e, new Date(now)))
   const later = events.filter((e) => sameDay(e.start, new Date(now)) && e.start.getTime() > now)

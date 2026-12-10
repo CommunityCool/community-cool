@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
-import { buildEvents, isLive, timeRange, type DemoEvent } from '../events'
+import { useEvents } from '../useEvents'
+import { useState } from 'react'
+import { isLive, timeRange, type DemoEvent } from '../events'
 import { currentMinute, hostCodeFor } from '../points'
 import { photoAsks } from '../hostRules'
 import { useDemo } from '../demoState'
@@ -14,12 +15,12 @@ import { HOST_ID } from './HostEvents'
 export function LiveCodeScreen() {
   const demo = useDemo()
   const now = useNow(1000)
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   const live = events.filter((e) => e.hostId === HOST_ID && isLive(e, new Date(now)))
   const [pickId, setPickId] = useState<string | null>(null)
   const [big, setBig] = useState(false)
   const [posting, setPosting] = useState<DemoEvent | null>(null)
-  const e = live.find((x) => x.id === pickId) ?? live[0]
+  const e = demo.suspended.includes(HOST_ID) ? undefined : live.find((x) => x.id === pickId) ?? live[0]
 
   if (!e) {
     const next = events.find((x) => x.hostId === HOST_ID && x.start > new Date(now))

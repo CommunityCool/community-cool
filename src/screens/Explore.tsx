@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEvents } from '../useEvents'
+import { useState } from 'react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
-import { buildEvents, dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
+import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { CategoryArt } from '../components/CategoryArt'
 import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
@@ -10,7 +11,7 @@ type DayPick = 'all' | 'weekend' | number // number = days from today
 
 export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   const now = new Date()
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   const [day, setDay] = useState<DayPick>('all')
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
 

@@ -3,7 +3,7 @@ import { categories, type CategoryId } from '../data/categories'
 import { places } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
 import { approverFor, suggestScene } from '../hostRules'
-import { updateDemo } from '../demoState'
+import { updateDemo, useDemo } from '../demoState'
 import { CategoryArt, defaultScene, scenes, type SceneId } from '../components/CategoryArt'
 import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
@@ -17,6 +17,7 @@ const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undef
 const promises = ['It’s free and open to the public', 'It’s at a public place', 'I’ll follow the photo rules (wide shots, no faces, no names)']
 
 export function SubmitScreen({ onDone }: { onDone: () => void }) {
+  const paused = useDemo().suspended.includes(HOST_ID)
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<CategoryId>('open-gym')
   const [picked, setPicked] = useState<SceneId | null>(null)
@@ -60,6 +61,8 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
     }))
     setSent(approver.name)
   }
+
+  if (paused) return <div className="empty"><p><strong>Hosting is paused.</strong></p><p className="muted">You can’t submit events right now.</p></div>
 
   if (sent) return (
     <div className="sent">

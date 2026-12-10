@@ -1,6 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEvents } from '../useEvents'
+import { useState } from 'react'
 import { kids, OWN_ACCOUNT_FROM_GRADE } from '../data/family'
-import { buildEvents, isLive, type DemoEvent } from '../events'
+import { isLive, type DemoEvent } from '../events'
 import { gradesAllow } from '../family'
 import { checkOut, isActive, levelFor, skipAhead, stayMinutes } from '../points'
 import { placeById } from '../data/places'
@@ -60,7 +61,9 @@ function JordanCard({ events }: { events: DemoEvent[] }) {
     <section className="kid-card">
       <div className="kid-head">
         <Avatar n={demo.avatar} size={56} />
-        <div><h2>{jordan.name}</h2><span className="ok-pill"><Icon name="check" size={14} /> Approved by you</span></div>
+        <div><h2>{jordan.name}</h2>{demo.suspended.includes('jordan')
+          ? <span className="status rejected">Paused by the Safety team. They’ll contact you.</span>
+          : <span className="ok-pill"><Icon name="check" size={14} /> Approved by you</span>}</div>
       </div>
       <div className="kid-stats">
         <div><strong>{lvl.number}</strong><span>{lvl.name}</span></div>
@@ -144,7 +147,7 @@ function MiaCard({ events }: { events: DemoEvent[] }) {
 
 export function KidsScreen() {
   const demo = useDemo()
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   return (
     <div className="kids">
       <h1 className="page-title">My kids</h1>

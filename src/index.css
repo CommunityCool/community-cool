@@ -619,3 +619,28 @@ button { font: inherit; color: inherit; }
 .ok-badge.big { width: 80px; height: 80px; }
 .preview { display: flex; flex-direction: column; gap: 8px; align-items: center; background: var(--surface); border-radius: 18px; padding: 12px; }
 .preview .pv-art { width: 220px; height: 130px; }
+
+/* ---------- Approver / Safety ---------- */
+.queue, .safety { display: flex; flex-direction: column; gap: 12px; }
+.org-card { background: linear-gradient(135deg, #3a2470, var(--surface)); border-radius: 22px; padding: 14px 16px; display: flex; flex-direction: column; gap: 2px; }
+.org-card strong { font-size: 22px; }
+.chip .count { margin-left: 6px; background: var(--pink); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 7px; }
+.q-card { background: var(--surface); border-radius: 24px; overflow: hidden; border: 2px solid var(--violet); }
+.q-art { width: 100%; height: 120px; display: block; }
+.q-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+.q-body h2 { margin: 0; font-size: 22px; line-height: 1.15; }
+.q-blurb { margin: 0; }
+.q-body .row .btn { flex: 1; }
+.decline { display: flex; flex-direction: column; gap: 8px; background: var(--surface2); border-radius: 16px; padding: 12px; }
+.decline p { margin: 0; }
+.sf-card { background: var(--surface); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; gap: 10px; border: 2px solid #ffd23d; }
+.sf-card p { margin: 0; }
+.sf-card .row .btn { flex: 1; }
+.sf-photo { position: relative; height: 150px; border-radius: 16px; overflow: hidden; }
+.sf-photo svg { width: 100%; height: 100%; display: block; }
+.hid-tag { position: absolute; left: 8px; top: 8px; background: #0b0b12dd; color: #fff; font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 999px; display: inline-flex; gap: 4px; align-items: center; }
+.sf-reason { font-weight: 700; color: #ffd23d; }
+.kind-tag { font-size: 11px; font-weight: 800; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px; margin-left: 4px; }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.log li { display: flex; flex-direction: column; background: var(--surface); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+.wait-banner.paused { background: #ff3d8b1f; border-color: var(--pink); }

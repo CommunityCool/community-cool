@@ -12,8 +12,8 @@ function at(day: number, hhmm: string) {
   return d
 }
 
-export function buildEvents(now = new Date()): DemoEvent[] {
-  return eventSeeds
+export function buildEvents(now = new Date(), extra: EventSeed[] = []): DemoEvent[] {
+  return [...eventSeeds, ...extra]
     .map((e) => {
       if ('live' in e.when) {
         // round to quarter hours so times look like real event times

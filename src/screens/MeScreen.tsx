@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEvents } from '../useEvents'
+import { useState } from 'react'
 import { levels, rules } from '../rules'
-import { buildEvents } from '../events'
 import { demoBoost, levelFor, stayMinutes } from '../points'
 import { updateDemo, useDemo } from '../demoState'
 import { roles } from '../roles'
@@ -12,7 +12,7 @@ const kindLabel = { base: 'Checked in', stay: 'Stay bonus', code: 'Host code', d
 
 export function MeScreen({ onStore }: { onStore: () => void }) {
   const demo = useDemo()
-  const events = useMemo(() => buildEvents(), [])
+  const events = useEvents()
   const [picking, setPicking] = useState(false)
   const lvl = levelFor(demo.lifetimePoints)
   const color = levelColors[lvl.index]
