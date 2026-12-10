@@ -1,7 +1,7 @@
 // The points rules, written as plain functions so they can be tested
 // automatically (see tests/points.test.ts). All numbers come from rules.ts.
 
-import { rules } from './rules.ts'
+import { levels, rules } from './rules.ts'
 
 export type CheckIn = {
   eventId: string
@@ -13,7 +13,7 @@ export type CheckIn = {
   gps?: boolean // checked in with real GPS (stay is watched)
 }
 
-export type LedgerEntry = { at: number; eventId: string; kind: 'base' | 'stay' | 'code'; asked: number; got: number }
+export type LedgerEntry = { at: number; eventId: string; kind: 'base' | 'stay' | 'code' | 'demo'; asked: number; got: number }
 
 export type PointsState = {
   lifetimePoints: number
@@ -27,7 +27,8 @@ type Ev = { id: string; start: Date; end: Date }
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString()
 
 export function earnedToday<S extends PointsState>(s: S, now: number) {
-  return s.ledger.filter((l) => sameDay(l.at, now)).reduce((t, l) => t + l.got, 0)
+  // demo-helper points don't count toward the daily max
+  return s.ledger.filter((l) => l.kind !== 'demo' && sameDay(l.at, now)).reduce((t, l) => t + l.got, 0)
 }
 
 // Give points, but never past the daily max. Returns the new state and how many were given.
@@ -116,4 +117,24 @@ export function skipAhead<S extends PointsState>(s: S, e: Ev, now: number): [S, 
 
 export function isActive(c: CheckIn, e: Ev, now: number) {
   return c.endedAt === null && now < e.end.getTime()
+}
+
+// ---- Levels: based on lifetime points, which never go down ----
+export function levelFor(lifetime: number) {
+  let i = 0
+  while (i + 1 < levels.length && lifetime >= levels[i + 1].minPoints) i++
+  const cur = levels[i]
+  const next = levels[i + 1] ?? null
+  const progress = next ? (lifetime - cur.minPoints) / (next.minPoints - cur.minPoints) : 1
+  return { index: i, number: i + 1, name: cur.name, min: cur.minPoints, next, toNext: next ? next.minPoints - lifetime : 0, progress }
+}
+
+// Demo only: add points without the daily max (e.g. "a week of activity").
+export function demoBoost<S extends PointsState>(s: S, pts: number, now: number): S {
+  return {
+    ...s,
+    lifetimePoints: s.lifetimePoints + pts,
+    walletPoints: s.walletPoints + pts,
+    ledger: [...s.ledger, { at: now, eventId: 'demo', kind: 'demo', asked: pts, got: pts }],
+  }
 }

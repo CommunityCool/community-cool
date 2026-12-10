@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { currentCommunity } from './community/sun-prairie'
 import { updateDemo, useDemo } from './demoState'
 import { roles, tabsByRole, type Role, type TabId } from './roles'
@@ -13,7 +13,9 @@ import { CheckInScreen } from './screens/CheckInScreen'
 import { CheckInSheet } from './components/CheckInSheet'
 import { Burst } from './components/Burst'
 import { celebrate } from './celebrate'
-import { checkOut, isActive, settleStay } from './points'
+import { checkOut, isActive, levelFor, settleStay } from './points'
+import { MeScreen } from './screens/MeScreen'
+import { LevelUp } from './components/LevelUp'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
 import { rules } from './rules'
@@ -50,6 +52,24 @@ export default function App() {
   useEffect(() => {
     document.body.style.overflow = openEvent ? 'hidden' : ''
   }, [openEvent])
+
+  // Each tab starts at the top
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tabId, demo.role])
+
+  // Level-up celebration (shown just after the points pop)
+  const level = levelFor(demo.lifetimePoints).index
+  const prevLevel = useRef(level)
+  const [levelUp, setLevelUp] = useState<number | null>(null)
+  useEffect(() => {
+    if (level > prevLevel.current) {
+      const t = setTimeout(() => setLevelUp(level), 1500)
+      prevLevel.current = level
+      return () => clearTimeout(t)
+    }
+    prevLevel.current = level
+  }, [level])
 
   // Check-in panel
   const [checkInId, setCheckInId] = useState<string | null>(null)
@@ -113,23 +133,32 @@ export default function App() {
 
   return (
     <div className={'app' + (tab.id === 'map' ? ' full' : '')}>
-      <header className="topbar">
+      <header className="topbar-wrap">
+      <div className="topbar">
         <div className="brand">
           <span className="logo">Community <span className="accent">Cool</span></span>
           <span className="city">{currentCommunity.name}, {currentCommunity.state}</span>
         </div>
+        {demo.role === 'teen' && (
+          <button className="pts-chip" onClick={() => setTabId('me')} aria-label={`${demo.walletPoints} points. Open your profile`}>
+            <Icon name="bolt" size={16} /> {demo.walletPoints.toLocaleString()}
+          </button>
+        )}
         <button className={'viewing ' + demo.role} onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
           <small>Viewing as</small>
           <span>{role.label} <Icon name="chevron" size={16} /></span>
         </button>
-      </header>
+      </div>
       <div className="demo-tag">SAMPLE DATA — DEMO ONLY</div>
+      </header>
 
       <main className="screen" key={demo.role + tab.id}>
         {tab.id === 'explore' ? (
           <Explore onOpen={(e) => open(e.id)} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'me' ? (
+          <MeScreen onStore={() => setTabId('store')} />
         ) : tab.id === 'checkin' ? (
           <CheckInScreen onOpen={(e) => open(e.id)} onCheckIn={(e) => setCheckInId(e.id)} />
         ) : (
@@ -145,6 +174,7 @@ export default function App() {
 
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}
       <Burst />
+      {levelUp !== null && <LevelUp index={levelUp} onClose={() => setLevelUp(null)} />}
 
       {toast && <div className="toast" role="status">{toast}</div>}
 

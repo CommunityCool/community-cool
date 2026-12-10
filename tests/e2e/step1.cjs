@@ -1,0 +1,26 @@
+const { chromium, devices } = require('playwright');
+const out = '/home/user/community-cool/screenshots/';
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ ...devices['iPhone 13'] });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
+  await p.goto('http://localhost:5173/'); await p.waitForTimeout(1500);
+  await p.screenshot({ path: out + 'step1-teen-explore.png' });
+  await p.click('.tab:has-text("Map")');
+  console.log('teen map:', await p.textContent('.placeholder h1'));
+  await p.click('.viewing'); await p.waitForTimeout(400);
+  await p.screenshot({ path: out + 'step1-viewing-as.png' });
+  await p.click('.role:has-text("Host")'); await p.waitForTimeout(300);
+  console.log('host tabs:', await p.$$eval('.tab', ts => ts.map(t => t.textContent)));
+  await p.reload(); await p.waitForTimeout(800);
+  console.log('after reload role:', await p.textContent('.viewing span'));
+  await p.click('.viewing'); await p.click('.role:has-text("Parent")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: out + 'step1-parent.png' });
+  await p.click('.viewing'); await p.click('.role:has-text("Approver")'); await p.waitForTimeout(300);
+  await p.screenshot({ path: out + 'step1-approver.png' });
+  await p.click('.viewing'); await p.click('button:has-text("Reset demo")'); await p.click('.sheet .danger'); await p.waitForTimeout(300);
+  console.log('after reset role:', await p.textContent('.viewing span'));
+  const w = await p.evaluate(() => document.documentElement.scrollWidth);
+  console.log('page width', w, 'errors:', errs);
+  await b.close();
+})();

@@ -1,0 +1,25 @@
+const { chromium, devices } = require('playwright');
+const out = '/home/user/community-cool/screenshots/';
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ ...devices['iPhone 13'] });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
+  await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(1500);
+  const n = async () => p.$$eval('.ev-card', c => c.length);
+  console.log('all cards:', await n(), 'live stories:', await p.$$eval('.story', c => c.length));
+  await p.screenshot({ path: out + 'step2-explore-top.png' });
+  await p.click('.chip:has-text("Library")'); console.log('library:', await n());
+  await p.screenshot({ path: out + 'step2-filter-library.png' });
+  await p.click('.chip:has-text("Everything")');
+  await p.click('.chip.day:has-text("Today")'); console.log('today:', await n(), await p.$$eval('.ev-card h3', h => h.map(x => x.textContent)));
+  await p.click('.chip:has-text("Weekend")'); console.log('weekend:', await n());
+  await p.click('.chip:has-text("Museum")'); await p.click('.chip.day >> nth=1'); console.log('museum tomorrow:', await n(), 'empty shown:', !!(await p.$('.empty')));
+  await p.screenshot({ path: out + 'step2-empty.png' });
+  await p.click('.empty .btn'); console.log('reset filters:', await n());
+  await p.click('.ev-card >> nth=3'); await p.waitForTimeout(200); console.log('toast:', await p.textContent('.toast'));
+  await p.click('.chip:has-text("Everything")');
+  await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(300);
+  await p.screenshot({ path: out + 'step2-explore-scrolled.png' });
+  console.log('width', await p.evaluate(() => document.documentElement.scrollWidth), 'errors:', errs);
+  await b.close();
+})();

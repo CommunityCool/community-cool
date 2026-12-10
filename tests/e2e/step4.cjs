@@ -1,0 +1,26 @@
+const { chromium, devices } = require('playwright');
+const out = '/home/user/community-cool/screenshots/';
+(async () => {
+  const b = await chromium.launch();
+  const p = await b.newPage({ ...devices['iPhone 13'] });
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
+  await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(1000);
+  await p.click('.tab:has-text("Map")'); await p.waitForTimeout(3500);
+  console.log('pins:', await p.$$eval('.pin', x => x.length), 'tiles loaded:', await p.$$eval('.leaflet-tile-loaded', x => x.length));
+  await p.screenshot({ path: out + 'step4-map.png' });
+  await p.click('.map-filters .chip:has-text("Happening now")'); await p.waitForTimeout(400);
+  console.log('now pins:', await p.$$eval('.pin', x => x.length));
+  await p.click('.map-filters .chip:has-text("Next 2 weeks")'); await p.waitForTimeout(300);
+  await p.click('.map-filters .chip:has-text("Parks")'); await p.waitForTimeout(300);
+  console.log('park pins:', await p.$$eval('.pin', x => x.length));
+  await p.click('.map-filters .chip:has-text("Everything")'); await p.waitForTimeout(300);
+  await p.click('.leaflet-marker-icon[title="Sun Prairie Public Library"]'); await p.waitForTimeout(800);
+  console.log('sheet:', await p.textContent('.place-sheet h2'), await p.$$eval('.mini-card', x => x.length));
+  await p.screenshot({ path: out + 'step4-map-library.png' });
+  await p.click('.mini-card >> nth=0'); await p.waitForTimeout(400);
+  console.log('event opened:', await p.textContent('.ep-title'));
+  await p.goBack(); await p.waitForTimeout(400);
+  console.log('back on map, sheet kept:', !!(await p.$('.place-sheet')));
+  console.log('errors:', errs);
+  await b.close();
+})();

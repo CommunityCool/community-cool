@@ -16,6 +16,8 @@ children's information, ever.**
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
 - `npm test` runs the automatic points tests (`tests/points.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
+- `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
+  Update them when a step's behavior changes on purpose.
 - `base: './'` in vite.config.ts lets the same build work on GitHub Pages and inside Capacitor (iPhone/Android wrapper later; Capacitor `webDir` = `dist`).
 - No server for the demo. State lives on the device (localStorage) in `src/demoState.ts`.
   A "Reset demo" button returns it to the starting point. Bump `VERSION` there if the state shape changes.
@@ -33,7 +35,7 @@ children's information, ever.**
 - Look: dark-mode-first, bright and sporty, preteen/teen style (Snapchat/TikTok/Instagram
   patterns). Near-black background, lime + pink + violet accents, Outfit font,
   bottom tab bar, story-style rings, progress rings, small celebratory animations.
-- A "SAMPLE DATA — DEMO ONLY" tag is always visible. Real orgs are named only as
+- A "SAMPLE DATA — DEMO ONLY" tag is always visible (pinned in the sticky header). Real orgs are named only as
   approvers (no logos). Sponsors are made-up businesses.
 - Photos are illustrations of activities only: wide shots, no faces, no names.
 
@@ -105,6 +107,20 @@ children's information, ever.**
 - Meeting demo path: Check in tab → Hoops Night (+50) → peek + enter code (+25) →
   skip ahead ×3 (+30) = 105 → Sticker Lab (+50) → skip ahead until the 200 daily max.
 
+## Points, levels & Me tab (src/points.ts, screens/MeScreen.tsx)
+- `levelFor(lifetime)` gives level, progress and points to next (tested). Spending only lowers
+  the wallet, never lifetime points, so the level never goes down (tested).
+- Teen header shows a lime points chip (wallet balance) that opens the Me tab.
+- Level-up celebration (`components/LevelUp.tsx`) appears ~1.5 s after the points pop when the
+  level rises. 8 hexagon level badges (`components/LevelBadge.tsx`), colors climb cool → gold.
+- Me tab (minimal profile): preset avatar (no photos of kids; 8 drawn avatars to pick from),
+  "Jordan R." (first name + last initial only), level ring, wallet + Store button, counts
+  (events, minutes out, host codes), level ladder, recent points (shows "(daily max)" when
+  capped), privacy notes ("approved by your parent", "only you and your parent see this page").
+- Demo helper: "add a week of activity (+350 pts)" (ledger kind `demo`), which skips and doesn't
+  use up the daily max, for showing level-ups and the Store in meetings.
+- Every tab change scrolls to the top.
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -127,7 +143,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 3. Event page (I'm going, counts, host photos, reactions)
 - [x] 4. Map view
 - [x] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
-- [ ] 6. Points & levels, minimal profile
+- [x] 6. Points & levels, minimal profile
 - [ ] 7. Store & redeem (pickup ticket / QR coupon)
 - [ ] 8. Parent view (approve, photo setting, removal request, chaperone)
 - [ ] 9. Host view (submit event, rotating code, photo upload guidance)

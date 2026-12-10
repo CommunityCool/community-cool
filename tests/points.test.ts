@@ -3,9 +3,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   award, checkIn, checkOut, earnedToday, enterHostCode, hostCodeFor, currentMinute,
-  settleStay, skipAhead, stayBonusFor, type PointsState,
+  settleStay, skipAhead, stayBonusFor, levelFor, demoBoost, type PointsState,
 } from '../src/points.ts'
-import { rules } from '../src/rules.ts'
+import { levels, rules } from '../src/rules.ts'
 
 const T0 = new Date(2026, 11, 9, 18, 0).getTime() // 6:00 PM local
 const min = (m: number) => m * 60000
@@ -91,4 +91,33 @@ test('daily max: never more than the limit in one day, but resets the next day',
   const [tomorrow, got] = award(s, 'x', 'base', 50, T0 + min(24 * 60))
   assert.equal(got, 50)
   assert.equal(tomorrow.walletPoints, rules.dailyMax + 50)
+})
+
+test('levels: based on lifetime points, with progress to the next level', () => {
+  assert.equal(levelFor(0).name, 'Rookie')
+  assert.equal(levelFor(149).name, 'Rookie')
+  assert.equal(levelFor(150).name, 'Explorer')
+  const mid = levelFor(275) // Explorer 150 → Regular 400
+  assert.equal(mid.number, 2)
+  assert.equal(mid.toNext, 125)
+  assert.equal(mid.progress, 0.5)
+  const top = levelFor(999999)
+  assert.equal(top.name, levels[levels.length - 1].name)
+  assert.equal(top.next, null)
+  assert.equal(top.progress, 1)
+})
+
+test('spending wallet points never lowers the level', () => {
+  let s = demoBoost(fresh(), 500, T0)
+  const before = levelFor(s.lifetimePoints).number
+  s = { ...s, walletPoints: s.walletPoints - 400 } // a store purchase
+  assert.equal(levelFor(s.lifetimePoints).number, before)
+  assert.equal(s.walletPoints, 100)
+})
+
+test('demo boost skips the daily max and does not use it up', () => {
+  const s = demoBoost(fresh(), 350, T0)
+  assert.equal(s.walletPoints, 350)
+  assert.equal(earnedToday(s, T0), 0)
+  assert.ok(checkIn(s, ev('a'), T0).ok)
 })

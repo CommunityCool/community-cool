@@ -16,6 +16,7 @@ export type DemoState = {
   locationMode: 'pretend' | 'gps' // how check-in confirms you're at the event
   checkins: Record<string, CheckIn> // event id -> the teen's one check-in there
   ledger: LedgerEntry[] // every point award (for the daily max and history)
+  avatar: number // which preset avatar the teen picked (no photos of kids)
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -31,6 +32,7 @@ const startingState: DemoState = {
   locationMode: 'pretend',
   checkins: {},
   ledger: [],
+  avatar: 0,
 }
 
 function load(): DemoState {

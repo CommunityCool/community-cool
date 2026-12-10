@@ -13,6 +13,8 @@ const paths: Record<string, string> = {
   inbox: 'M4 13l2.5-8h11L20 13v6H4zM4 13h5l1 2h4l1-2h5',
   shield: 'M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6l-7-3Z',
   chevron: 'm6 9 6 6 6-6',
+  bolt: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z',
+  lock: 'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
   back: 'M15 5l-7 7 7 7',
   reset: 'M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4',
 }

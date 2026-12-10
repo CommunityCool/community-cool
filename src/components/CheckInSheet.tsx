@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { rules } from '../rules'
 import { placeById } from '../data/places'
 import { distanceMeters, friendlyDistance, getPosition } from '../geo'
@@ -91,6 +91,7 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
   const [code, setCode] = useState('')
   const [codeMsg, setCodeMsg] = useState<string | null>(null)
   const [peek, setPeek] = useState(false)
+  const codeId = useId()
   const c = demo.checkins[e.id]
   if (!c) return null
   const place = placeById[e.placeId]
@@ -158,9 +159,9 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
 
       {active && !c.code && (
         <form className="code-box" onSubmit={submitCode}>
-          <label htmlFor="hostcode"><strong>Host here?</strong> Ask for the code on their screen for +{rules.hostCodeBonus}. (Optional)</label>
+          <label htmlFor={codeId}><strong>Host here?</strong> Ask for the code on their screen for +{rules.hostCodeBonus}. (Optional)</label>
           <div className="code-row">
-            <input id="hostcode" inputMode="numeric" autoComplete="off" maxLength={4} placeholder="0000" value={code}
+            <input id={codeId} inputMode="numeric" autoComplete="off" maxLength={4} placeholder="0000" value={code}
               onChange={(ev) => setCode(ev.target.value.replace(/\D/g, ''))} />
             <button className="btn primary" disabled={code.length !== 4}>Add</button>
           </div>
