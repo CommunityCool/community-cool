@@ -11,6 +11,7 @@ const out = '/home/user/community-cool/screenshots/';
   const going = () => p.textContent('.stat:has-text("going") strong');
   console.log('url', p.url().split('/').pop(), 'going before', await going());
   await p.click('.ep-actions .btn:has-text("going")'); console.log('going after tap', await going(), await p.textContent('.ep-actions'));
+  if (await p.$('.going-sheet')) { console.log('reminder sheet opened'); await p.click('.going-sheet .gs-done'); }
   await p.click('.ep-body > .reactions .react >> nth=0'); await p.click('.ep-body > .reactions .react >> nth=3');
   console.log('reactions', await p.$$eval('.ep-body > .reactions .react', r => r.map(x => x.className + ':' + x.textContent)));
   await p.screenshot({ path: out + 'step3-event-volleyball.png' });

@@ -29,13 +29,16 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner. |
 | "Before a teen can use it, a parent says yes." | **Switch to Parent** → tick **I'm Jordan's parent** → **Approve**. |
 | "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
-| "Now back to the teen." | **Viewing as → Teen** → **Explore**. Scroll the events; tap one to show the event page. |
+| "Now back to the teen." | **Viewing as → Teen** → **Explore**. Tap the pink **Discover** button and swipe up through a few events, like the video apps teens already use. |
+| "One tap says 'I'm going', and we remind them." | On any upcoming event tap **I'm going** → the sheet shows the 1-hour reminder and **Add to calendar**. Tap **Demo: show the reminder now** → a sample phone notification drops in; tap it to open the event. |
 | "Only numbers, never names. No comments, no messages." | Point at **23 checked in / 41 going** and the safety notes on the page. |
 | "They really have to be there." | **Check in** tab → **Hoops Night → Check in** → **+50**. |
 | "The host's screen will show 'No photos please'." | Point at the blue **No photos please** badge. |
 | "Staying longer earns more." | Tap **Demo: skip ahead 15 min** three times → **+30**. |
 | "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25**. |
-| "Points build a level that never goes down, and a wallet to spend." | Tap the lime points chip → **Me**. Tap **Demo: add a week of activity** → level-up celebration. |
+| "Points build a level that never goes down, and a wallet to spend." | Tap the lime points chip → **Me**. Point at the **1-week streak** and the **First check-in** badge. |
+| "Streaks are weekly, not daily: one event a week keeps it going. No pressure to be on the app every day." | Tap **Demo: add a past week of activity** twice → level-up, **3-week streak**, more badges unlock. |
+| "Every point is accounted for, and a teen can flag a mistake." | **See full history** → every point with what, when, where → **Something's wrong?** → pick a reason → **Send**. |
 | "And they can spend them locally." | **Store** → **Free single scoop** → **Redeem** → QR coupon with a live clock. |
 
 ---
@@ -87,7 +90,7 @@ What they care about: **using parks and buildings, low staff effort, and a city 
 What they care about: **foot traffic from local teens, and their brand next to something positive.**
 
 1. **Store**: local sponsor prizes next to school and library prizes. Filter **Local sponsors**.
-   (Need more points? **Me → Demo: add a week of activity** again.)
+   (Need more points? **Me → Demo: add a past week of activity** again.)
 2. Redeem **Free slice + drink** → **QR coupon**: "One use, good for 30 days, with a live clock so a
    screenshot can't be passed around."
 3. Tap **Demo: the business scans it** → **Used ✓**.

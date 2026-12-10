@@ -1,7 +1,17 @@
 import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { levels, rules } from '../rules'
-import { demoBoost, levelFor, stayMinutes } from '../points'
+import { levelFor, stayMinutes } from '../points'
+import { addPastWeek, PAST_WEEK_POINTS } from '../progress'
+import { useProgress } from '../useProgress'
+import { StreakCard } from '../components/StreakCard'
+import { BadgeArt } from '../components/BadgeArt'
+import { PointsHistory } from '../components/PointsHistory'
+import { placeById } from '../data/places'
+import { dayLabel, timeRange } from '../events'
+import { showNotice } from '../notice'
+import { reminderText } from '../components/GoingSheet'
+import { showGoingSheet } from '../going'
 import { updateDemo, useDemo } from '../demoState'
 import { roles } from '../roles'
 import { Avatar, avatarCount } from '../components/Avatar'
@@ -14,16 +24,19 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
   const demo = useDemo()
   const events = useEvents()
   const [picking, setPicking] = useState(false)
+  const [history, setHistory] = useState(false)
+  const { badges, visits } = useProgress()
   const lvl = levelFor(demo.lifetimePoints)
   const color = levelColors[lvl.index]
   const name = roles.find((r) => r.id === 'teen')!.who.split(' · ')[0] // "Jordan R."
   const now = Date.now()
 
-  const attended = Object.keys(demo.checkins).length
+  const attended = visits.length
   const minutes = events.reduce((t, e) => (demo.checkins[e.id] ? t + stayMinutes(demo.checkins[e.id], e, now) : t), 0)
   const codes = Object.values(demo.checkins).filter((c) => c.code).length
-  const recent = [...demo.ledger].reverse().slice(0, 8)
+  const recent = [...demo.ledger].sort((a, b) => b.at - a.at).slice(0, 4)
   const title = (id: string) => events.find((e) => e.id === id)?.title ?? 'Bonus'
+  const plans = events.filter((e) => demo.going.includes(e.id) && e.end.getTime() > now).sort((a, b) => a.start.getTime() - b.start.getTime())
 
   // progress ring around the avatar
   const R = 54
@@ -69,11 +82,40 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <button className="btn primary" onClick={onStore}>Store</button>
       </section>
 
+      <StreakCard />
+
       <section className="stats3">
         <div><strong>{attended}</strong><span>events</span></div>
         <div><strong>{Math.floor(minutes)}</strong><span>minutes out</span></div>
         <div><strong>{codes}</strong><span>host codes</span></div>
       </section>
+
+      <h2 className="me-h2">Badges <small className="muted">{badges.filter((b) => b.earned).length} of {badges.length}</small></h2>
+      <div className="badge-grid">
+        {badges.map((b) => (
+          <div key={b.id} className={'badge' + (b.earned ? ' earned' : '')}>
+            <BadgeArt id={b.id} earned={b.earned} size={54} />
+            <strong>{b.name}</strong>
+            <small>{b.how}</small>
+            {!b.earned && b.need > 1 && <span className="bar" aria-label={`${b.have} of ${b.need}`}><i style={{ width: `${(100 * b.have) / b.need}%` }} /></span>}
+          </div>
+        ))}
+      </div>
+
+      <h2 className="me-h2">Your plans</h2>
+      {plans.length === 0 && <p className="muted">Tap “I’m going” on an event and it shows up here with a reminder.</p>}
+      <ul className="activity plans">
+        {plans.map((e) => (
+          <li key={e.id}>
+            <span><strong>{e.title}</strong><small>{dayLabel(e.start)} · {timeRange(e)} · {placeById[e.placeId].name}</small>
+              <small className="plan-remind"><Icon name="bell" size={14} /> Reminder 1 hour before</small></span>
+            <button className="btn sm ghost" onClick={() => showGoingSheet(e.id)} aria-label={`Add ${e.title} to calendar`}><Icon name="calendar" size={18} /></button>
+          </li>
+        ))}
+      </ul>
+      {plans.length > 0 && (
+        <button className="btn demo-btn" onClick={() => { window.scrollTo(0, 0); showNotice(reminderText(plans[0])) }}>Demo: show a sample reminder</button>
+      )}
 
       <h2 className="me-h2">Levels</h2>
       <ol className="ladder">
@@ -94,11 +136,15 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
       <ul className="activity">
         {recent.map((l, i) => (
           <li key={i}>
-            <span><strong>{kindLabel[l.kind]}</strong><small>{l.kind === 'demo' ? 'Demo helper' : title(l.eventId)} · {new Date(l.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</small></span>
+            <span><strong>{kindLabel[l.kind]}</strong><small>{l.kind === 'demo' ? 'Demo helper' : (l.title ?? title(l.eventId))} · {new Date(l.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</small></span>
             <b className={l.got < l.asked ? 'capped' : ''}>+{l.got}{l.got < l.asked ? ' (daily max)' : ''}</b>
           </li>
         ))}
       </ul>
+      {demo.ledger.length > 0 && (
+        <button className="btn ghost see-all" onClick={() => setHistory(true)}>See full history · Something wrong?</button>
+      )}
+      {history && <PointsHistory onClose={() => setHistory(false)} />}
 
       <section className="privacy">
         <h2 className="me-h2">Privacy</h2>
@@ -107,10 +153,10 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <p><Icon name="shield" size={16} /> No chat, no DMs, no comments, no photos of you.</p>
       </section>
 
-      <button className="btn demo-btn" onClick={() => updateDemo((s) => demoBoost(s, 350, Date.now()))}>
-        Demo: add a week of activity (+350 pts)
+      <button className="btn demo-btn" onClick={() => updateDemo((s) => addPastWeek(s, Date.now()))}>
+        Demo: add a past week of activity (+{PAST_WEEK_POINTS} pts)
       </button>
-      <p className="muted small">Demo helper so you can show level-ups and the Store. Max {rules.dailyMax} pts/day still applies to real check-ins.</p>
+      <p className="muted small">Demo helper: adds 3 sample visits in the week before your earliest activity, so you can show level-ups, the streak, badges and the Store. Max {rules.dailyMax} pts/day still applies to real check-ins.</p>
     </div>
   )
 }

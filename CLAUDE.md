@@ -16,6 +16,7 @@ children's information, ever.**
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
 - `npm test` runs the automatic points, store, family, host and admin tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
+- `tests/e2e/phase1.cjs`: Phase 1 click-through (Discover, reminder + calendar, streak, badges, history).
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
 - `base: './'` in vite.config.ts lets the same build work on GitHub Pages and inside Capacitor (iPhone/Android wrapper later; Capacitor `webDir` = `dist`).
@@ -80,7 +81,7 @@ children's information, ever.**
   sets a `scene` matching its activity (volleyball, controller, stickers, code, ...). Owner
   asked that pictures always match the activity, e.g. no basketball hoop on a volleyball event.
   The host Submit form has a picture picker that suggests a picture from the title
-  (`suggestScene` in `src/hostRules.ts`, tested: "Volleyball" → volleyball net).
+  (`suggestScene` in `src/hostRules.ts`, tested: "Volleyball" → the volleyball picture).
 - Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue.
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters: All / Weekend / each of the next 14 days, plus a category.
@@ -141,8 +142,34 @@ children's information, ever.**
   "Jordan R." (first name + last initial only), level ring, wallet + Store button, counts
   (events, minutes out, host codes), level ladder, recent points (shows "(daily max)" when
   capped), privacy notes ("approved by your parent", "only you and your parent see this page").
-- Demo helper: "add a week of activity (+350 pts)" (ledger kind `demo`), which skips and doesn't
-  use up the daily max, for showing level-ups and the Store in meetings.
+- Demo helper: "add a past week of activity (+350 pts)" (`addPastWeek` in `src/progress.ts`, tested): adds 3 sample
+  visits (Hoops Night, Sticker Lab, Sheehan Park Trail Walk = 135+100+115) in the week before the earliest
+  activity, marked "(sample)" in history. Never touches today's daily max. Pressing it twice after a real
+  check-in shows a level-up, a 3-week streak and new badges. (`demoBoost` still exists, tests only.)
+- **Weekly streak** (Phase 1, owner asked: weekly, not daily): at least one check-in in a Monday–Sunday week.
+  `weeklyStreak` (tested) gives count, best, this-week-done and the last 6 weeks. A streak isn't lost until a
+  whole week is missed. `components/StreakCard.tsx` on Me (with week strip) and on Check in (compact).
+- **Badges** (`badgesFor`, tested), 6 of them: First check-in, Code cracker, Explorer (3 kinds of events),
+  On a roll (3-week streak), Stayed till the end (full +60), First prize. Glossy drawn medals
+  (`components/BadgeArt.tsx`), grey when locked, progress bar for Explorer/On a roll. A "Badge unlocked!" card
+  (`components/BadgePop.tsx`) pops up ~2.4 s after earning (only for badges earned while the app is open).
+  Visits, streak and badges all come from the points ledger (`src/useProgress.ts`).
+- **Points history** (`components/PointsHistory.tsx`): Me shows the latest 4; "See full history" lists every
+  point earned and spent (Store), grouped by day, with what, time and place, "(daily max)" when capped.
+  Each earning has "Something's wrong?" → reason chips → Send (saved in `demo.pointReports`, shown as
+  "Sent… a grown-up on the Community Cool team will check"). Plus a general "Points missing from an event?".
+- **Your plans** on Me: events the teen tapped "I'm going" on, with "Reminder 1 hour before" and a calendar button.
+
+## I'm going → reminder + calendar (Phase 1)
+- Tapping "I'm going" (event page or Discover) opens `components/GoingSheet.tsx`: "You're going!", "We'll remind
+  you 1 hour before (time)", Add to calendar: **Phone calendar** (.ics file with a 1-hour alarm; works with
+  Apple/Outlook/most phones) and **Google Calendar** (link). Formats in `src/calendar.ts` (RFC 5545 VEVENT+VALARM;
+  Google `calendar/render?action=TEMPLATE`), tested.
+- Reminders are **sample notifications** inside the app (`components/PhoneNotice.tsx`, phone-style banner,
+  "now · sample"); tapping one opens the event. One pops up by itself when an event the teen is going to is
+  less than 1 hour away (once per event, `demo.remindersShown`). Demo buttons show one right away.
+  The demo sends no real push notifications (that needs an app/server later).
+- The event page shows "Reminder set · Add to calendar" after "You're going" to reopen the sheet.
 - Every tab change scrolls to the top.
 - "Checked in" / "here now" and "going" numbers come from `src/counts.ts`: the sample count plus the
   demo teen (and Mia) while their check-in is active, so checking in adds 1 everywhere (owner asked).
@@ -249,6 +276,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 9. Host view (submit event, rotating code, photo upload guidance)
 - [x] 10. Approver/admin view (queues, remove content, suspend)
 - [x] 11. Polish, go live, meeting demo script (`DEMO-SCRIPT.md`)
+- [x] Phase 1 (owner asked): glossy pictures + category icons, Discover feed, weekly streaks, badges,
+  I'm going → reminder + Add to calendar, full points history with "Something's wrong?"
 
 ## Later / undecided (do NOT build yet)
 (Done in Step 11: middle schools, 3 elementary schools and a community building were added.

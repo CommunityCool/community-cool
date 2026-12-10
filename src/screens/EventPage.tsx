@@ -13,7 +13,7 @@ import { isHidden, gradesAllow } from '../family'
 import { kids } from '../data/family'
 import { checkInMia } from '../chaperone'
 import { goingCount, hereNow } from '../counts'
-import { toggleGoing as toggleGoingFor } from '../going'
+import { showGoingSheet, toggleGoing as toggleGoingFor } from '../going'
 
 // Positive reactions only. There is no "dislike" anywhere in the app.
 const eventReactions = [
@@ -105,6 +105,11 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
             <button className={'btn big ' + (imGoing ? 'going-on' : live ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}>
               {imGoing ? <><Icon name="check" /> You’re going</> : 'I’m going'}
             </button>
+            {imGoing && !live && (
+              <button className="btn ghost cal-link" onClick={() => showGoingSheet(e.id)}>
+                <Icon name="bell" size={18} /> Reminder set · Add to calendar
+              </button>
+            )}
           </div>
         ) : demo.role === 'parent' ? (
           <div className="ep-actions">

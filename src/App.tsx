@@ -29,6 +29,12 @@ import { DeskNote } from './components/DeskNote'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
 import { rules } from './rules'
+import { onGoing } from './going'
+import { GoingSheet, reminderText } from './components/GoingSheet'
+import { PhoneNotice } from './components/PhoneNotice'
+import { showNotice } from './notice'
+import { BadgePop } from './components/BadgePop'
+import { useProgress } from './useProgress'
 
 export default function App() {
   const demo = useDemo()
@@ -79,6 +85,44 @@ export default function App() {
     }
     prevLevel.current = level
   }, [level])
+
+  // "I'm going" → reminder + Add to calendar sheet (teens)
+  const [goingId, setGoingId] = useState<string | null>(null)
+  useEffect(() => onGoing(setGoingId), [])
+  const goingEvent = events.find((e) => e.id === goingId)
+
+  // Sample reminder: 1 hour before an event the teen is going to, a phone-style notification pops up once.
+  useEffect(() => {
+    if (demo.role !== 'teen') return
+    const check = () => {
+      const now = Date.now()
+      const due = events.find((e) => demo.going.includes(e.id) && !demo.remindersShown.includes(e.id) &&
+        now >= e.start.getTime() - 60 * 60000 && now < e.start.getTime())
+      if (due) {
+        updateDemo((s) => ({ ...s, remindersShown: [...s.remindersShown, due.id] }))
+        showNotice(reminderText(due))
+      }
+    }
+    check()
+    const t = setInterval(check, 20000)
+    return () => clearInterval(t)
+  }, [events, demo.role, demo.going, demo.remindersShown])
+
+  // Badge unlock pop-up: only for badges earned while the app is open (not on reload)
+  const { badges } = useProgress()
+  const earnedIds = badges.filter((b) => b.earned).map((b) => b.id).join(',')
+  const seenBadges = useRef<string | null>(null)
+  const [newBadge, setNewBadge] = useState<string | null>(null)
+  useEffect(() => {
+    const prev = seenBadges.current
+    seenBadges.current = earnedIds
+    if (prev === null) return
+    const fresh = earnedIds.split(',').filter((id) => id && !prev.split(',').includes(id))
+    if (fresh.length) {
+      const t = setTimeout(() => setNewBadge(fresh[0]), 2400)
+      return () => clearTimeout(t)
+    }
+  }, [earnedIds])
 
   // Check-in panel
   const [checkInId, setCheckInId] = useState<string | null>(null)
@@ -224,6 +268,9 @@ export default function App() {
       )}
 
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}
+      {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} />}
+      <PhoneNotice onOpen={open} />
+      {newBadge && <BadgePop id={newBadge} onClose={() => setNewBadge(null)} onSee={() => { setNewBadge(null); setTabId('me') }} />}
       <Burst />
       {levelUp !== null && <LevelUp index={levelUp} onClose={() => setLevelUp(null)} />}
 

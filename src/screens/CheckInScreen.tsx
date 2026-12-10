@@ -1,3 +1,4 @@
+import { StreakCard } from '../components/StreakCard'
 import { useEvents } from '../useEvents'
 
 import { rules } from '../rules'
@@ -22,6 +23,7 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
   return (
     <div className="checkin">
       <h1 className="page-title">Check in</h1>
+      {demo.role === 'teen' && <StreakCard compact />}
 
       <div className="today-card">
         <div className="today-top">

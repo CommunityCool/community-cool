@@ -13,7 +13,18 @@ export type CheckIn = {
   gps?: boolean // checked in with real GPS (stay is watched)
 }
 
-export type LedgerEntry = { at: number; eventId: string; kind: 'base' | 'stay' | 'code' | 'demo'; asked: number; got: number }
+export type LedgerEntry = {
+  at: number
+  eventId: string
+  kind: 'base' | 'stay' | 'code' | 'demo'
+  asked: number
+  got: number
+  // Only on demo "past week" lines, whose made-up events aren't in the event list:
+  title?: string
+  placeId?: string
+  category?: import('./data/categories').CategoryId
+  past?: boolean
+}
 
 export type PointsState = {
   lifetimePoints: number

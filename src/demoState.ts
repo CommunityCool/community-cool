@@ -35,7 +35,11 @@ export type DemoState = {
   removedEvents: string[] // events the Safety team took down
   suspended: string[] // account ids paused by the Safety team
   audit: AuditEntry[] // every approver/Safety action, newest last
+  pointReports: PointReport[] // "something's wrong" reports from the teen's points history
+  remindersShown: string[] // event ids whose 1-hour reminder already popped up
 }
+
+export type PointReport = { key: string; reason: string; at: number }
 
 const STORAGE_KEY = 'community-cool-demo'
 const VERSION = 1
@@ -62,6 +66,8 @@ const startingState: DemoState = {
   removedEvents: [],
   suspended: [],
   audit: [],
+  pointReports: [],
+  remindersShown: [],
 }
 
 function load(): DemoState {

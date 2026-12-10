@@ -13,6 +13,11 @@ export function toggleGoing(id: string) {
   if (added) listeners.forEach((l) => l(id))
 }
 
+// Open the "You're going" sheet again (e.g. from the event page) to add it to a calendar.
+export function showGoingSheet(id: string) {
+  listeners.forEach((l) => l(id))
+}
+
 export function onGoing(l: (id: string) => void) {
   listeners.add(l)
   return () => {
