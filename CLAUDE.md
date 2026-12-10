@@ -100,7 +100,7 @@ children's information, ever.**
   - School games → **Scoreboard**: team color band, "CARDINALS VS VERONA", LED clock, Home/Away.
     Games set `game: { team, vs, home, sport }`; team names/colors in `community/sun-prairie.ts` `teams`
     (East Cardinals red/black, West Wolves navy/sky blue, from Wikipedia + WIBA; opponents are Big Eight schools).
-  - Open gym → **Drop-in**: court lines, tape strip "ALL SKILL LEVELS · FREE", big "DROP IN".
+  - Open gym → **Drop-in**: court lines, tape strip naming the sport ("FUTSAL · ALL LEVELS · FREE"), big "DROP IN".
   - Sports → **Athletic** (varsity stripes, big number) · Workshops → **Blueprint** (blue / cutting mat /
     graph paper) · Art → **Print** (risograph blobs, misprinted title) · Library → **Book cover** (serif) ·
     Parks → **Trail map** (contour lines, real coordinates) · Parades → **Gig poster** · Museum → **Modern**.
