@@ -1,0 +1,157 @@
+import { useState, type FormEvent } from 'react'
+import { categories, type CategoryId } from '../data/categories'
+import { places } from '../data/places'
+import { currentCommunity } from '../community/sun-prairie'
+import { approverFor, suggestScene } from '../hostRules'
+import { updateDemo } from '../demoState'
+import { CategoryArt, defaultScene, scenes, type SceneId } from '../components/CategoryArt'
+import { Icon } from '../components/Icon'
+import { HOST_ID } from './HostEvents'
+
+const gradeOptions = ['Grades 6–12', 'Grades 6–8', 'Grades 9–12', 'All ages']
+const times = Array.from({ length: 31 }, (_, i) => {
+  const m = 7 * 60 + i * 30
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+})
+const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+const promises = ['It’s free and open to the public', 'It’s at a public place', 'I’ll follow the photo rules (wide shots, no faces, no names)']
+
+export function SubmitScreen({ onDone }: { onDone: () => void }) {
+  const [title, setTitle] = useState('')
+  const [category, setCategory] = useState<CategoryId>('open-gym')
+  const [picked, setPicked] = useState<SceneId | null>(null)
+  const [showPics, setShowPics] = useState(false)
+  const [placeId, setPlaceId] = useState('east-high')
+  const [day, setDay] = useState(3)
+  const [start, setStart] = useState('18:00')
+  const [end, setEnd] = useState('20:00')
+  const [grades, setGrades] = useState(gradeOptions[0])
+  const [blurb, setBlurb] = useState('')
+  const [ok, setOk] = useState(promises.map(() => false))
+  const [tried, setTried] = useState(false)
+  const [sent, setSent] = useState<string | null>(null)
+
+  const suggested = suggestScene(title, defaultScene[category]) as SceneId
+  const scene = picked ?? suggested
+  const approver = approverFor(currentCommunity, category)
+  const problems = [
+    title.trim().length < 4 && 'Give it a title (at least 4 letters).',
+    end <= start && 'The end time must be after the start time.',
+    blurb.trim().length < 10 && 'Add a short description.',
+    !ok.every(Boolean) && 'Tick all three promises.',
+  ].filter(Boolean) as string[]
+
+  const days = Array.from({ length: 14 }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() + i + 1)
+    return { i: i + 1, label: d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) }
+  })
+
+  function submit(ev: FormEvent) {
+    ev.preventDefault()
+    setTried(true)
+    if (problems.length || !approver) return
+    updateDemo((s) => ({
+      ...s,
+      submissions: [...s.submissions, {
+        id: `sub-${Date.now()}`, hostId: HOST_ID, title: title.trim(), category, scene, placeId, day, start, end, grades,
+        blurb: blurb.trim(), approverId: approver.id, status: 'pending', at: Date.now(),
+      }],
+    }))
+    setSent(approver.name)
+  }
+
+  if (sent) return (
+    <div className="sent">
+      <span className="ok-badge big"><Icon name="check" size={40} /></span>
+      <h1 className="page-title">Sent to {sent}</h1>
+      <p className="muted">They’ll approve or decline it. Once approved, it shows up for teens in Explore and on the map.</p>
+      <div className="preview"><CategoryArt category={category} scene={scene} className="pv-art" /><strong>{title}</strong></div>
+      <button className="btn primary big wide" onClick={onDone}>See My events</button>
+      <button className="btn ghost wide" onClick={() => { setSent(null); setTitle(''); setBlurb(''); setPicked(null); setOk(promises.map(() => false)); setTried(false) }}>Submit another</button>
+    </div>
+  )
+
+  return (
+    <form className="submit" onSubmit={submit} noValidate>
+      <h1 className="page-title">Submit an event</h1>
+      <p className="muted small">Free, public events for teens. It goes to the right organization to approve.</p>
+
+      <label className="field"><span>Title</span>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Open Gym: Volleyball" maxLength={60} />
+      </label>
+
+      <div className="field"><span>Kind of event</span>
+        <div className="chips wrap">
+          {categories.map((c) => (
+            <button type="button" key={c.id} className={'chip' + (category === c.id ? ' on' : '')} onClick={() => setCategory(c.id)}>
+              <span className="dot" style={{ background: c.color }} /> {c.label}
+            </button>
+          ))}
+        </div>
+        {approver && <p className="route"><Icon name="shield" size={16} /> Goes to <strong>{approver.name}</strong> to approve</p>}
+      </div>
+
+      <div className="field"><span>Picture</span>
+        <div className="pic-now">
+          <CategoryArt category={category} scene={scene} className="pv-art" />
+          <div>
+            <strong>{scenes[scene].label}</strong>
+            <small className="muted">{picked ? 'You picked this' : title ? 'Suggested from your title' : 'Type a title for a suggestion'}</small>
+            <button type="button" className="linkish" onClick={() => setShowPics(!showPics)}>{showPics ? 'Done' : 'Change picture'}</button>
+          </div>
+        </div>
+        {showPics && (
+          <div className="pic-grid">
+            {(Object.keys(scenes) as SceneId[]).map((id) => (
+              <button type="button" key={id} className={'pic' + (scene === id ? ' on' : '')} aria-pressed={scene === id} onClick={() => setPicked(id)}>
+                <CategoryArt category={category} scene={id} className="pic-art" />
+                <small>{scenes[id].label}</small>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <label className="field"><span>Place</span>
+        <select value={placeId} onChange={(e) => setPlaceId(e.target.value)}>
+          {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>
+      </label>
+      <label className="field"><span>Day</span>
+        <select value={day} onChange={(e) => setDay(Number(e.target.value))}>
+          {days.map((d) => <option key={d.i} value={d.i}>{d.label}</option>)}
+        </select>
+      </label>
+      <div className="two">
+        <label className="field"><span>Starts</span>
+          <select value={start} onChange={(e) => setStart(e.target.value)}>{times.map((t) => <option key={t} value={t}>{nice(t)}</option>)}</select>
+        </label>
+        <label className="field"><span>Ends</span>
+          <select value={end} onChange={(e) => setEnd(e.target.value)}>{times.map((t) => <option key={t} value={t}>{nice(t)}</option>)}</select>
+        </label>
+      </div>
+      <label className="field"><span>Who it’s for</span>
+        <select value={grades} onChange={(e) => setGrades(e.target.value)}>{gradeOptions.map((g) => <option key={g}>{g}</option>)}</select>
+      </label>
+      <label className="field"><span>Description</span>
+        <textarea value={blurb} onChange={(e) => setBlurb(e.target.value)} rows={3} maxLength={240} placeholder="What will people do? What should they bring?" />
+      </label>
+
+      <fieldset className="photo-set">
+        <legend>I promise</legend>
+        {promises.map((p, i) => (
+          <label key={p} className={'ps-opt' + (ok[i] ? ' on' : '')}>
+            <input type="checkbox" checked={ok[i]} onChange={() => setOk(ok.map((x, j) => (j === i ? !x : x)))} />
+            <span><strong>{p}</strong></span>
+          </label>
+        ))}
+      </fieldset>
+
+      {tried && problems.length > 0 && (
+        <ul className="problems" role="alert">{problems.map((p) => <li key={p}>{p}</li>)}</ul>
+      )}
+      <button className="btn primary big wide" type="submit">Send to {approver?.name ?? 'approver'}</button>
+    </form>
+  )
+}

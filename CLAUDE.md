@@ -14,7 +14,7 @@ children's information, ever.**
 
 ## Tech decisions
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
-- `npm test` runs the automatic points, store and family tests (`tests/*.test.ts`, Node's built-in test runner).
+- `npm test` runs the automatic points, store, family and host tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
@@ -64,8 +64,8 @@ children's information, ever.**
 - Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people. Each event
   sets a `scene` matching its activity (volleyball, controller, stickers, code, ...). Owner
   asked that pictures always match the activity, e.g. no basketball hoop on a volleyball event.
-  **Step 9: the host submission form must include a scene picker** (with a suggestion from the title)
-  so future events get the right picture.
+  The host Submit form has a picture picker that suggests a picture from the title
+  (`suggestScene` in `src/hostRules.ts`, tested: "Volleyball" → volleyball net).
 - Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue.
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters: All / Weekend / each of the next 14 days, plus a category.
@@ -145,7 +145,7 @@ children's information, ever.**
   plans to go, prizes.
 - **Photo setting** per kid: Wide group shots OK / Only from behind or far away / No photos.
   Teen's check-in shows a badge (e.g. "No photos please") the host can see; never the name.
-  **Step 9: host's Live code screen should show a count like "2 here asked for no photos".**
+  The host's Live code screen and photo posting show a count ("4 here asked for no photos").
 - **Photo removal:** Photos tab lists host photos; "Ask to remove" → reason → hidden for
   everyone right away (status `pending`), event page says "1 photo hidden after a parent asked".
   **Step 10: the Safety queue reviews these (keep removed / restore).**
@@ -154,6 +154,21 @@ children's information, ever.**
   the child (`gradesAllow`, tested): "All ages" yes, "Grades 6–12" no.
 - Parent's Events tab reuses Explore. On the event page, parents don't get Check in / I'm going;
   they see "Check in with Mia" (when allowed) and whether Jordan tapped "I'm going".
+
+## Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
+- Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.
+- **My events:** her upcoming events with counts only (checked in, going, photos posted). Live ones
+  get "Live code" and "Post photo". Below: "Sent for approval" with status (Waiting for <org>).
+- **Submit:** title, kind (routes to that kind's approver, shown live: "Goes to Parks & Rec"),
+  picture (suggested from title; "Change picture" grid of all 20), place, day (next 14), start/end,
+  who it's for, description, 3 promises (free & public, public place, photo rules). Errors listed
+  if anything's missing. Saved to `demo.submissions` (status `pending`).
+  **Step 10: approver approves/declines; approved submissions must appear in Explore and on the map.**
+- **Live code:** big 4-digit code from `hostCodeFor` (same as the teen's check), countdown ring to
+  the next code, "Show it big for the room" (full-screen lime), checked-in/going counts, no-photo count.
+- **Post photo:** "Shoot wide. No faces." rules, no-photo count, pick from 3 drawn sample shots
+  (the demo never uses the real camera, so no real photos), caption from a preset list (no one can
+  be named), 3 required ticks, then it appears first on the event page and in parents' Photos tab.
 
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
@@ -180,7 +195,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 6. Points & levels, minimal profile
 - [x] 7. Store & redeem (pickup ticket / QR coupon)
 - [x] 8. Parent view (approve, photo setting, removal request, chaperone)
-- [ ] 9. Host view (submit event, rotating code, photo upload guidance)
+- [x] 9. Host view (submit event, rotating code, photo upload guidance)
 - [ ] 10. Approver/admin view (queues, remove content, suspend)
 - [ ] 11. Polish, go live, meeting demo script
 

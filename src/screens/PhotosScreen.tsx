@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { buildEvents, isLive, type DemoEvent } from '../events'
-import { photosFor, type Photo } from '../data/photos'
+import { allPhotosFor, type Photo } from '../data/photos'
 import { hostById } from '../data/hosts'
 import { kids, photoSettings, removalReasons } from '../data/family'
 import { isHidden, requestRemoval } from '../family'
@@ -42,7 +42,7 @@ export function PhotosScreen({ onSettings }: { onSettings: () => void }) {
           <h2>{e.title}</h2>
           <p className="muted small">Posted by {hostById[e.hostId].name} · {isLive(e, now) ? 'today' : 'last time'}</p>
           <div className="pp-grid">
-            {photosFor(e, isLive(e, now)).map((p) => {
+            {allPhotosFor(e, isLive(e, now), demo.hostPhotos).map((p) => {
               const hidden = isHidden(demo, p.id)
               return (
                 <figure key={p.id} className={'pp-photo' + (hidden ? ' hidden' : '')}>

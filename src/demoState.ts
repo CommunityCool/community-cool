@@ -8,6 +8,7 @@ import type { CheckIn, LedgerEntry } from './points'
 import type { Redemption } from './store'
 import type { PointsState } from './points'
 import type { Removal } from './family'
+import type { HostPhoto, Submission } from './hostRules'
 import type { KidId, PhotoSetting } from './data/family'
 
 export type DemoState = {
@@ -26,6 +27,8 @@ export type DemoState = {
   photoSettings: Record<KidId, PhotoSetting> // chosen by the parent
   mia: PointsState // the younger child's points (earned through chaperone mode)
   removals: Removal[] // parents' photo removal requests
+  submissions: Submission[] // events hosts sent for approval
+  hostPhotos: HostPhoto[] // photos hosts posted during the demo (drawn sample shots)
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -47,6 +50,8 @@ const startingState: DemoState = {
   photoSettings: { jordan: 'group', mia: 'none' },
   mia: { lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] },
   removals: [],
+  submissions: [],
+  hostPhotos: [],
 }
 
 function load(): DemoState {

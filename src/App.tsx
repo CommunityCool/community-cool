@@ -18,6 +18,9 @@ import { MeScreen } from './screens/MeScreen'
 import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
 import { PhotosScreen } from './screens/PhotosScreen'
+import { HostEvents } from './screens/HostEvents'
+import { SubmitScreen } from './screens/SubmitScreen'
+import { LiveCodeScreen } from './screens/LiveCodeScreen'
 import { LevelUp } from './components/LevelUp'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
@@ -176,6 +179,12 @@ export default function App() {
           <Explore onOpen={(e) => open(e.id)} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'my-events' ? (
+          <HostEvents onCode={() => setTabId('code')} onOpen={(e) => open(e.id)} onSubmit={() => setTabId('submit')} />
+        ) : tab.id === 'submit' ? (
+          <SubmitScreen onDone={() => setTabId('my-events')} />
+        ) : tab.id === 'code' ? (
+          <LiveCodeScreen />
         ) : tab.id === 'kids' ? (
           <KidsScreen />
         ) : tab.id === 'photos' ? (

@@ -2,12 +2,13 @@
 // shots: people are tiny shapes with no faces, and nobody is named or tagged.
 
 import type { DemoEvent } from '../events'
+import type { HostPhoto } from '../hostRules'
 
 export type PhotoScene = 'gym' | 'library-room' | 'park' | 'museum-room' | 'street' | 'classroom'
 
 export type Photo = { id: string; scene: PhotoScene; variant: number; caption: string; when: string }
 
-function sceneFor(e: DemoEvent): PhotoScene {
+export function sceneFor(e: DemoEvent): PhotoScene {
   if (e.placeId === 'library') return 'library-room'
   if (e.placeId === 'museum') return 'museum-room'
   if (e.placeId === 'downtown') return 'street'
@@ -36,4 +37,11 @@ export function baseCount(id: string, kind: string) {
   let h = 7
   for (const ch of id + kind) h = (h * 31 + ch.charCodeAt(0)) % 9973
   return 3 + (h % 38)
+}
+
+// Photos the host posted during the demo come first, then the sample ones.
+export function allPhotosFor(e: DemoEvent, live: boolean, posted: HostPhoto[]): Photo[] {
+  const mine = posted.filter((p) => p.eventId === e.id).sort((a, b) => b.at - a.at)
+    .map((p) => ({ id: p.id, scene: p.scene as PhotoScene, variant: p.variant, caption: p.caption, when: 'Posted just now' }))
+  return [...mine, ...photosFor(e, live)]
 }

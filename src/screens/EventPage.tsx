@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { categoryById } from '../data/categories'
 import { placeById } from '../data/places'
 import { hostById } from '../data/hosts'
-import { baseCount, photosFor } from '../data/photos'
+import { baseCount, allPhotosFor } from '../data/photos'
 import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { updateDemo, useDemo } from '../demoState'
@@ -61,7 +61,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   const approver = currentCommunity.approvers.find((a) => a.id === e.approverId)
   const imGoing = demo.going.includes(e.id)
   const goingCount = e.going + (imGoing ? 1 : 0)
-  const allPhotos = photosFor(e, live)
+  const allPhotos = allPhotosFor(e, live, demo.hostPhotos)
   const photos = allPhotos.filter((ph) => !isHidden(demo, ph.id))
   const hiddenCount = allPhotos.length - photos.length
   const isTeen = demo.role === 'teen'
