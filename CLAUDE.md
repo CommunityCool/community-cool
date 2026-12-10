@@ -84,6 +84,12 @@ children's information, ever.**
 - Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue.
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters: All / Weekend / each of the next 14 days, plus a category.
+- **Discover feed** (Phase 1, `screens/Discover.tsx`): the gradient "Discover" button on Explore opens a full-screen,
+  swipe-up feed (CSS scroll-snap), one event per screen, using the same day/category filters as the list.
+  Each screen: tall picture (`CategoryArt variant="tall"`), category/LIVE/grades, title, when, where, counts.
+  Right-side buttons: I'm going (teens only), 🔥 reaction, Details (opens the event page on top). "1 / N" counter,
+  "Swipe up for more" hint, back button or Esc closes. No comments, counts only.
+- "I'm going" is shared code (`src/going.ts` `toggleGoing`), used by the event page and Discover.
 
 ## Event page (src/screens/EventPage.tsx)
 - Opens over Explore. The address shows `#event-<id>`, so the phone back gesture closes it

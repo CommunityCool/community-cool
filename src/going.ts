@@ -1,0 +1,21 @@
+import { updateDemo } from './demoState'
+
+// "I'm going" lives here so every screen (event page, Discover feed) behaves the same.
+// When a teen newly marks an event, anyone listening (the reminder sheet) is told.
+const listeners = new Set<(id: string) => void>()
+
+export function toggleGoing(id: string) {
+  let added = false
+  updateDemo((s) => {
+    added = !s.going.includes(id)
+    return { ...s, going: added ? [...s.going, id] : s.going.filter((x) => x !== id) }
+  })
+  if (added) listeners.forEach((l) => l(id))
+}
+
+export function onGoing(l: (id: string) => void) {
+  listeners.add(l)
+  return () => {
+    listeners.delete(l)
+  }
+}

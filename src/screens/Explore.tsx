@@ -8,6 +8,7 @@ import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
 import { goingCount, hereNow } from '../counts'
 import { useDemo } from '../demoState'
+import { Discover } from './Discover'
 
 type DayPick = 'all' | 'weekend' | number // number = days from today
 
@@ -17,6 +18,7 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   const demo = useDemo()
   const [day, setDay] = useState<DayPick>('all')
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
+  const [discover, setDiscover] = useState(false)
 
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(now)
@@ -45,6 +47,13 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   return (
     <div className="explore">
       <h1 className="page-title">What’s happening in {currentCommunity.name}</h1>
+
+      <button className="discover-btn" onClick={() => setDiscover(true)}>
+        <span className="disc-btn-icon"><Icon name="play" size={20} /></span>
+        <span><strong>Discover</strong><small>Swipe through what’s coming up</small></span>
+        <Icon name="chevron" size={20} />
+      </button>
+      {discover && <Discover events={shown} onOpen={onOpen} onClose={() => setDiscover(false)} />}
 
       {live.length > 0 && (
         <section aria-label="Happening now">

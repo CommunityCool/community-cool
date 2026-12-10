@@ -13,6 +13,7 @@ import { isHidden, gradesAllow } from '../family'
 import { kids } from '../data/family'
 import { checkInMia } from '../chaperone'
 import { goingCount, hereNow } from '../counts'
+import { toggleGoing as toggleGoingFor } from '../going'
 
 // Positive reactions only. There is no "dislike" anywhere in the app.
 const eventReactions = [
@@ -70,11 +71,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' +
     encodeURIComponent(`${place.name}, ${place.address}, ${currentCommunity.name}, ${currentCommunity.state}`)
 
-  const toggleGoing = () =>
-    updateDemo((s) => ({
-      ...s,
-      going: s.going.includes(e.id) ? s.going.filter((x) => x !== e.id) : [...s.going, e.id],
-    }))
+  const toggleGoing = () => toggleGoingFor(e.id)
 
   return (
     <div className="event-page" ref={top} role="dialog" aria-modal="true" aria-label={e.title}>

@@ -358,20 +358,27 @@ const backdrop = `
 
 const withPrefix = (svg: string, p: string) => svg.replaceAll('{p}', p)
 
-export function CategoryArt({ category, scene, className }: { category: CategoryId; scene?: SceneId; className?: string }) {
+// variant "tall" fills a whole phone screen (the Discover feed): the object sits near the top
+// and the background stretches to cover any screen shape.
+export function CategoryArt({ category, scene, className, variant = 'card' }: { category: CategoryId; scene?: SceneId; className?: string; variant?: 'card' | 'tall' }) {
   const p = 'a' + useId().replace(/[^a-zA-Z0-9]/g, '') + '-'
   const color = categoryById[category].color
   const s = scenes[scene ?? defaultScene[category]]
+  const tall = variant === 'tall'
+  const [x1, y1, x2, y2] = tall ? [50, -110, 270, 400] : [0, 0, 320, 180]
   return (
-    <svg className={className} viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className={className} viewBox={tall ? '50 -96 220 220' : '0 0 320 180'}
+      preserveAspectRatio={tall ? 'xMidYMin meet' : 'xMidYMid slice'} aria-hidden="true">
       <defs dangerouslySetInnerHTML={{ __html: sharedDefs(p) +
-        `<linearGradient id="${p}bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset=".55" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="#1d1240"/></linearGradient>` }} />
-      <rect width="320" height="180" fill="#1d1240" />
-      <rect width="320" height="180" fill={`url(#${p}bg)`} />
-      <g dangerouslySetInnerHTML={{ __html: withPrefix(backdrop + s.svg, p) }} />
+        `<linearGradient id="${p}bg" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${color}"/><stop offset=".55" stop-color="${color}" stop-opacity=".55"/><stop offset="1" stop-color="#1d1240"/></linearGradient>` }} />
+      <rect x="-400" y="-400" width="1120" height="1000" fill="#1d1240" />
+      <rect x="-400" y="-400" width="1120" height="1000" fill={`url(#${p}bg)`} />
+      <g dangerouslySetInnerHTML={{ __html: withPrefix(backdrop + (tall ? tallExtras : '') + s.svg, p) }} />
     </svg>
   )
 }
+
+const tallExtras = `${sparkle(84, -52, 8, 0.7)}${sparkle(236, -30, 6, 0.6)}${sparkle(240, 176, 5, 0.5)}<circle cx="110" cy="-70" r="3" fill="#fff" opacity=".5"/>`
 
 // Just the object (no background), for small icons such as the category buttons.
 export function SceneIcon({ scene, size = 22, className }: { scene: SceneId; size?: number; className?: string }) {
