@@ -14,7 +14,7 @@ children's information, ever.**
 
 ## Tech decisions
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
-- `npm test` runs the automatic points and store tests (`tests/*.test.ts`, Node's built-in test runner).
+- `npm test` runs the automatic points, store and family tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
@@ -50,9 +50,10 @@ children's information, ever.**
 - Unbuilt tabs show `src/screens/Placeholder.tsx` ("built in Step N").
 
 ## Sample data (src/data/)
-- 20 fake events (`events.ts`). Dates are written as "days from today" and times are
-  local, so the demo always looks current. Two events are always "happening now"
-  (rounded to quarter hours) so the check-in can be shown at any meeting.
+- 21 fake events (`events.ts`). Dates are written as "days from today" and times are
+  local, so the demo always looks current. Three events are always "happening now"
+  (rounded to quarter hours) so the check-in can be shown at any meeting: Hoops Night and
+  Sticker Lab (grades 6–12) and Family Build Hour (all ages, for chaperone mode).
 - Events that have ended are hidden from Explore.
 - Places (`places.ts`) are real public Sun Prairie places with checked addresses.
   Map positions come from OpenStreetMap (Dec 2026) and were checked by zooming in on each pin
@@ -134,6 +135,26 @@ children's information, ever.**
 - Demo helpers: "staff marks it picked up" / "the business scans it" → marked used.
 - Confirm step before spending ("Your level stays the same"), then a "Redeemed!" celebration.
 
+## Parent view (screens/KidsScreen.tsx, PhotosScreen.tsx, src/family.ts, data/family.ts)
+- Sample family: Jordan R. (8th grade, own account) and Mia R. (4th grade, no account).
+  Own accounts start at grade 6 (`OWN_ACCOUNT_FROM_GRADE`).
+- **Approval:** the demo starts with Jordan's account "waiting for parent approval". The teen
+  view shows a blue banner with "Switch to Parent", but still works so meetings aren't blocked.
+  The parent sees what Jordan can do and what the app never does, ticks "I'm the parent or
+  guardian", then Approve (or Not now). After approval: level, points, recent check-ins,
+  plans to go, prizes.
+- **Photo setting** per kid: Wide group shots OK / Only from behind or far away / No photos.
+  Teen's check-in shows a badge (e.g. "No photos please") the host can see; never the name.
+  **Step 9: host's Live code screen should show a count like "2 here asked for no photos".**
+- **Photo removal:** Photos tab lists host photos; "Ask to remove" → reason → hidden for
+  everyone right away (status `pending`), event page says "1 photo hidden after a parent asked".
+  **Step 10: the Safety queue reviews these (keep removed / restore).**
+- **Chaperone mode (Mia):** parent checks in on their phone; points (and stay bonus) go to
+  `demo.mia`, a separate points record with its own daily max. Only events whose grades include
+  the child (`gradesAllow`, tested): "All ages" yes, "Grades 6–12" no.
+- Parent's Events tab reuses Explore. On the event page, parents don't get Check in / I'm going;
+  they see "Check in with Mia" (when allowed) and whether Jordan tapped "I'm going".
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -158,7 +179,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
 - [x] 6. Points & levels, minimal profile
 - [x] 7. Store & redeem (pickup ticket / QR coupon)
-- [ ] 8. Parent view (approve, photo setting, removal request, chaperone)
+- [x] 8. Parent view (approve, photo setting, removal request, chaperone)
 - [ ] 9. Host view (submit event, rotating code, photo upload guidance)
 - [ ] 10. Approver/admin view (queues, remove content, suspend)
 - [ ] 11. Polish, go live, meeting demo script

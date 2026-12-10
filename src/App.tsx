@@ -16,6 +16,8 @@ import { celebrate } from './celebrate'
 import { checkOut, isActive, levelFor, settleStay } from './points'
 import { MeScreen } from './screens/MeScreen'
 import { StoreScreen } from './screens/StoreScreen'
+import { KidsScreen } from './screens/KidsScreen'
+import { PhotosScreen } from './screens/PhotosScreen'
 import { LevelUp } from './components/LevelUp'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
@@ -80,18 +82,27 @@ export default function App() {
   useEffect(() => {
     const t = setInterval(() => {
       let gained = 0
+      let miaGained = 0
       updateDemo((s) => {
         let next = s
         for (const e of events) {
           const c = next.checkins[e.id]
-          if (!c || c.endedAt !== null) continue
-          const [n, got] = settleStay(next, e, Date.now())
-          next = n
-          gained += got
+          if (c && c.endedAt === null) {
+            const [n, got] = settleStay(next, e, Date.now())
+            next = n
+            gained += got
+          }
+          const m = next.mia.checkins[e.id]
+          if (m && m.endedAt === null) {
+            const [mn, got] = settleStay(next.mia, e, Date.now())
+            next = { ...next, mia: mn }
+            miaGained += got
+          }
         }
         return next
       })
       if (gained > 0) celebrate(gained, 'Stay bonus')
+      if (miaGained > 0) celebrate(miaGained, 'Mia’s stay bonus')
     }, 5000)
     return () => clearInterval(t)
   }, [events])
@@ -154,10 +165,21 @@ export default function App() {
       </header>
 
       <main className="screen" key={demo.role + tab.id}>
-        {tab.id === 'explore' ? (
+        {demo.role === 'teen' && demo.teenStatus !== 'approved' && tab.id !== 'map' && (
+          <div className="wait-banner">
+            <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for your parent to approve your account.' : 'Your parent said “not now.”'}</strong>
+              <span> Demo: you can still try everything.</span></p>
+            <button className="btn sm" onClick={() => pickRole('parent')}>Switch to Parent</button>
+          </div>
+        )}
+        {tab.id === 'explore' || tab.id === 'events' ? (
           <Explore onOpen={(e) => open(e.id)} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'kids' ? (
+          <KidsScreen />
+        ) : tab.id === 'photos' ? (
+          <PhotosScreen onSettings={() => setTabId('kids')} />
         ) : tab.id === 'store' ? (
           <StoreScreen />
         ) : tab.id === 'me' ? (

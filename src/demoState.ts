@@ -6,6 +6,9 @@ import { useSyncExternalStore } from 'react'
 import type { Role } from './roles'
 import type { CheckIn, LedgerEntry } from './points'
 import type { Redemption } from './store'
+import type { PointsState } from './points'
+import type { Removal } from './family'
+import type { KidId, PhotoSetting } from './data/family'
 
 export type DemoState = {
   version: number
@@ -19,6 +22,10 @@ export type DemoState = {
   ledger: LedgerEntry[] // every point award (for the daily max and history)
   avatar: number // which preset avatar the teen picked (no photos of kids)
   redemptions: Redemption[] // prizes redeemed in the Store
+  teenStatus: 'pending' | 'approved' | 'not-now' // the parent's answer to Jordan's account request
+  photoSettings: Record<KidId, PhotoSetting> // chosen by the parent
+  mia: PointsState // the younger child's points (earned through chaperone mode)
+  removals: Removal[] // parents' photo removal requests
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -36,6 +43,10 @@ const startingState: DemoState = {
   ledger: [],
   avatar: 0,
   redemptions: [],
+  teenStatus: 'pending',
+  photoSettings: { jordan: 'group', mia: 'none' },
+  mia: { lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] },
+  removals: [],
 }
 
 function load(): DemoState {

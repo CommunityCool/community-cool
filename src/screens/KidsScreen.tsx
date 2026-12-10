@@ -1,0 +1,163 @@
+import { useMemo, useState } from 'react'
+import { kids, OWN_ACCOUNT_FROM_GRADE } from '../data/family'
+import { buildEvents, isLive, type DemoEvent } from '../events'
+import { gradesAllow } from '../family'
+import { checkOut, isActive, levelFor, skipAhead, stayMinutes } from '../points'
+import { placeById } from '../data/places'
+import { prizeById } from '../data/prizes'
+import { updateDemo, useDemo } from '../demoState'
+import { checkInMia } from '../chaperone'
+import { useNow } from '../useNow'
+import { Avatar } from '../components/Avatar'
+import { Icon } from '../components/Icon'
+import { PhotoSettingPicker } from '../components/PhotoSettingPicker'
+
+const jordan = kids[0]
+const mia = kids[1]
+const time = (t: number) => new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+
+function ApproveCard() {
+  const [ok, setOk] = useState(false)
+  return (
+    <section className="kid-card approve">
+      <p className="eyebrow"><Icon name="inbox" size={16} /> New request</p>
+      <div className="kid-head">
+        <Avatar n={jordan.avatar} size={56} />
+        <div><h2>{jordan.name} wants to join</h2><span className="muted">{jordan.grade}th grade · sample teen</span></div>
+      </div>
+      <p className="muted">If you approve, {jordan.name.split(' ')[0]} can:</p>
+      <ul className="checks">
+        <li><Icon name="check" size={16} /> Find free public events and tap “I’m going”</li>
+        <li><Icon name="check" size={16} /> Check in at events (location used only at that moment) and earn points</li>
+        <li><Icon name="check" size={16} /> Redeem prizes from schools, the Library and local sponsors</li>
+      </ul>
+      <p className="muted">What the app never does:</p>
+      <ul className="checks no">
+        <li><Icon name="lock" size={16} /> No chat, comments or messages of any kind</li>
+        <li><Icon name="lock" size={16} /> Never shows {jordan.name.split(' ')[0]}’s name to other users (only counts)</li>
+        <li><Icon name="lock" size={16} /> Kids can’t post photos; no one is ever named or tagged</li>
+      </ul>
+      <label className="consent">
+        <input type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+        <span>I’m {jordan.name.split(' ')[0]}’s parent or guardian</span>
+      </label>
+      <div className="row">
+        <button className="btn ghost" onClick={() => updateDemo((s) => ({ ...s, teenStatus: 'not-now' }))}>Not now</button>
+        <button className="btn primary" disabled={!ok} onClick={() => updateDemo((s) => ({ ...s, teenStatus: 'approved' }))}>Approve</button>
+      </div>
+      <p className="fine">Sample only. A real launch needs verified parental consent and a legal/privacy review.</p>
+    </section>
+  )
+}
+
+function JordanCard({ events }: { events: DemoEvent[] }) {
+  const demo = useDemo()
+  const lvl = levelFor(demo.lifetimePoints)
+  const byId = (id: string) => events.find((e) => e.id === id)
+  const visits = Object.values(demo.checkins).sort((a, b) => b.at - a.at)
+  const going = demo.going.map(byId).filter((e): e is DemoEvent => !!e && e.end > new Date())
+  return (
+    <section className="kid-card">
+      <div className="kid-head">
+        <Avatar n={demo.avatar} size={56} />
+        <div><h2>{jordan.name}</h2><span className="ok-pill"><Icon name="check" size={14} /> Approved by you</span></div>
+      </div>
+      <div className="kid-stats">
+        <div><strong>{lvl.number}</strong><span>{lvl.name}</span></div>
+        <div><strong>{demo.walletPoints}</strong><span>points to spend</span></div>
+        <div><strong>{visits.length}</strong><span>events</span></div>
+      </div>
+      <h3>Recent check-ins</h3>
+      {visits.length === 0 ? <p className="muted small">None yet.</p> : (
+        <ul className="kid-list">
+          {visits.slice(0, 4).map((c) => {
+            const e = byId(c.eventId)
+            return e && <li key={c.eventId}><strong>{e.title}</strong><span>{placeById[e.placeId].name} · {time(c.at)}</span></li>
+          })}
+        </ul>
+      )}
+      {going.length > 0 && (<>
+        <h3>Plans to go</h3>
+        <ul className="kid-list">{going.slice(0, 3).map((e) => <li key={e.id}><strong>{e.title}</strong><span>{placeById[e.placeId].name}</span></li>)}</ul>
+      </>)}
+      {demo.redemptions.length > 0 && (<>
+        <h3>Prizes</h3>
+        <ul className="kid-list">{demo.redemptions.slice(-3).reverse().map((r) => <li key={r.id}><strong>{prizeById[r.prizeId].title}</strong><span>{r.status === 'used' ? 'Used' : 'Ready'}</span></li>)}</ul>
+      </>)}
+      <PhotoSettingPicker kid="jordan" name={jordan.name} />
+    </section>
+  )
+}
+
+function MiaCard({ events }: { events: DemoEvent[] }) {
+  const demo = useDemo()
+  const now = useNow(1000)
+  const lvl = levelFor(demo.mia.lifetimePoints)
+  const okNow = events.filter((e) => isLive(e, new Date(now)) && gradesAllow(e.grades, mia.grade))
+  const active = events.find((e) => { const c = demo.mia.checkins[e.id]; return c && isActive(c, e, now) })
+  const done = (id: string) => !!demo.mia.checkins[id]
+  return (
+    <section className="kid-card">
+      <div className="kid-head">
+        <Avatar n={mia.avatar} size={56} />
+        <div><h2>{mia.name}</h2><span className="chap-pill"><Icon name="users" size={14} /> Chaperone mode</span></div>
+      </div>
+      <p className="muted small">{mia.name.split(' ')[0]} is in {mia.grade}th grade, too young for an account (grade {OWN_ACCOUNT_FROM_GRADE}+).
+        When you go together, you check in on your phone and the points go to {mia.name.split(' ')[0]}.</p>
+      <div className="kid-stats">
+        <div><strong>{lvl.number}</strong><span>{lvl.name}</span></div>
+        <div><strong>{demo.mia.walletPoints}</strong><span>{mia.name.split(' ')[0]}’s points</span></div>
+        <div><strong>{Object.keys(demo.mia.checkins).length}</strong><span>events</span></div>
+      </div>
+      {active ? (() => {
+        const c = demo.mia.checkins[active.id]
+        const pts = demo.mia.ledger.filter((l) => l.eventId === active.id).reduce((t, l) => t + l.got, 0)
+        return (
+          <div className="chap-active">
+            <p><strong>Checked in with {mia.name.split(' ')[0]}</strong><br /><span className="muted">{active.title} · {Math.floor(stayMinutes(c, active, now))} min · +{pts} pts</span></p>
+            <button className="btn demo-btn" onClick={() => updateDemo((s) => ({ ...s, mia: skipAhead(s.mia, active, Date.now())[0] }))}>Demo: skip ahead 15 min</button>
+            <button className="btn ghost" onClick={() => updateDemo((s) => ({ ...s, mia: checkOut(s.mia, active, Date.now())[0] }))}>Check out</button>
+          </div>
+        )
+      })() : (
+        <>
+          <h3>Happening now for {mia.grade}th graders</h3>
+          {okNow.length === 0 ? <p className="muted small">No all-ages events right now.</p> : (
+            <ul className="kid-list">
+              {okNow.map((e) => (
+                <li key={e.id} className="chap-row">
+                  <span><strong>{e.title}</strong><span>{placeById[e.placeId].name} · {e.grades}</span></span>
+                  {done(e.id)
+                    ? <span className="done-chip"><Icon name="check" size={14} /> Done</span>
+                    : <button className="btn primary sm" onClick={() => checkInMia(e)}>Check in with {mia.name.split(' ')[0]}</button>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="fine">Teen-only events (grades 6–12) don’t show here.</p>
+        </>
+      )}
+      <PhotoSettingPicker kid="mia" name={mia.name} />
+    </section>
+  )
+}
+
+export function KidsScreen() {
+  const demo = useDemo()
+  const events = useMemo(() => buildEvents(), [])
+  return (
+    <div className="kids">
+      <h1 className="page-title">My kids</h1>
+      {demo.teenStatus === 'pending' && <ApproveCard />}
+      {demo.teenStatus === 'not-now' && (
+        <section className="kid-card">
+          <div className="kid-head"><Avatar n={jordan.avatar} size={56} /><div><h2>{jordan.name}</h2><span className="muted">You said “not now”</span></div></div>
+          <button className="btn ghost" onClick={() => updateDemo((s) => ({ ...s, teenStatus: 'pending' }))}>Review request again</button>
+        </section>
+      )}
+      {demo.teenStatus === 'approved' && <JordanCard events={events} />}
+      <MiaCard events={events} />
+      <p className="fine center"><Icon name="lock" size={14} /> Only you see this page. Other families never see your kids’ names.</p>
+    </div>
+  )
+}

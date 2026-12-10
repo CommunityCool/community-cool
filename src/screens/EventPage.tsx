@@ -9,6 +9,9 @@ import { updateDemo, useDemo } from '../demoState'
 import { CategoryArt } from '../components/CategoryArt'
 import { PhotoArt } from '../components/PhotoArt'
 import { Icon } from '../components/Icon'
+import { isHidden, gradesAllow } from '../family'
+import { kids } from '../data/family'
+import { checkInMia } from '../chaperone'
 
 // Positive reactions only. There is no "dislike" anywhere in the app.
 const eventReactions = [
@@ -58,7 +61,11 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   const approver = currentCommunity.approvers.find((a) => a.id === e.approverId)
   const imGoing = demo.going.includes(e.id)
   const goingCount = e.going + (imGoing ? 1 : 0)
-  const photos = photosFor(e, live)
+  const allPhotos = photosFor(e, live)
+  const photos = allPhotos.filter((ph) => !isHidden(demo, ph.id))
+  const hiddenCount = allPhotos.length - photos.length
+  const isTeen = demo.role === 'teen'
+  const mia = kids[1]
   const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' +
     encodeURIComponent(`${place.name}, ${place.address}, ${currentCommunity.name}, ${currentCommunity.state}`)
 
@@ -89,17 +96,26 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         </div>
         <p className="fine"><Icon name="shield" size={14} /> Only numbers are shown, never names.</p>
 
+        {isTeen ? (
         <div className="ep-actions">
-          {live && !demo.checkins[e.id] && (
-            <button className="btn primary big" onClick={onCheckIn}><Icon name="check" /> Check in</button>
-          )}
-          {demo.checkins[e.id] && (
-            <button className="btn big going-on" onClick={onCheckIn}><Icon name="check" /> Checked in · see points</button>
-          )}
-          <button className={'btn big ' + (imGoing ? 'going-on' : live ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}>
-            {imGoing ? <><Icon name="check" /> You’re going</> : 'I’m going'}
-          </button>
-        </div>
+            {live && !demo.checkins[e.id] && (
+              <button className="btn primary big" onClick={onCheckIn}><Icon name="check" /> Check in</button>
+            )}
+            {demo.checkins[e.id] && (
+              <button className="btn big going-on" onClick={onCheckIn}><Icon name="check" /> Checked in · see points</button>
+            )}
+            <button className={'btn big ' + (imGoing ? 'going-on' : live ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}>
+              {imGoing ? <><Icon name="check" /> You’re going</> : 'I’m going'}
+            </button>
+          </div>
+        ) : demo.role === 'parent' ? (
+          <div className="ep-actions">
+            {live && gradesAllow(e.grades, mia.grade) && (demo.mia.checkins[e.id]
+              ? <button className="btn big going-on" disabled><Icon name="check" /> Checked in with Mia</button>
+              : <button className="btn primary big" onClick={() => checkInMia(e)}><Icon name="check" /> Check in with Mia</button>)}
+            <p className="parent-note">{demo.going.includes(e.id) ? <><Icon name="check" size={16} /> Jordan tapped “I’m going”</> : 'Jordan hasn’t marked this one.'}</p>
+          </div>
+        ) : null}
 
         <Reactions id={e.id} options={eventReactions} />
 
@@ -116,6 +132,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
 
         <h2 className="ep-h2">Photos from the host</h2>
         <p className="fine">Only approved hosts post photos. Wide shots only; no one is ever named or tagged.</p>
+        {hiddenCount > 0 && <p className="fine"><Icon name="lock" size={14} /> {hiddenCount} photo{hiddenCount > 1 ? 's' : ''} hidden after a parent asked.</p>}
         <div className="photos">
           {photos.map((ph) => (
             <figure key={ph.id} className="photo">
