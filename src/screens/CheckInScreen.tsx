@@ -49,7 +49,7 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
       ))}
 
       <h2 className="section-label"><span className="live-dot" /> Happening now</h2>
-      {live.length === 0 && <p className="muted">Nothing is happening right now.</p>}
+      {live.length === 0 && <p className="muted">Nothing is happening right now. Sample events run between 8 AM and 9 PM.</p>}
       {live.map((e) => {
         const done = !!demo.checkins[e.id]
         return (

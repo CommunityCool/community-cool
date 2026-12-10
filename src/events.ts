@@ -1,6 +1,7 @@
 // Turns the sample event list into real dates/times relative to today.
 
 import { eventSeeds, type EventSeed } from './data/events'
+import { liveWindow } from './liveTimes'
 
 export type DemoEvent = EventSeed & { start: Date; end: Date }
 
@@ -16,10 +17,8 @@ export function buildEvents(now = new Date(), extra: EventSeed[] = []): DemoEven
   return [...eventSeeds, ...extra]
     .map((e) => {
       if ('live' in e.when) {
-        // round to quarter hours so times look like real event times
-        const q = 15 * 60000
-        const start = new Date(Math.floor((now.getTime() - e.when.minutesIn * 60000) / q) * q)
-        const end = new Date(Math.ceil((now.getTime() + e.when.minutesLeft * 60000) / q) * q)
+        // placed around now, but only within realistic hours (see liveTimes.ts)
+        const { start, end } = liveWindow(now, e.when.minutesIn, e.when.minutesLeft)
         return { ...e, start, end }
       }
       return { ...e, start: at(e.when.day, e.when.start), end: at(e.when.day, e.when.end) }

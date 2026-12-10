@@ -14,8 +14,9 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
    beside the app so people in the room can try it on their own phones.
 4. Optional: turn your phone's brightness up and silence notifications.
 
-> Three events are always "happening now" (Hoops Night, Teen Sticker Design Lab, Family Build Hour),
-> whatever time your meeting is, so check-in always works.
+> Between **8 AM and 9 PM**, three sample events are always "happening now" (Hoops Night,
+> Teen Sticker Design Lab, Family Build Hour), so check-in works during any daytime meeting.
+> Outside those hours they show as this evening's or tomorrow evening's events, and check-in can't be shown.
 
 ---
 

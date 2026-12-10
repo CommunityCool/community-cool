@@ -9,8 +9,9 @@ import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
 
 const gradeOptions = ['Grades 6–12', 'Grades 6–8', 'Grades 9–12', 'All ages']
-const times = Array.from({ length: 31 }, (_, i) => {
-  const m = 7 * 60 + i * 30
+// realistic hours only: 8 AM to 9 PM
+const times = Array.from({ length: 27 }, (_, i) => {
+  const m = 8 * 60 + i * 30
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 })
 const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })

@@ -51,9 +51,14 @@ children's information, ever.**
 
 ## Sample data (src/data/)
 - 28 fake events (`events.ts`). Dates are written as "days from today" and times are
-  local, so the demo always looks current. Three events are always "happening now"
-  (rounded to quarter hours) so the check-in can be shown at any meeting: Hoops Night and
-  Sticker Lab (grades 6–12) and Family Build Hour (all ages, for chaperone mode).
+  local, so the demo always looks current. Three events are "happening now" (rounded to quarter
+  hours) so check-in can be shown in meetings: Hoops Night and Sticker Lab (grades 6–12) and
+  Family Build Hour (all ages, for chaperone mode).
+  **All sample event times stay within 8 AM–9 PM** (owner asked, Dec 2026; `src/liveTimes.ts`, tested
+  for every hour). Before 8 AM the live events are placed this evening; after 9 PM, tomorrow evening;
+  the Check in tab then says "Sample events run between 8 AM and 9 PM". The host Submit form only
+  offers 8 AM–9 PM times. Click-through tests use `tests/e2e/phone.cjs`, which picks a time zone
+  where it's mid-afternoon, so they pass at any hour.
 - Events that have ended are hidden from Explore.
 - Places (`places.ts`) are real public Sun Prairie places with checked addresses.
   Map positions come from OpenStreetMap (Dec 2026) and were checked by zooming in on each pin
@@ -93,6 +98,8 @@ children's information, ever.**
 - Filters: Next 2 weeks / Happening now / Today / Tomorrow / Next 7 days, plus category.
   The map zooms to fit the shown pins. Tap a pin for a sheet listing that place's events,
   and tap one to open the event page.
+- `.map-screen` uses `isolation: isolate` so Leaflet's high z-index layers stay inside the map and
+  menus/sheets (e.g. "Viewing as") open on top of it (owner found the menu hidden behind the map).
 - OSM's free tile server is fine for a demo. A real launch with heavy use needs its own or
   a paid tile provider (OSM tile usage policy).
 - Cloud workspace: a personal environment "community-cool" allows tile.openstreetmap.org and
@@ -127,6 +134,8 @@ children's information, ever.**
 - Demo helper: "add a week of activity (+350 pts)" (ledger kind `demo`), which skips and doesn't
   use up the daily max, for showing level-ups and the Store in meetings.
 - Every tab change scrolls to the top.
+- "Checked in" / "here now" and "going" numbers come from `src/counts.ts`: the sample count plus the
+  demo teen (and Mia) while their check-in is active, so checking in adds 1 everywhere (owner asked).
 
 ## Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
 - 13 sample prizes from the schools, Library, Community Ed, Parks & Rec and 6 **made-up** sponsors

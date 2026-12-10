@@ -3,7 +3,7 @@ const out = '/home/user/community-cool/screenshots/';
 const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has-text("${r}")`); await p.waitForTimeout(350); };
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ ...devices['iPhone 13'] });
+  const p = await b.newPage(require('./phone.cjs').phone());
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
   // host submits volleyball

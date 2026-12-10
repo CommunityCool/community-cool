@@ -9,6 +9,7 @@ import { useDemo } from '../demoState'
 import { CategoryArt, type SceneId } from '../components/CategoryArt'
 import { PostPhotos } from '../components/PostPhotos'
 import { Icon } from '../components/Icon'
+import { goingCount, hereNow } from '../counts'
 
 export const HOST_ID = 'dana'
 
@@ -40,7 +41,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
       {upcoming.map((e) => {
         const live = isLive(e, now)
         const down = demo.removedEvents.includes(e.id)
-        const here = e.checkedIn + (demo.checkins[e.id] ? 1 : 0)
+        const here = hereNow(e, demo)
         const posted = demo.hostPhotos.filter((p) => p.eventId === e.id)
         const hidden = posted.filter((p) => isHidden(demo, p.id)).length
         return (
@@ -56,7 +57,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
             </button>
             <div className="host-counts">
               {live && <span><strong>{here}</strong> checked in</span>}
-              <span><strong>{e.going + (demo.going.includes(e.id) ? 1 : 0)}</strong> going</span>
+              <span><strong>{goingCount(e, demo)}</strong> going</span>
               {posted.length > 0 && <span><strong>{posted.length}</strong> photo{posted.length > 1 ? 's' : ''} posted{hidden ? ` (${hidden} hidden)` : ''}</span>}
             </div>
             {live && !paused && !demo.removedEvents.includes(e.id) && (

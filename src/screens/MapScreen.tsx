@@ -7,6 +7,8 @@ import { placeById, type Place } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { CategoryArt } from '../components/CategoryArt'
+import { goingCount } from '../counts'
+import { useDemo } from '../demoState'
 
 type When = 'now' | 'today' | 'tomorrow' | 'week' | 'all'
 const whenOptions: { id: When; label: string }[] = [
@@ -46,6 +48,7 @@ function pinIcon(evs: DemoEvent[], now: Date) {
 export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   const now = useMemo(() => new Date(), [])
   const events = useEvents()
+  const demo = useDemo()
   const [when, setWhen] = useState<When>('all')
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
   const [placeId, setPlaceId] = useState<string | null>(null)
@@ -146,7 +149,7 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
                 <span className="mini-text">
                   <strong>{e.title}</strong>
                   <small>{isLive(e, now) ? 'Happening now' : dayLabel(e.start, now)} · {timeRange(e)}</small>
-                  <small className="mini-count">{e.going} going</small>
+                  <small className="mini-count">{goingCount(e, demo)} going</small>
                 </span>
               </button>
             ))}

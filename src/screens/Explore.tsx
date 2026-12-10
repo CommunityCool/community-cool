@@ -6,12 +6,15 @@ import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { CategoryArt } from '../components/CategoryArt'
 import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
+import { goingCount, hereNow } from '../counts'
+import { useDemo } from '../demoState'
 
 type DayPick = 'all' | 'weekend' | number // number = days from today
 
 export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   const now = new Date()
   const events = useEvents()
+  const demo = useDemo()
   const [day, setDay] = useState<DayPick>('all')
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
 
@@ -103,7 +106,7 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
                   <p className="ev-meta">{timeRange(e)} · {placeById[e.placeId].name}</p>
                   <p className="ev-count">
                     <Icon name="users" size={16} />
-                    {liveNow ? `${e.checkedIn} here now · ` : ''}{e.going} going
+                    {liveNow ? `${hereNow(e, demo)} here now · ` : ''}{goingCount(e, demo)} going
                   </p>
                 </div>
               </button>

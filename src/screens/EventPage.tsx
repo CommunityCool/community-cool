@@ -12,6 +12,7 @@ import { Icon } from '../components/Icon'
 import { isHidden, gradesAllow } from '../family'
 import { kids } from '../data/family'
 import { checkInMia } from '../chaperone'
+import { goingCount, hereNow } from '../counts'
 
 // Positive reactions only. There is no "dislike" anywhere in the app.
 const eventReactions = [
@@ -60,7 +61,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   const host = hostById[e.hostId]
   const approver = currentCommunity.approvers.find((a) => a.id === e.approverId)
   const imGoing = demo.going.includes(e.id)
-  const goingCount = e.going + (imGoing ? 1 : 0)
+  const going = goingCount(e, demo)
   const allPhotos = allPhotosFor(e, live, demo.hostPhotos)
   const photos = allPhotos.filter((ph) => !isHidden(demo, ph.id))
   const hiddenCount = allPhotos.length - photos.length
@@ -90,9 +91,9 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
 
         <div className="stats">
           {live && (
-            <div className="stat"><strong>{e.checkedIn}</strong><span>checked in</span></div>
+            <div className="stat"><strong>{hereNow(e, demo)}</strong><span>checked in</span></div>
           )}
-          <div className="stat"><strong>{goingCount}</strong><span>going</span></div>
+          <div className="stat"><strong>{going}</strong><span>going</span></div>
         </div>
         <p className="fine"><Icon name="shield" size={14} /> Only numbers are shown, never names.</p>
 

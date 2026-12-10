@@ -2,7 +2,7 @@ const { chromium, devices } = require('playwright');
 const out = '/home/user/community-cool/screenshots/';
 (async () => {
   const b = await chromium.launch();
-  const p = await b.newPage({ ...devices['iPhone 13'] });
+  const p = await b.newPage(require('./phone.cjs').phone());
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
   console.log('teen banner:', await p.textContent('.wait-banner p'));

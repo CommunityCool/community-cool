@@ -9,6 +9,7 @@ import { rules } from '../rules'
 import { PostPhotos } from '../components/PostPhotos'
 import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
+import { goingCount, hereNow } from '../counts'
 
 // The host's screen: a 4-digit code that changes every minute. Teens type it for a bonus,
 // which proves they're really in the room (a screenshot is stale a minute later).
@@ -36,7 +37,7 @@ export function LiveCodeScreen() {
   const secs = 60 - Math.floor((now / 1000) % 60)
   const teenHere = !!demo.checkins[e.id] && demo.checkins[e.id].endedAt === null
   const asks = photoAsks(e.id, teenHere, demo.photoSettings.jordan)
-  const here = e.checkedIn + (demo.checkins[e.id] ? 1 : 0)
+  const here = hereNow(e, demo, now)
   const R = 54, C = 2 * Math.PI * R
 
   return (
@@ -64,7 +65,7 @@ export function LiveCodeScreen() {
 
       <div className="host-counts big">
         <span><strong>{here}</strong> checked in</span>
-        <span><strong>{e.going + (demo.going.includes(e.id) ? 1 : 0)}</strong> going</span>
+        <span><strong>{goingCount(e, demo)}</strong> going</span>
       </div>
       <div className="asks-card">
         <Icon name="image" size={22} />
