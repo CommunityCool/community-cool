@@ -22,7 +22,7 @@ const URL = process.argv[2] || 'http://localhost:5173/';
     console.log('   switched to:', (await p.textContent('.viewing span')).trim());
     await p.click('.viewing'); await p.click('.role:has-text("Teen")'); await p.waitForTimeout(300);
     // pin sheet still opens over map and event page shows on top
-    await p.click('.tab:has-text("Explore")'); await p.click('.ev-row:has-text("Hoops")'); await p.waitForTimeout(400);
+    await p.click('.tab:has-text("Explore")'); await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(400);
     const before = Number(await p.textContent('.stats .stat:first-child strong'));
     await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(2600);
     await p.click('.ci-sheet .btn:has-text("Done")'); await p.waitForTimeout(400);
@@ -30,7 +30,7 @@ const URL = process.argv[2] || 'http://localhost:5173/';
     console.log('2) checked in count:', before, '→', after);
     await p.screenshot({ path: out + 'fix-checked-in-count.png' });
     await p.click('.event-page .back'); await p.waitForTimeout(300);
-    console.log('   explore card:', await p.textContent('.ev-row:has-text("Hoops") .ev-foot').catch(async () => (await p.textContent('.ev-row:has-text("Hoops")')).match(/\d+ here now · \d+ going/)?.[0]));
+    console.log('   explore card:', await p.textContent('.now-card:has-text("Hoops") .ev-foot').catch(async () => (await p.textContent('.now-card:has-text("Hoops")')).match(/\d+ here now · \d+ going/)?.[0]));
     await p.close();
   }
   // 3 at several hours

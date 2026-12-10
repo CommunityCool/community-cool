@@ -19,7 +19,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.goBack(); await p.waitForTimeout(400);
 
   // I'm going → follow-through wording (one normal line) + 🤩 reaction
-  await p.click('.ev-row:has-text("Hoops")'); await p.waitForTimeout(500);
+  await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(500);
   console.log('hoops extras:', await p.textContent('.ev-extras'));
   console.log('reactions:', await p.$$eval('.ep-reacts button, .reactions button', x => x.map(b => b.textContent.trim()).slice(0, 4)));
   await p.click('.ep-actions .btn.big:has-text("I’m going")'); await p.waitForTimeout(500);

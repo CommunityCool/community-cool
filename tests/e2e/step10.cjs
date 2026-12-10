@@ -46,7 +46,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   // effects
   await as(p, 'Teen'); await p.waitForTimeout(300);
   console.log('teen banner:', await p.textContent('.wait-banner.paused p'));
-  console.log('hoops hidden (dana paused):', !(await p.$('.ev-row:has-text("Hoops")')), '| sticker hidden:', !(await p.$('.ev-row:has-text("Sticker")')));
+  console.log('hoops hidden (dana paused):', !(await p.$('.now-card:has-text("Hoops")')), '| sticker hidden:', !(await p.$('.now-card:has-text("Sticker")')));
   await p.click('.tab:has-text("Check in")'); await p.waitForTimeout(300);
   const btn = await p.$('.ci-row .btn'); if (btn) { await btn.click(); await p.waitForTimeout(300); console.log('check-in toast:', await p.textContent('.toast').catch(() => 'none')); }
   await p.screenshot({ path: out + 'step10-teen-paused.png' });

@@ -181,9 +181,9 @@ export default function App() {
         )}
         {demo.role === 'teen' && demo.teenStatus !== 'approved' && !demo.approvalBannerHidden && tab.id !== 'map' && (
           <div className="wait-banner">
-            <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for your parent to approve your account.' : 'Your parent said “not now.”'}</strong>
-              <span> Demo: you can still try everything.</span></p>
-            <button className="btn sm" onClick={() => pickRole('parent')}>Switch to Parent</button>
+            <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for parent approval' : 'Your parent said “not now.”'}</strong>
+              <span> · demo still works</span></p>
+            <button className="btn sm" onClick={() => pickRole('parent')}>Parent view</button>
             <button className="banner-x" aria-label="Hide this message (demo)" onClick={() => updateDemo((d) => ({ ...d, approvalBannerHidden: true }))}><Icon name="x" size={16} /></button>
           </div>
         )}

@@ -26,6 +26,16 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   await p.locator('.explore-extras').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -300));
   await p.screenshot({ path: out + 'p2-explore-row.png' });
 
+  // Compact pass: no page headline, live events only in the carousel, one row with Filter + days
+  ok(await p.$eval('.explore h1', el => el.getBoundingClientRect().height <= 1), 'no big headline on Explore (kept for screen readers only)');
+  const liveT = await p.$$eval('.now-card .now-title', l => l.map(x => x.textContent));
+  const listT = await p.$$eval('.ev-row strong', l => l.map(x => x.textContent));
+  ok(liveT.length > 0 && liveT.every(t => !listT.includes(t)), 'live events are not repeated in the day list');
+  ok(await p.$$eval('.chips', l => l.length) === 1 && !!(await p.$('.chips.days .filter-chip')), 'one filter row: Filter button + days');
+  await p.click('.filter-chip'); await p.click('.filter-sheet .chip:has-text("Library")'); await p.waitForTimeout(200);
+  ok(/Library/.test(await p.textContent('.filter-chip')), 'Filter button shows the chosen category');
+  await p.click('.filter-chip'); await p.click('.filter-sheet .chip:has-text("Everything")'); await p.waitForTimeout(200);
+
   await p.click('.challenge-mini'); await p.waitForTimeout(400);
   const rows = await p.$$eval('.ch-row', l => l.map(r => r.innerText.replace(/\n/g, ' ')));
   console.log('challenge table:\n  ' + rows.join('\n  '));
@@ -46,6 +56,10 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   await p.click('.me-tab:has-text("Settings")');
   for (let i = 0; i < 2; i++) { await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(1900); if (await p.$('.levelup')) { console.log('level-up:', (await p.textContent('.lu-unlocks').catch(() => '')).trim()); await p.screenshot({ path: out + 'p2-levelup.png' }); await p.click('.lu-card .btn'); } }
   await p.click('.me-tab:has-text("Progress")'); await p.waitForTimeout(200);
+  const head = await p.$eval('.me-head', el => { const a = el.querySelector('.ring-wrap').getBoundingClientRect(), n = el.querySelector('h1').getBoundingClientRect(); return { size: a.width, side: n.left > a.right - 1 } });
+  ok(head.size <= 80 && head.side, 'Me header: small avatar with name + level beside it (' + head.size + 'px)');
+  ok(await p.$$eval('.ladder li', l => l.length) === 2, 'level ladder shows current + next');
+  await p.click('.see-levels'); ok(await p.$$eval('.ladder li', l => l.length) === 8, 'See all levels expands to 8'); await p.click('.see-levels');
   const progText = await p.textContent('.me');
   ok((progText.match(/lifetime/gi) || []).length === 1 && /Lifetime: [\d,]+ pts/.test(await p.textContent('.me-head')), 'lifetime appears only in the level card');
   ok(!/season pts|wallet/i.test(progText), 'no second kind of points on Progress');
@@ -65,7 +79,9 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   // Season card + reward track + recap
   await p.evaluate(() => document.querySelector('.season-card').scrollIntoView()); await p.waitForTimeout(200);
   const prog = (await p.textContent('.sc-progress')).replace(/\s+/g, ' ');
-  ok(/This season: [\d,]+/.test(prog) && !!(await p.$('.sc-progress [role=progressbar]')), 'season progress bar: ' + prog);
+  ok(/This season: [\d,]+ \S/.test(await p.$eval('.sc-progress', el => el.innerText.replace(/\n/g, ' '))) && !!(await p.$('.sc-progress [role=progressbar]')), 'season progress line has spacing: ' + await p.$eval('.sc-progress', el => el.innerText.replace(/\n/g, ' | ')));
+  const bar = await p.$eval('.sc-progress .bar', el => el.getBoundingClientRect().height);
+  ok(bar >= 6, 'season progress bar is visible (' + bar + 'px tall)');
   await p.screenshot({ path: out + 'p2-season.png', fullPage: false });
   await p.click('.sc-recap .btn'); await p.waitForTimeout(500);
   console.log('recap:', (await p.textContent('.recap')).replace(/\s+/g, ' '));

@@ -25,6 +25,7 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
   const [cat, setCat] = useState<CategoryId | 'all'>('all')
   const [discover, setDiscover] = useState(false)
   const [bored, setBored] = useState(false)
+  const [filtering, setFiltering] = useState(false)
   const teen = demo.role === 'teen'
 
   const days = Array.from({ length: 14 }, (_, i) => {
@@ -42,9 +43,12 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
     return true
   })
 
+  // Live events are already in the Happening now carousel, so the day list leaves them out (owner: no duplicates).
+  const listed = shown.filter((e) => !isLive(e, now))
+
   // group by day for headings
   const groups: { label: string; items: DemoEvent[] }[] = []
-  for (const e of shown) {
+  for (const e of listed) {
     const label = dayLabel(e.start, now)
     const g = groups.at(-1)
     if (g && g.label === label) g.items.push(e)
@@ -61,12 +65,12 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
 
   return (
     <div className="explore">
-      <h1 className="page-title">What’s happening in {currentCommunity.name}</h1>
+      <h1 className="sr-only">What’s happening in {currentCommunity.name}</h1>
 
       <div className={'explore-actions' + (teen ? ' two' : '')}>
         <button className="discover-btn" onClick={() => setDiscover(true)}>
           <span className="disc-btn-icon"><Icon name="play" size={20} /></span>
-          <span><strong>Discover</strong><small>Swipe through events</small></span>
+          <span><strong>Discover</strong><small>Swipe events</small></span>
           {!teen && <Icon name="chevron" size={20} />}
         </button>
         {teen && (
@@ -97,7 +101,11 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
         </section>
       )}
 
+      {/* One row: Filter (categories) + days. Compact mode, owner's standing design rule. */}
       <div className="chips days" role="group" aria-label="Pick a day">
+        <button className={'chip filter-chip' + (cat !== 'all' ? ' on' : '')} onClick={() => setFiltering(true)} aria-label={cat === 'all' ? 'Filter by category' : `Category: ${categories.find((c) => c.id === cat)?.label}. Change filter`}>
+          <Icon name={cat === 'all' ? 'filter' : categoryIcon[cat]} size={16} /> {cat === 'all' ? 'Filter' : categories.find((c) => c.id === cat)?.label}
+        </button>
         <button className={'chip' + (day === 'all' ? ' on' : '')} onClick={() => setDay('all')}>All</button>
         <button className={'chip' + (day === 'weekend' ? ' on' : '')} onClick={() => setDay('weekend')}>Weekend</button>
         {days.map((d, i) => (
@@ -108,14 +116,22 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
         ))}
       </div>
 
-      <div className="chips" role="group" aria-label="Pick a category">
-        <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>Everything</button>
-        {categories.map((c) => (
-          <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-            <Icon name={categoryIcon[c.id]} size={16} /> {c.label}
-          </button>
-        ))}
-      </div>
+      {filtering && (
+        <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="Filter by category" onClick={() => setFiltering(false)}>
+          <div className="sheet filter-sheet" onClick={(e) => e.stopPropagation()}>
+            <h2>Filter</h2>
+            <div className="chips wrap" role="group" aria-label="Pick a category">
+              <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => { setCat('all'); setFiltering(false) }}>Everything</button>
+              {categories.map((c) => (
+                <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => { setCat(c.id); setFiltering(false) }}>
+                  <Icon name={categoryIcon[c.id]} size={16} /> {c.label}
+                </button>
+              ))}
+            </div>
+            <button className="btn ghost" onClick={() => setFiltering(false)}>Done</button>
+          </div>
+        </div>
+      )}
 
       {groups.length === 0 && (
         <div className="empty">

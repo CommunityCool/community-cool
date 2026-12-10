@@ -39,6 +39,7 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
   const events = useEvents()
   const [picking, setPicking] = useState(false)
   const [history, setHistory] = useState(false)
+  const [allLevels, setAllLevels] = useState(false)
   const { badges, visits } = useProgress()
   const lvl = levelFor(demo.lifetimePoints)
   const color = levelColors[lvl.index]
@@ -76,16 +77,18 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
             <circle cx="60" cy="60" r={R} stroke={color} strokeWidth="8" fill="none" strokeLinecap="round"
               strokeDasharray={C} strokeDashoffset={C * (1 - lvl.progress)} transform="rotate(-90 60 60)" />
           </svg>
-          <Avatar look={look} size={92} />
-          <span className="ring-edit"><Icon name="sparkles" size={14} /></span>
-          <span className="ring-badge"><LevelBadge index={lvl.index} size={36} /></span>
+          <Avatar look={look} size={58} />
+          <span className="ring-edit"><Icon name="sparkles" size={11} /></span>
+          <span className="ring-badge"><LevelBadge index={lvl.index} size={24} /></span>
         </button>
+        <div className="me-id">
         <h1>{name}</h1>
         <p className="lvl-name" style={{ color }}>Level {lvl.number} · {lvl.name}</p>
         <p className="muted small">
           {lvl.next ? `${lvl.toNext.toLocaleString()} pts to ${lvl.next.name}` : 'Top level reached!'}
         </p>
         <p className="muted small lifetime">Lifetime: {demo.lifetimePoints.toLocaleString()} pts · your level never goes down</p>
+        </div>
       </section>
 
       {picking && (
@@ -120,17 +123,20 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
 
       <h2 className="me-h2">Levels</h2>
       <ol className="ladder">
-        {levels.map((l, i) => {
+        {levels.map((l, i) => ({ l, i })).filter(({ i }) => allLevels || i === lvl.index || i === lvl.index + 1).map(({ l, i }) => {
           const done = demo.lifetimePoints >= l.minPoints
           return (
             <li key={l.name} className={(done ? 'done' : '') + (i === lvl.index ? ' cur' : '')}>
-              <LevelBadge index={i} size={40} locked={!done} />
+              <LevelBadge index={i} size={32} locked={!done} />
               <span><strong>{l.name}</strong><small>{l.minPoints.toLocaleString()} pts</small></span>
               {i === lvl.index ? <em>You’re here</em> : !done ? <Icon name="lock" size={18} /> : null}
             </li>
           )
         })}
       </ol>
+      <button className="linkish see-levels" onClick={() => setAllLevels((v) => !v)} aria-expanded={allLevels}>
+        {allLevels ? 'Show less' : `See all ${levels.length} levels`}
+      </button>
       </>)}
 
       {tab === 'rewards' && (<>

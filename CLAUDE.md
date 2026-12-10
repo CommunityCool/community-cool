@@ -19,7 +19,7 @@ children's information, ever.**
 - `tests/e2e/photos.cjs`: photos load, credit line + credits screen, no single-letter tiles.
 - `tests/e2e/phase2.cjs`: Phase 2 click-through (Explore compact row + banner dismiss, School Challenge, I'm bored,
   Me tabs, one points number, avatars, season card + recap, nudges incl. automatic delivery on a fake clock, and a
-  check-in reopened 3 hours later that must end at its saved end time). `tests/phase2.test.ts`: the Phase 2 rules.
+  check-in reopened 3 hours later that must end at its saved end time; plus the compact-mode checks). `tests/phase2.test.ts`: the Phase 2 rules.
 - `tests/e2e/phase1.cjs`: Phase 1 click-through (Discover, reminder + calendar, streak, badges, history).
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
@@ -60,6 +60,12 @@ children's information, ever.**
   **Photo credits** screen (`components/PhotoCredits.tsx`) opened from there, the "Viewing as" menu and the Me tab.
   The script asks Commons' API with a User-Agent naming the project's public GitHub page (owner OK'd this).
   The owner said: if the photos look amateur or dull, try Unsplash next (needs an API key).
+
+- **Standing design rule: compact mode** (owner, Dec 2026: "I prefer compact layouts like social apps' compact
+  mode"). Default to dense, small, side-by-side layouts: no big page headlines (the header already says where you
+  are), one filter row (extra filters behind a **Filter** button), nothing shown twice on a screen, small avatars
+  with text beside them, long lists collapsed to what matters with "See all" to expand, short button labels,
+  slim banners. Check every new screen against this before showing it.
 
 ## App structure
 - `src/roles.ts`: the 4 roles, their sample person, and each role's bottom tabs
@@ -126,7 +132,8 @@ children's information, ever.**
 - Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are still drawn wide shots of the venue (not yet
   replaced by real photos; Commons didn't have enough no-face shots of these venues).
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
-- Explore filters: All / Weekend / each of the next 14 days, plus a category.
+- Explore filters (compact pass): **one row** = **Filter** button (opens a sheet with the categories; the button then
+  shows the chosen one, e.g. "Library") + All / Weekend / each of the next 14 days.
 - **Discover feed** (Phase 1, `screens/Discover.tsx`): the gradient "Discover" button on Explore opens a full-screen,
   swipe-up feed (CSS scroll-snap), one event per screen, using the same day/category filters as the list.
   Each screen: tall cover/photo (`EventImage`), category/LIVE/grades, title, when, where, counts.
@@ -341,6 +348,18 @@ children's information, ever.**
   7:30 AM–3:30 PM are a placeholder (see Pre-launch list); plan reminders the teen asked for don't count toward the
   1-a-day nudge limit; Winter Season runs Dec 1–Feb 28.
 
+## Compact-mode pass (owner tested the simplify pass, Dec 2026)
+- **Bug fixed:** the season line on Me → Progress read "This season: 0100 more to Frost avatar frame" and the bar was
+  invisible (no styles existed for that line). Now: "This season: 350", a visible gradient bar, then "100 more to Free
+  hot cocoa" on its own line (`.sc-progress` CSS; the check measures the bar's height).
+- **Explore:** no "What's happening in Sun Prairie" headline (kept for screen readers only; the header says Sun Prairie).
+  **Live events appear only in the Happening now carousel**, not again in the Today list. Smaller carousel cards
+  (64% wide, 16:9) so the day list starts on the first screen. Categories moved behind the **Filter** button, in the same
+  row as the days. Approval banner is one slim line: "Waiting for parent approval · demo still works", **Parent view**, X.
+  Logo never wraps.
+- **Me header:** small 76 px avatar ring with name, level, "N pts to next" and lifetime beside it (not a big centered block).
+- **Level ladder:** shows only the current and next level; **See all 8 levels** expands it (Show less collapses).
+
 ## Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
 - 13 sample prizes from the schools, Library, Community Ed, Parks & Rec and 6 **made-up** sponsors
   (Prairie Slice Pizza, Scoop Shack, Pixel Plaza Arcade, Sunny Side Smoothies, Morning Mug Café,
@@ -358,7 +377,7 @@ children's information, ever.**
 - Sample family: Jordan R. (8th grade, own account) and Mia R. (4th grade, no account).
   Own accounts start at grade 6 (`OWN_ACCOUNT_FROM_GRADE`).
 - **Approval:** the demo starts with Jordan's account "waiting for parent approval". The teen
-  view shows a blue banner with "Switch to Parent", but still works so meetings aren't blocked.
+  view shows a slim blue banner with "Parent view" (and an X to hide it), but still works so meetings aren't blocked.
   The parent sees what Jordan can do and what the app never does, ticks "I'm the parent or
   guardian", then Approve (or Not now). After approval: level, points, recent check-ins,
   plans to go, prizes.
@@ -455,6 +474,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
   activity tiles instead of letters, sport named on drop-in tiles.
 - [x] Phase 2 fixes + simplify pass (owner tested): saved check-in end time, compact Explore row + closable approval
   banner, Me tabs (Progress / Rewards / Settings), one points number
+- [x] Compact-mode pass (owner): season line fix, live events only in the carousel, no headline, Filter button + days in
+  one row, compact Me header, level ladder current + next
 - [x] Phase 2 (owner asked): School Challenge (share-based, weekly), I'm bored, unlockable avatars, nudges with
   quiet hours + parent switches, Winter Season (look, badges, 6-step reward track, recap card)
 - [x] Phase 1.5 fixes (owner tested): no "left the area" tracking (check-out at event end or tap), "checked out of

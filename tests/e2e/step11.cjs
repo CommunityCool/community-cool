@@ -15,7 +15,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   // Core story
   await p.click('.wait-banner .btn'); await p.click('.consent'); await p.click('.approve .btn.primary');
   await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("No photos")');
-  await as(p, 'Teen'); await p.click('.tab:has-text("Explore")'); await p.click('.ev-row:has-text("Hoops")'); await p.waitForTimeout(400);
+  await as(p, 'Teen'); await p.click('.tab:has-text("Explore")'); await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(400);
   console.log('event stats:', (await p.textContent('.stats')).replace(/\s+/g, ' '));
   await p.click('.event-page .back'); await p.waitForTimeout(300);
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);

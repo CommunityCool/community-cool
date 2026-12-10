@@ -34,10 +34,10 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('hidden tiles:', await p.$$eval('.pp-photo.hidden', x => x.length), 'toast', await p.textContent('.toast'));
   // Events tab, open hoops: parent sees note, no check-in
   await p.click('.tab:has-text("Events")'); await p.waitForTimeout(300);
-  await p.click('.ev-row:has-text("Hoops")'); await p.waitForTimeout(500);
+  await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(500);
   console.log('parent event actions:', await p.textContent('.ep-actions'), '| hidden note:', await p.textContent('.event-page .fine:has-text("hidden")').catch(() => 'none'));
   await p.click('.event-page .back'); await p.waitForTimeout(300);
-  await p.click('.ev-row:has-text("Family Build")'); await p.waitForTimeout(500);
+  await p.click('.now-card:has-text("Family Build")'); await p.waitForTimeout(500);
   console.log('family build actions:', await p.textContent('.ep-actions'));
   await p.screenshot({ path: out + 'step8-parent-event.png' });
   await p.click('.event-page .back');

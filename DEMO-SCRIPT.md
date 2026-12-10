@@ -31,7 +31,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | Say | Tap |
 |---|---|
 | "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner (tap its **X** to hide it for the rest of the demo; **Reset demo** brings it back). |
-| "Before a teen can use it, a parent says yes." | **Switch to Parent** → tick **I'm Jordan's parent** → **Approve**. |
+| "Before a teen can use it, a parent says yes." | **Parent view** on the banner (or **Viewing as → Parent** if you hid it) → tick **I'm Jordan's parent** → **Approve**. |
 | "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
 | "And they can get a check-out alert." | Tick **Alert me when Jordan checks out**. |
 | "Now back to the teen." | **Viewing as → Teen** → **Explore**. Tap the pink **Discover** button and swipe up through a few events, like the video apps teens already use. |

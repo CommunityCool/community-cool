@@ -1191,3 +1191,45 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .me-tab:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
 .me-head .lifetime { margin-top: 2px; }
 .me .season-card { scroll-margin-top: 130px; }
+/* Season progress on Me → Progress (fix: text ran together, bar had no size) */
+.sc-progress { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 14px; }
+.sc-progress > span:first-child { font-size: 15px; }
+.sc-progress b { color: #fff; }
+.sc-progress .bar { display: block; width: 100%; height: 8px; border-radius: 4px; background: #ffffff26; overflow: hidden; }
+.sc-progress .bar i { display: block; height: 100%; min-width: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--sa), var(--sb)); transition: width .5s; }
+.sc-progress small { color: color-mix(in srgb, var(--sa) 75%, #fff); font-size: 13px; }
+/* Compact mode (owner's standing rule): one filter row, hidden page title */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.explore { padding-top: 6px; }
+.filter-chip { gap: 6px; align-self: center; font-weight: 700; }
+.filter-sheet h2 { margin: 0 0 12px; }
+.filter-sheet .chips.wrap { margin-bottom: 16px; }
+.filter-sheet .btn { width: 100%; }
+/* Compact Me header: small avatar, name + level beside it */
+.me-head { flex-direction: row; align-items: center; text-align: left; gap: 14px; padding: 2px 0 14px; }
+.me-head .ring-wrap { width: 76px; height: 76px; flex: none; }
+.me-head .ring-edit { left: -2px; bottom: -2px; width: 22px; height: 22px; }
+.me-head .ring-badge { right: -4px; bottom: -4px; }
+.me-id { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.me-head h1 { margin: 0; font-size: 22px; }
+.me-head .lvl-name { font-size: 15px; font-weight: 700; }
+.me-head .lifetime { margin-top: 0; font-size: 12px; }
+.see-levels { margin: 8px 0 4px; font-weight: 700; }
+/* Compact header + approval banner */
+.logo { white-space: nowrap; }
+@media (max-width: 420px) { .logo { font-size: 18px; } }
+.wait-banner { padding: 6px 6px 6px 12px; border-radius: 14px; border-width: 1px; gap: 8px; }
+.wait-banner p { font-size: 13px; line-height: 1.25; }
+.wait-banner .btn.sm { min-height: 32px; padding: 0 10px; font-size: 13px; }
+.wait-banner .banner-x { width: 28px; height: 28px; }
+.me-tabs { margin-bottom: 12px; }
+.me-tab { padding: 6px 0; font-size: 13px; }
+.sc-head + .sc-progress { margin-top: 12px; }
+.ladder li { padding: 4px 10px 4px 4px; }
+.ladder li.cur { border-width: 1.5px; }
+/* Compact Happening now: smaller cards so the day list starts higher */
+.now-card { width: 64%; max-width: 260px; }
+.now-img { aspect-ratio: 16 / 9; }
+.now-title { font-size: 15px; }
+.now-meta { font-size: 12px; }
+.explore-actions { margin-bottom: 10px; }

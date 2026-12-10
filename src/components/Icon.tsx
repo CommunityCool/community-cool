@@ -6,7 +6,7 @@ import {
   Gamepad2, Gift, Goal, Hash, HeartPulse, ImageIcon, Inbox, Info, Landmark, Library, Lock, MapPin, Palette,
   PartyPopper, PenTool, Pizza, Play, Plus, QrCode, RotateCcw, ScanLine, ShieldCheck, Sticker, Ticket, TreePine,
   Trophy, UserRound, UsersRound, Volleyball, Wrench, X, Zap, Clock3, Star, Award, Upload, Camera, Sparkles,
-  Snowflake, Sun, Mountain, School, Shuffle, Navigation, BellOff, Share2,
+  Snowflake, Sun, Mountain, School, Shuffle, Navigation, BellOff, Share2, SlidersHorizontal,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -17,7 +17,7 @@ const icons: Record<string, LucideIcon> = {
   chevron: ChevronDown, bolt: Zap, lock: Lock, back: ArrowLeft, reset: RotateCcw, info: Info, play: Play,
   bell: Bell, flame: Flame, star: Star, flag: Flag, download: Download, x: X, scan: ScanLine, qr: QrCode,
   ticket: Ticket, clock: Clock3, award: Award, upload: Upload, camera: Camera, sparkles: Sparkles, levelup: CircleFadingArrowUp,
-  snowflake: Snowflake, sun: Sun, mountain: Mountain, school: School, shuffle: Shuffle, nav: Navigation, 'bell-off': BellOff, share: Share2,
+  snowflake: Snowflake, sun: Sun, mountain: Mountain, school: School, shuffle: Shuffle, nav: Navigation, 'bell-off': BellOff, share: Share2, filter: SlidersHorizontal,
   // activities & categories
   basketball: Basketball, volleyball: Volleyball, goal: Goal, 'circle-dot': CircleDot, sticker: Sticker,
   gamepad: Gamepad2, book: BookOpen, pizza: Pizza, code: CodeXml, bot: Bot, trees: TreePine, footprints: Footprints,
