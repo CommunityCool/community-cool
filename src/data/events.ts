@@ -28,7 +28,7 @@ export type EventSeed = {
 }
 
 export const eventSeeds: EventSeed[] = [
-  { id: 'hoops-night', firstPrize: { count: 25, prize: 'free sports drink', claimed: 23 }, photo: 'gym-hall', scene: 'basketball', title: 'Open Gym: Hoops Night', category: 'open-gym', placeId: 'east-high', hostId: 'dana', approverId: 'parks',
+  { id: 'hoops-night', firstPrize: { count: 25, prize: 'free sports drink', claimed: 23 }, photo: 'gym-basketball', scene: 'basketball', title: 'Open Gym: Hoops Night', category: 'open-gym', placeId: 'east-high', hostId: 'dana', approverId: 'parks',
     when: { live: true, minutesIn: 35, minutesLeft: 100 }, grades: 'Grades 6–12', going: 41, checkedIn: 23,
     blurb: 'Pickup basketball, all skill levels. Teams get mixed up every game. Bring water and gym shoes.' },
   { id: 'sticker-lab', capacity: 20, firstPrize: { count: 10, prize: 'sticker sheet', claimed: 10 }, scene: 'stickers', title: 'Teen Sticker Design Lab', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
@@ -41,7 +41,7 @@ export const eventSeeds: EventSeed[] = [
     when: { day: 0, start: '19:15', end: '21:00' }, grades: 'All ages', going: 96, checkedIn: 0,
     blurb: 'Come cheer on the Cardinals. Student section wears red!' },
   { id: 'game-tourney', capacity: 32, firstPrize: { count: 20, prize: 'Pixel Plaza Arcade token pack (sample sponsor)', claimed: 0 }, scene: 'controller', title: 'Teen Video Game Tournament', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
-    when: { day: 1, start: '16:00', end: '18:00' }, grades: 'Grades 6–12', going: 34, checkedIn: 0,
+    when: { day: 1, start: '16:00', end: '18:00' }, grades: 'Grades 6–12', going: 32, checkedIn: 0,
     blurb: 'Bracket-style racing game tournament on the big screen. Snacks provided.' },
   { id: 'volley-open', photo: 'volleyball', scene: 'volleyball', title: 'Open Gym: Volleyball', category: 'open-gym', placeId: 'west-high', hostId: 'parks', approverId: 'parks',
     when: { day: 1, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 22, checkedIn: 0,

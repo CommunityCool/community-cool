@@ -1,7 +1,7 @@
 // Automatic checks for weekly streaks, badges and the past-week demo helper. Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { checkIn, earnedToday, enterHostCode, hostCodeFor, currentMinute, skipAhead, type PointsState } from '../src/points.ts'
+import { checkIn, lockIn, earnedToday, enterHostCode, hostCodeFor, currentMinute, skipAhead, type PointsState } from '../src/points.ts'
 import { addPastWeek, badgesFor, mondayOf, PAST_WEEK_POINTS, visitsFrom, weeklyStreak } from '../src/progress.ts'
 
 const day = (y: number, m: number, d: number, h = 18) => new Date(y, m - 1, d, h).getTime()
@@ -57,14 +57,14 @@ test('badges: first check-in, code, explorer, streak, full stay', () => {
 
   const r = checkIn(s, start('a'), NOW)
   assert.ok(r.ok)
-  s = { ...s, ...r.state }
+  s = { ...s, ...lockIn(r.state, start('a'), NOW + 10 * 60000)[0] } // points lock in at 10 minutes
   const cat = (id: string) => (id === 'a' ? 'sports' as const : undefined)
   let v = visitsFrom(s.ledger, cat)
   b = badgesFor(s, v, weeklyStreak(v.map((x) => x.at), NOW))
   assert.deepEqual(b.filter((x) => x.earned).map((x) => x.id), ['first'])
   assert.equal(b.find((x) => x.id === 'explorer')!.have, 1)
 
-  const code = enterHostCode(s, start('a'), hostCodeFor('a', currentMinute(NOW)), NOW)
+  const code = enterHostCode(s, start('a'), hostCodeFor('a', currentMinute(NOW + 10 * 60000)), NOW + 10 * 60000)
   assert.ok(code.ok)
   s = { ...s, ...code.state }
   const e = start('a')

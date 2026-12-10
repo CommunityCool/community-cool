@@ -9,14 +9,13 @@ import { TabBar } from './components/TabBar'
 import { Placeholder } from './screens/Placeholder'
 import { Explore } from './screens/Explore'
 import { EventPage } from './screens/EventPage'
-import { autoEnd, endCheckIn } from './checkout'
+import { tick } from './checkout'
 import { PhotoCredits } from './components/PhotoCredits'
 import { MapScreen } from './screens/MapScreen'
 import { CheckInScreen } from './screens/CheckInScreen'
 import { CheckInSheet } from './components/CheckInSheet'
 import { Burst } from './components/Burst'
-import { celebrate } from './celebrate'
-import { isActive, levelFor, settleStay } from './points'
+import { levelFor } from './points'
 import { MeScreen } from './screens/MeScreen'
 import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
@@ -28,9 +27,6 @@ import { QueueScreen } from './screens/QueueScreen'
 import { SafetyScreen } from './screens/SafetyScreen'
 import { LevelUp } from './components/LevelUp'
 import { DeskNote } from './components/DeskNote'
-import { distanceMeters } from './geo'
-import { placeById } from './data/places'
-import { rules } from './rules'
 import { onGoing } from './going'
 import { GoingSheet, reminderText } from './components/GoingSheet'
 import { PhoneNotice } from './components/PhoneNotice'
@@ -140,56 +136,12 @@ export default function App() {
     else setCheckInId(id)
   }
 
-  // Every few seconds, count any stay bonus earned (works even with the panel closed).
+  // Every few seconds: lock in check-in points after 10 min, count stay bonus,
+  // check out of events that have ended (works even with the panel closed).
   useEffect(() => {
-    const t = setInterval(() => {
-      let gained = 0
-      let miaGained = 0
-      updateDemo((s) => {
-        let next = s
-        for (const e of events) {
-          const c = next.checkins[e.id]
-          if (c && c.endedAt === null) {
-            const [n, got] = settleStay(next, e, Date.now())
-            next = n
-            gained += got
-          }
-          const m = next.mia.checkins[e.id]
-          if (m && m.endedAt === null) {
-            const [mn, got] = settleStay(next.mia, e, Date.now())
-            next = { ...next, mia: mn }
-            miaGained += got
-          }
-        }
-        return next
-      })
-      if (gained > 0) celebrate(gained, 'Stay bonus')
-      if (miaGained > 0) celebrate(miaGained, 'Mia’s stay bonus')
-      autoEnd(events) // automatic check-out when an event ends
-    }, 5000)
+    const t = setInterval(() => tick(events), 5000)
     return () => clearInterval(t)
   }, [events])
-
-  // Real-GPS check-ins: if the phone moves well away from the event, the stay bonus stops.
-  const watchingGps = events.some((e) => {
-    const c = demo.checkins[e.id]
-    return c?.gps && isActive(c, e, Date.now())
-  })
-  useEffect(() => {
-    if (!watchingGps || !('geolocation' in navigator)) return
-    const id = navigator.geolocation.watchPosition((p) => {
-      const here = { lat: p.coords.latitude, lng: p.coords.longitude }
-      for (const e of events) {
-        const c = demo.checkins[e.id]
-        if (!c?.gps || !isActive(c, e, Date.now())) continue
-        if (distanceMeters(here, placeById[e.placeId]) > rules.checkInRadiusMeters * 2) {
-          endCheckIn(e, 'left', events)
-          setToast(`You left ${placeById[e.placeId].name}, so you were checked out.`)
-        }
-      }
-    }, undefined, { enableHighAccuracy: true, maximumAge: 30000 })
-    return () => navigator.geolocation.clearWatch(id)
-  }, [watchingGps, events, demo.checkins])
 
   useEffect(() => {
     if (!toast) return

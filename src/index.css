@@ -988,3 +988,12 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .blurring { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; border-radius: var(--r-md); background: var(--surface2); font-weight: 700; }
 .spin { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff3; border-top-color: var(--lime); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+/* Fix: one normal line of text (an icon at the start, not columns) */
+.gs-follow { display: block; }
+.gs-follow svg { display: inline-block; vertical-align: -3px; margin: 0 4px 0 0; }
+.lock-card { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-md); background: color-mix(in srgb, var(--lime) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--lime) 40%, transparent); margin-bottom: 4px; }
+.lock-card svg { color: var(--lime); flex: none; }
+.lock-card div { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+
+/* Phase 1.5 fixes: keep "+10 (waiting)" on one line in the receipt */
+.receipt li strong { white-space: nowrap; }

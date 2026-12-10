@@ -48,7 +48,7 @@ children's information, ever.**
   **Demo photos (owner chose Wikimedia Commons, Dec 2026):** 14 events have a free-licensed photo
   (`src/data/photoLibrary.ts`, files in `public/photos/`, resized to 1000 px). Real Sun Prairie places where
   Commons had them: the library (Book Club), Angell Park building (Fun Run), downtown Main St (Parade),
-  Sheehan Park pond (Scavenger Hunt). Others show the activity (empty gym, volleyball, basketball in hand,
+  Sheehan Park pond (Scavenger Hunt). Others show the activity (empty basketball gym for Hoops Night, volleyball, basketball in hand,
   code, paint, clay pots, bricks, cookies, carrots, bookshelves). Every photo was checked by eye: no
   recognizable faces (a science photo with blurry goggles was left out to be safe). The rest keep poster covers.
   Credits follow Creative Commons' TASL practice (title, author, source, license, all linked; changes noted):
@@ -159,17 +159,18 @@ children's information, ever.**
 - All points rules are plain functions in `src/points.ts` (checkIn, settleStay, enterHostCode,
   checkOut, skipAhead, award with the daily max). Every award is written to a ledger.
 - Location: "Pretend I'm there" (default, works anywhere, for meetings) or "Real GPS"
-  (must be within the radius + up to 100 m of GPS accuracy). In GPS mode the phone keeps
-  watching: moving more than 2× the radius away ends the stay bonus.
+  (must be within the radius + up to 100 m of GPS accuracy). Location is checked **once, at check-in, never
+  after** (owner, Phase 1.5 fixes: no "left the area" detection).
 - Only during event hours; one check-in per event. Stay bonus counts automatically every
   few seconds, stops at check-out or when the event ends.
 - Demo-only helpers (yellow, dashed): "skip ahead 15 min" and "peek at the host's screen".
 - Host code: 4 digits, changes every minute, made from the event id + the current minute
   (the host's Live code screen in Step 9 must use `hostCodeFor`). Last minute's code still works.
 - The two live events last long enough to earn the full +60 stay bonus.
-- Big "+50" celebration with confetti (`components/Burst.tsx`, triggered by `celebrate()`).
-- Meeting demo path: Check in tab → Hoops Night (+50) → peek + enter code (+25) →
-  skip ahead ×3 (+30) = 105 → Sticker Lab (+50) → skip ahead until the 200 daily max.
+- "Checked in!" celebration with confetti at check-in, then "Points locked in!" after 10 minutes
+  (`components/Burst.tsx`, triggered by `celebrate()`).
+- Meeting demo path: Check in tab → Hoops Night (countdown, +50 waiting) → peek + enter code (+25 waiting) →
+  skip ahead ×3 (locks in, +30) = 105 → Sticker Lab → skip ahead until the 200 daily max.
 
 ## Points, levels & Me tab (src/points.ts, screens/MeScreen.tsx)
 - `levelFor(lifetime)` gives level, progress and points to next (tested). Spending only lowers
@@ -215,14 +216,23 @@ children's information, ever.**
 
 ## Phase 1.5 (owner decisions, Dec 2026)
 - **Auto check-out** (`src/checkout.ts`, `autoCheckOut`/`checkOut(..., reason)` in points.ts, tested): kids are checked
-  out automatically when the event ends (checked every 5 s; check-out time = the event's end, never later) or, with
-  real GPS, when they move more than 2× the radius away. Reason is recorded (`ended` / `left` / `manual`). The
-  **Check out** button stays, marked optional. "Here now" counts drop right away (counts use active check-ins).
-  Mia (chaperone) is auto-checked out too. Demo helper: **"Demo: walk away from the event"** (acts like leaving).
-- **"Left at" alerts** for parents (`noteCheckOut` in family.ts, tested; `components/LeftAlerts.tsx`): off by default;
-  the parent ticks **Alert me when Jordan leaves an event** (My kids, after approval). Every check-out then sends a
-  sample phone notification ("To Jordan's parent: Jordan left the area of Hoops Night at 3:35 PM · place") and is
-  listed under the setting. Only event name + time, never a map.
+  out automatically **only when the event ends** (checked every 5 s; check-out time = the event's end, never later), or
+  when they tap **Check out** (optional). Reason is recorded (`ended` / `manual`). **Fix (owner tested Phase 1.5):** the
+  first version also checked kids out when real GPS saw them "leave the area"; that needed ongoing tracking and
+  contradicted "just once, never tracked", so it was removed (no `watchPosition` anywhere). "Here now" counts drop
+  right away (counts use active check-ins). Mia (chaperone) is auto-checked out too. Demo helper on the check-in
+  sheet: **"Demo: pretend the event just ended"**.
+- **Check-out alerts** for parents (`noteCheckOut` in family.ts, tested; `components/LeftAlerts.tsx`): off by default;
+  the parent ticks **Alert me when Jordan checks out** (My kids, after approval). Every check-out then sends a
+  sample phone notification, worded exactly **"Jordan checked out of [event] at [time]"** (owner's wording; place
+  name underneath) and is listed under the setting. Only event name + time, never a map.
+- **10-minute lock-in, no drive-by points** (owner, Phase 1.5 fixes; `rules.lockInMinutes` = 10; `lockIn`,
+  `lockInLeft`, `pendingPoints` in points.ts, tested): check-in points (base, follow-through, host code) are only
+  *waiting* at check-in and are paid after 10 minutes at the event; the **first-X prize code** is handed out at the
+  same moment (`claimLocked` in checkout.ts). The check-in sheet shows **"Stay 10 min to lock in your points"** with
+  an mm:ss countdown and "+60 waiting · plus your prize code"; the receipt marks waiting amounts. Check out (or the
+  event ends) before 10 minutes → the waiting points are dropped ("no points this time"). "Skip ahead 15 min"
+  locks in at once for meetings. Old saved check-ins (before this rule) count as locked.
 - **Location primer** (`CheckInSheet`): before the phone's location pop-up, a friendly screen: "We only check your
   location when you tap Check in" (just once, never tracked in the background, you can say no). Shown on the first
   check-in (`demo.locationPrimed`; Reset demo shows it again). Buttons: **OK, check my location** / **Use the host's
@@ -243,12 +253,17 @@ children's information, ever.**
 - **Spots & first-arrival prizes** (`src/eventExtras.ts`, tested; `components/EventExtras.tsx`): optional per event.
   `capacity` → "12 spots left" / "1 spot left" / "Full", counted from "I'm going"; when full, new "I'm going" taps
   are refused (button greyed out: "Full · no spots left"); people already going keep their spot; check-in itself is
-  not blocked. `firstPrize { count, prize, claimed }` → "First 25 to check in get a free sports drink · 2 left";
-  the check-in hands one out while any are left (once per event, with a code like CC-28CV to show the host), listed
+  not blocked. **The going count never exceeds the limit** (Video Game Tournament had 34 going with a limit of 32;
+  fixed to 32, and a test checks every sample event). `firstPrize { count, prize, claimed }` → "First 25 to check in
+  get a free sports drink · 2 left"; after the 10-minute lock-in the check-in hands one out while any are left (once per event, with a code like CC-28CV to show the host), listed
   under **Event prizes** on Me. Samples: Hoops (#24 of 25 free sports drink), Sticker Lab (20 spots, prizes all given
   out), Robotics (12 spots left), Teen Cooking (1 left), Video Game Tournament (Full; arcade tokens), Book Club
   (free slice). Sponsor prizes say "(sample sponsor)".
-- Tests: `tests/e2e/phase15.cjs` walks all of this (it fast-forwards the page clock to check event-end check-out).
+- **Other fixes from the owner's test:** the "I want to go!" reaction (confusing next to the I'm going button) is now
+  🤩; the "+10 follow-through bonus" sentence in the You're going sheet is one normal line of text (it had split into
+  3 columns); Hoops Night's photo is now an empty basketball gym (it was a volleyball court; see Demo photos).
+- Tests: `tests/e2e/phase15.cjs` walks all of this (it fast-forwards the page clock to check the 10-minute lock-in
+  and event-end check-out).
   Older checks tap through the new location screen with `passPrimer` (tests/e2e/phone.cjs).
 
 ## Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
@@ -328,17 +343,19 @@ children's information, ever.**
   (`components/DeskNote.tsx`) so people in the room can scan it.
 
 ## Starting rules (src/rules.ts)
-Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 · follow-through +10 ·
+Base 50 pts per check-in · check-in points lock in after 10 min at the event · +10 per 15 min stayed, max +60 ·
+host code +25 · follow-through +10 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
 8 levels from Rookie to Local Legend. Level (lifetime points) never goes down;
 the wallet is spendable.
 
 ## Safety rules (must hold everywhere)
 No chat, comments, or DMs. Only approved hosts post photos; kids can't post.
-Positive-only reactions (🔥 👏 ❤️ "I want to go!"). Kids are never named or
+Positive-only reactions (🔥 👏 ❤️ 🤩). Kids are never named or
 tagged in photos. Host photos: wide shots, hands and activity only, never close-ups, all faces
 blurred automatically before posting. Parents choose a photo setting (extra layer), and any parent can
-remove a photo in one tap. Location is checked only when a kid taps Check in (host code as backup). Show counts only, never names, for who's going or checked in. Teen
+remove a photo in one tap. Location is checked only once, when a kid taps Check in (host code as backup), never tracked after.
+Check-out happens when the event ends or the kid taps Check out. Show counts only, never names, for who's going or checked in. Teen
 profiles are minimal. Admins can remove content and suspend accounts.
 
 ## Build steps
@@ -360,7 +377,10 @@ profiles are minimal. Admins can remove content and suspend accounts.
   Lucide icons only, compact Explore list, typographic prizes, flat badges/avatars, Archivo font, calmer
   dark look, host cover photo upload. Then: Wikimedia Commons photos on 14 events + Photo credits screen,
   activity tiles instead of letters, sport named on drop-in tiles.
-- [x] Phase 1.5 (owner asked): auto check-out + parent "left at" alerts, location primer + host-code backup,
+- [x] Phase 1.5 fixes (owner tested): no "left the area" tracking (check-out at event end or tap), "checked out of
+  [event] at [time]" alert, 10-minute lock-in for points + prizes, going ≤ limit, 🤩 reaction, one-line bonus text,
+  basketball gym photo for Hoops Night
+- [x] Phase 1.5 (owner asked): auto check-out + parent check-out alerts, location primer + host-code backup,
   +10 follow-through (no no-show penalty), automatic face blur + one-tap photo removal, spots left + first-X prizes
 - [x] Phase 1 (owner asked): glossy pictures (later replaced by the design pass) + category icons, Discover feed, weekly streaks, badges,
   I'm going → reminder + Add to calendar, full points history with "Something's wrong?"

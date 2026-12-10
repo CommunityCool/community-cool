@@ -38,9 +38,9 @@ export function isHidden(s: WithRemovals, photoId: string) {
   return s.removals.some((r) => r.photoId === photoId && r.status !== 'restored')
 }
 
-// "Left at" alerts: if the parent turned them on, each check-out (by tap, event end or leaving
-// the area) becomes a short alert for the parent. Off by default.
-export type ParentAlert = { kid: 'jordan' | 'mia'; eventId: string; at: number; reason: 'manual' | 'ended' | 'left' }
+// Check-out alerts: if the parent turned them on, each check-out (by tap or when the event ends)
+// becomes a short alert for the parent: "Jordan checked out of [event] at [time]". Off by default.
+export type ParentAlert = { kid: 'jordan' | 'mia'; eventId: string; at: number; reason: 'manual' | 'ended' }
 type WithAlerts = { leftAlerts: Record<'jordan' | 'mia', boolean>; parentAlerts: ParentAlert[] }
 
 export function noteCheckOut<S extends WithAlerts>(s: S, a: ParentAlert): [S, ParentAlert | null] {
@@ -48,4 +48,4 @@ export function noteCheckOut<S extends WithAlerts>(s: S, a: ParentAlert): [S, Pa
   return [{ ...s, parentAlerts: [...s.parentAlerts, a] }, a]
 }
 
-export const leftWords = { manual: 'checked out of', ended: 'left (event ended)', left: 'left the area of' } as const
+export const leftWords = { manual: 'checked out of', ended: 'checked out of' } as const

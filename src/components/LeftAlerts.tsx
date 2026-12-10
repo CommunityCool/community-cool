@@ -4,7 +4,7 @@ import { leftWords } from '../family'
 import { useEvents } from '../useEvents'
 import { Icon } from './Icon'
 
-// Parent's choice: get an alert when their kid checks out or leaves an event. Off unless the parent turns it on.
+// Parent's choice: get an alert when their kid checks out of an event (tap or event end). Off unless the parent turns it on.
 export function LeftAlerts({ kid, name }: { kid: KidId; name: string }) {
   const demo = useDemo()
   const events = useEvents({ includeHidden: true })
@@ -15,8 +15,8 @@ export function LeftAlerts({ kid, name }: { kid: KidId; name: string }) {
     <div className="left-alerts">
       <label className={'ps-opt toggle' + (on ? ' on' : '')}>
         <input type="checkbox" checked={on} onChange={() => updateDemo((s) => ({ ...s, leftAlerts: { ...s.leftAlerts, [kid]: !on } }))} />
-        <span><strong>Alert me when {first} leaves an event</strong>
-          <small>{first} is checked out automatically when the event ends or they leave the area. You get a “left at” alert with the time. Only the event name and time, never a map.</small></span>
+        <span><strong>Alert me when {first} checks out</strong>
+          <small>{first} is checked out when the event ends, or earlier if they tap Check out. You get an alert like “{first} checked out of Hoops Night at 4:45 PM”. Just the event and time. The app never tracks location after check-in.</small></span>
       </label>
       {mine.length > 0 && (
         <ul className="kid-list">

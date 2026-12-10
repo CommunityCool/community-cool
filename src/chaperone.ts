@@ -12,6 +12,6 @@ export function checkInMia(e: DemoEvent) {
     return r.ok ? { ...s, mia: r.state } : s
   })
   const r = res as ReturnType<typeof checkIn<DemoState['mia']>> | null
-  if (r?.ok) celebrate(r.got, 'Checked in for Mia')
+  if (r?.ok) celebrate(0, 'Stay 10 min to lock in Mia’s points', 'Checked in!')
   return r
 }

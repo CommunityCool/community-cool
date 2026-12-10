@@ -9,14 +9,19 @@ export type CheckIn = {
   extraMin: number // demo-only "skip ahead" minutes
   stay: number // stay-bonus points already counted
   code: boolean // host code bonus already used
-  endedAt: number | null // when they checked out (or left the area)
+  endedAt: number | null // when they checked out (tap or event end)
   endReason?: EndReason // why the check-in ended
-  gps?: boolean // checked in with real GPS (stay is watched)
+  // No drive-by points: check-in points wait here until the kid has been there lockInMinutes.
+  // null = still waiting; a time = locked in then. (Missing on older saved check-ins = already locked.)
+  lockedAt?: number | null
+  pending?: { kind: LedgerEntry['kind']; asked: number }[]
+  gps?: boolean // checked in with real GPS (location checked once, at check-in)
   viaCode?: boolean // location was off, so the host code confirmed they're there
 }
 
-// How a check-in ends. Kids are checked out automatically; the button is optional.
-export type EndReason = 'manual' | 'ended' | 'left'
+// How a check-in ends: automatically when the event ends, or the optional Check out button.
+// (No location tracking after check-in, so there is no "left the area".)
+export type EndReason = 'manual' | 'ended'
 
 export type LedgerEntry = {
   at: number
@@ -65,19 +70,39 @@ export function award<S extends PointsState>(s: S, eventId: string, kind: Ledger
 export type CheckInResult<S> = { ok: true; state: S; got: number } | { ok: false; reason: string }
 
 // `going`: the kid tapped "I'm going" earlier, so they get the follow-through bonus.
-// (Saying "I'm going" and not coming costs nothing.)
+// (Saying "I'm going" and not coming costs nothing.) Points are pending until lock-in (see lockIn).
 export function checkIn<S extends PointsState>(s: S, e: Ev, now: number, opts: { going?: boolean } = {}): CheckInResult<S> {
   if (s.checkins[e.id]) return { ok: false, reason: 'You already checked in to this event. One check-in per event.' }
   if (now < e.start.getTime()) return { ok: false, reason: 'Check-in opens when the event starts.' }
   if (now >= e.end.getTime()) return { ok: false, reason: 'This event is over.' }
-  const c: CheckIn = { eventId: e.id, at: now, extraMin: 0, stay: 0, code: false, endedAt: null }
-  let [next, got] = award({ ...s, checkins: { ...s.checkins, [e.id]: c } }, e.id, 'base', rules.basePoints, now)
-  if (opts.going) {
-    const [n2, g2] = award(next, e.id, 'follow', rules.followThroughBonus, now)
-    next = n2
-    got += g2
+  const pending: CheckIn['pending'] = [{ kind: 'base', asked: rules.basePoints }]
+  if (opts.going) pending.push({ kind: 'follow', asked: rules.followThroughBonus })
+  const c: CheckIn = { eventId: e.id, at: now, extraMin: 0, stay: 0, code: false, endedAt: null, lockedAt: null, pending }
+  return { ok: true, state: { ...s, checkins: { ...s.checkins, [e.id]: c } }, got: 0 }
+}
+
+export const isLocked = (c: CheckIn) => c.lockedAt !== null // undefined (older saves) counts as locked
+export const pendingPoints = (c: CheckIn) => (c.pending ?? []).reduce((t, p) => t + p.asked, 0)
+
+// Minutes until the check-in points lock in (0 when locked).
+export function lockInLeft(c: CheckIn, e: Ev, now: number) {
+  return isLocked(c) ? 0 : Math.max(0, rules.lockInMinutes - stayMinutes(c, e, now))
+}
+
+// Once the kid has stayed lockInMinutes, give the pending points (daily max applies then).
+// Checking out (or the event ending) before that means no points.
+export function lockIn<S extends PointsState>(s: S, e: Ev, now: number): [S, number] {
+  const c = s.checkins[e.id]
+  if (!c || isLocked(c) || stayMinutes(c, e, now) < rules.lockInMinutes) return [s, 0]
+  const at = Math.min(now, c.endedAt ?? Infinity, e.end.getTime())
+  let next: S = { ...s, checkins: { ...s.checkins, [e.id]: { ...c, lockedAt: at, pending: [] } } }
+  let got = 0
+  for (const p of c.pending ?? []) {
+    const [n, g] = award(next, e.id, p.kind, p.asked, at)
+    next = n
+    got += g
   }
-  return { ok: true, state: next, got }
+  return [next, got]
 }
 
 const codeMatches = (e: Ev, code: string, now: number) =>
@@ -91,9 +116,8 @@ export function checkInWithCode<S extends PointsState>(s: S, e: Ev, code: string
   const r = checkIn(s, e, now, opts)
   if (!r.ok) return r
   const c = r.state.checkins[e.id]
-  const withC = { ...r.state, checkins: { ...r.state.checkins, [e.id]: { ...c, viaCode: true, code: true } } }
-  const [next, got] = award(withC, e.id, 'code', rules.hostCodeBonus, now)
-  return { ok: true, state: next, got: r.got + got }
+  const pending = [...(c.pending ?? []), { kind: 'code' as const, asked: rules.hostCodeBonus }]
+  return { ok: true, state: { ...r.state, checkins: { ...r.state.checkins, [e.id]: { ...c, viaCode: true, code: true, pending } } }, got: 0 }
 }
 
 // Minutes counted toward the stay bonus: stops at check-out and when the event ends.
@@ -110,12 +134,14 @@ export function stayBonusFor(minutes: number) {
 
 // Count any new stay bonus earned since last time. Safe to call often.
 export function settleStay<S extends PointsState>(s: S, e: Ev, now: number): [S, number] {
-  const c = s.checkins[e.id]
-  if (!c) return [s, 0]
+  const [locked, lockGot] = lockIn(s, e, now)
+  const c = locked.checkins[e.id]
+  if (!c || !isLocked(c)) return [locked, lockGot]
   const earned = stayBonusFor(stayMinutes(c, e, now))
-  if (earned <= c.stay) return [s, 0]
-  const withC = { ...s, checkins: { ...s.checkins, [e.id]: { ...c, stay: earned } } }
-  return award(withC, e.id, 'stay', earned - c.stay, now)
+  if (earned <= c.stay) return [locked, lockGot]
+  const withC = { ...locked, checkins: { ...locked.checkins, [e.id]: { ...c, stay: earned } } }
+  const [next, got] = award(withC, e.id, 'stay', earned - c.stay, now)
+  return [next, lockGot + got]
 }
 
 export function hostCodeFor(eventId: string, minute: number) {
@@ -133,6 +159,10 @@ export function enterHostCode<S extends PointsState>(s: S, e: Ev, code: string, 
   // The code changes every minute; the one from the minute before still works.
   if (!codeMatches(e, code, now))
     return { ok: false, reason: 'That code doesn’t match. Codes change every minute, so check the host’s screen again.' }
+  if (!isLocked(c)) {
+    const pending = [...(c.pending ?? []), { kind: 'code' as const, asked: rules.hostCodeBonus }]
+    return { ok: true, state: { ...s, checkins: { ...s.checkins, [e.id]: { ...c, code: true, pending } } }, got: 0 }
+  }
   const withC = { ...s, checkins: { ...s.checkins, [e.id]: { ...c, code: true } } }
   const [next, got] = award(withC, e.id, 'code', rules.hostCodeBonus, now)
   return { ok: true, state: next, got }
@@ -143,7 +173,9 @@ export function checkOut<S extends PointsState>(s: S, e: Ev, now: number, reason
   const [settled, got] = settleStay(s, e, at)
   const c = settled.checkins[e.id]
   if (!c || c.endedAt !== null) return [settled, got]
-  return [{ ...settled, checkins: { ...settled.checkins, [e.id]: { ...c, endedAt: at, endReason: reason } } }, got]
+  // Left before the lock-in time: the pending points are dropped.
+  const dropped = isLocked(c) ? {} : { pending: [] }
+  return [{ ...settled, checkins: { ...settled.checkins, [e.id]: { ...c, ...dropped, endedAt: at, endReason: reason } } }, got]
 }
 
 // Automatic check-out when an event has ended. Returns the ids that were just checked out.

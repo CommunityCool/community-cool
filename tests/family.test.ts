@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addRemovalReason, gradesAllow, isHidden, NO_REASON, noteCheckOut, requestRemoval } from '../src/family.ts'
-import { checkIn } from '../src/points.ts'
+import { checkIn, lockIn } from '../src/points.ts'
 
 const T = new Date(2026, 11, 10, 15, 0).getTime()
 
@@ -30,7 +30,7 @@ test('chaperone check-ins credit the child, not the teen', () => {
   const e = { id: 'family-build', start: new Date(T - 600000), end: new Date(T + 3600000) }
   const r = checkIn(mia, e, T)
   assert.ok(r.ok)
-  if (r.ok) assert.equal(r.state.walletPoints, 50)
+  if (r.ok) assert.equal(lockIn(r.state, e, T + 10 * 60000)[0].walletPoints, 50) // after 10 minutes
   assert.equal(teen.walletPoints, 0)
 })
 

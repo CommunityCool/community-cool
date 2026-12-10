@@ -25,3 +25,8 @@ test('first X to check in get a prize: once, and only while any are left', () =>
   assert.equal(prizesLeft(gone.firstPrize, [], 'y'), 0)
   assert.equal(claimFirstPrize({ eventRewards: [] }, { id: 'z' }, 1, 'C')[1], null)
 })
+
+test('sample data: the going count never goes over an event’s limit', async () => {
+  const { eventSeeds } = await import('../src/data/events.ts')
+  for (const e of eventSeeds) if (e.capacity) assert.ok(e.going <= e.capacity, `${e.id}: ${e.going} going > limit ${e.capacity}`)
+})

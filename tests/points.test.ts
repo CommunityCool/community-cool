@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   award, checkIn, checkOut, earnedToday, enterHostCode, hostCodeFor, currentMinute,
-  settleStay, skipAhead, autoCheckOut, checkInWithCode, stayBonusFor, levelFor, demoBoost, type PointsState,
+  settleStay, skipAhead, autoCheckOut, checkInWithCode, lockIn, lockInLeft, stayBonusFor, levelFor, demoBoost, type PointsState,
 } from '../src/points.ts'
 import { levels, rules } from '../src/rules.ts'
 
@@ -12,10 +12,11 @@ const min = (m: number) => m * 60000
 const ev = (id: string, startMin = -30, endMin = 120) => ({ id, start: new Date(T0 + min(startMin)), end: new Date(T0 + min(endMin)) })
 const fresh = (): PointsState => ({ lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] })
 
+// Check in and stay the 10 minutes it takes for the check-in points to lock in.
 function mustCheckIn(s: PointsState, e: ReturnType<typeof ev>, at = T0) {
   const r = checkIn(s, e, at)
   assert.ok(r.ok, 'check-in should work')
-  return r.state
+  return lockIn(r.state, e, at + min(rules.lockInMinutes))[0]
 }
 
 test('base points: same for every event', () => {
@@ -71,7 +72,7 @@ test('demo skip-ahead adds 15 minutes at a time', () => {
 test('host code: right code works once, wrong code fails, last minute’s code still works', () => {
   const e = ev('a')
   const s = mustCheckIn(fresh(), e)
-  const now = T0 + min(3)
+  const now = T0 + min(12)
   assert.equal(enterHostCode(s, e, '----', now).ok, false)
   const prev = hostCodeFor('a', currentMinute(now) - 1)
   const r = enterHostCode(s, e, prev, now)
@@ -136,11 +137,10 @@ test('auto check-out when the event ends: stay bonus stops at the end, reason re
   s = s3
 })
 
-test('manual and left-the-area check-outs keep their reason', () => {
+test('manual check-out keeps its reason', () => {
   const e = ev('m')
   const s = mustCheckIn(fresh(), e)
   assert.equal(checkOut(s, e, T0 + min(20))[0].checkins.m.endReason, 'manual')
-  assert.equal(checkOut(s, e, T0 + min(20), 'left')[0].checkins.m.endReason, 'left')
 })
 
 test('follow-through: +10 only if you said I’m going; no penalty otherwise', () => {
@@ -148,9 +148,11 @@ test('follow-through: +10 only if you said I’m going; no penalty otherwise', (
   const yes = checkIn(fresh(), e, T0, { going: true })
   const no = checkIn(fresh(), e, T0)
   assert.ok(yes.ok && no.ok)
-  assert.equal(yes.got, rules.basePoints + rules.followThroughBonus)
-  assert.equal(no.got, rules.basePoints)
-  assert.ok(yes.state.ledger.some((l) => l.kind === 'follow'))
+  const [y] = lockIn(yes.state, e, T0 + min(10))
+  const [n] = lockIn(no.state, e, T0 + min(10))
+  assert.equal(y.walletPoints, rules.basePoints + rules.followThroughBonus)
+  assert.equal(n.walletPoints, rules.basePoints)
+  assert.ok(y.ledger.some((l) => l.kind === 'follow'))
 })
 
 test('location off: check in with the host code instead', () => {
@@ -159,7 +161,45 @@ test('location off: check in with the host code instead', () => {
   assert.equal(bad.ok, false)
   const r = checkInWithCode(fresh(), e, hostCodeFor('c', currentMinute(T0)), T0, { going: true })
   assert.ok(r.ok)
-  assert.equal(r.got, rules.basePoints + rules.followThroughBonus + rules.hostCodeBonus)
+  assert.equal(r.got, 0) // nothing until 10 minutes
+  assert.equal(lockIn(r.state, e, T0 + min(10))[0].walletPoints, rules.basePoints + rules.followThroughBonus + rules.hostCodeBonus)
   assert.ok(r.state.checkins.c.viaCode && r.state.checkins.c.code)
   assert.equal(enterHostCode(r.state, e, hostCodeFor('c', currentMinute(T0)), T0).ok, false) // bonus only once
+})
+
+test('no drive-by points: nothing until 10 minutes, then the check-in points lock in', () => {
+  const e = ev('d')
+  const r = checkIn(fresh(), e, T0, { going: true })
+  assert.ok(r.ok)
+  assert.equal(r.got, 0)
+  assert.equal(r.state.walletPoints, 0)
+  assert.equal(lockInLeft(r.state.checkins.d, e, T0 + min(4)), 6)
+  assert.equal(lockIn(r.state, e, T0 + min(9))[1], 0) // 9 minutes: still waiting
+  const [locked, got] = lockIn(r.state, e, T0 + min(10))
+  assert.equal(got, rules.basePoints + rules.followThroughBonus)
+  assert.equal(lockIn(locked, e, T0 + min(30))[1], 0) // only once
+  // settleStay (runs every few seconds) also locks in
+  assert.equal(settleStay(r.state, e, T0 + min(11))[0].walletPoints, rules.basePoints + rules.followThroughBonus)
+})
+
+test('checking out (or the event ending) before 10 minutes means no points', () => {
+  const e = ev('q', -30, 6) // ends 6 minutes after check-in
+  const r = checkIn(fresh(), e, T0)
+  assert.ok(r.ok)
+  const [out] = checkOut(r.state, e, T0 + min(5))
+  assert.equal(out.walletPoints, 0)
+  assert.equal(lockIn(out, e, T0 + min(30))[1], 0) // can't lock in later
+  const [ended] = autoCheckOut(r.state, [e], T0 + min(20))
+  assert.equal(ended.walletPoints, 0)
+})
+
+test('host code entered before 10 minutes waits too; demo skip-ahead locks everything in', () => {
+  const e = ev('h')
+  const r = checkIn(fresh(), e, T0)
+  assert.ok(r.ok)
+  const code = enterHostCode(r.state, e, hostCodeFor('h', currentMinute(T0 + min(2))), T0 + min(2))
+  assert.ok(code.ok)
+  assert.equal(code.state.walletPoints, 0)
+  const [s] = skipAhead(code.state, e, T0 + min(2)) // 17 minutes counted
+  assert.equal(s.walletPoints, rules.basePoints + rules.hostCodeBonus + rules.bonusPer15Min)
 })

@@ -31,7 +31,11 @@ const out = '/home/user/community-cool/screenshots/';
   // 4. second event, run into the daily max
   await p.click('.ci-row:has-text("Sticker") .btn'); await p.waitForTimeout(3000);
   if (await p.$('.levelup')) { console.log('level-up appeared:', await p.textContent('.lu-card h2')); await p.click('.lu-card .btn'); }
-  for (let i = 0; i < 6; i++) { if (await p.$('.ci-sheet .demo-btn')) { await p.click('.ci-sheet .demo-btn'); await p.waitForTimeout(250); } }
+  for (let i = 0; i < 6; i++) {
+    if (await p.$('.levelup')) { await p.waitForTimeout(400); console.log('level-up appeared:', await p.textContent('.lu-card h2')); await p.click('.lu-card .btn'); }
+    if (await p.$('.ci-sheet .demo-btn')) { await p.click('.ci-sheet .demo-btn'); await p.waitForTimeout(1800); }
+  }
+  if (await p.$('.levelup')) await p.click('.lu-card .btn')
   await p.waitForTimeout(2000);
   console.log('cap note:', await p.textContent('.ci-sheet .cap-note').catch(() => 'none'));
   await p.screenshot({ path: out + 'step5-daily-max.png' });
@@ -50,7 +54,8 @@ const out = '/home/user/community-cool/screenshots/';
     await require('./phone.cjs').passPrimer(q);
     await q.goto('http://localhost:5173/'); await q.evaluate(() => localStorage.clear()); await q.reload(); await q.waitForTimeout(600);
     await q.click('.tab:has-text("Check in")'); await q.click('.seg button:has-text("Real GPS")');
-    await q.click('.ci-row:has-text("Hoops") .btn'); await q.waitForTimeout(2500);
+    await q.click('.ci-row:has-text("Hoops") .btn'); await q.waitForTimeout(400);
+    await q.evaluate(() => document.querySelector('.ci-primer .btn.primary')?.click()); await q.waitForTimeout(2500);
     const txt = await q.$eval('.ci-sheet', s => s.innerText.split('\n').slice(0, 3).join(' | '));
     console.log('GPS', label, '->', txt);
     if (label.startsWith('far')) await q.screenshot({ path: out + 'step5-gps-too-far.png' });

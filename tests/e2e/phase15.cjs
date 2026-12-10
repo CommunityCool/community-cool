@@ -1,5 +1,5 @@
 // Phase 1.5 click-through: location primer, host-code backup, follow-through bonus, first-X prize,
-// auto check-out + parent "left at" alert, spots left / Full, face-blur step, one-tap photo removal.
+// 10-minute lock-in, auto check-out (event end / tap) + parent check-out alert, spots left / Full, face-blur step, one-tap photo removal.
 // Run: node tests/e2e/phase15.cjs [url]
 const { chromium } = require('playwright');
 const { phone } = require('./phone.cjs');
@@ -18,47 +18,59 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('extras:', await p.textContent('.ev-extras'));
   await p.goBack(); await p.waitForTimeout(400);
 
-  // I'm going → follow-through wording
+  // I'm going → follow-through wording (one normal line) + 🤩 reaction
   await p.click('.ev-row:has-text("Hoops")'); await p.waitForTimeout(500);
   console.log('hoops extras:', await p.textContent('.ev-extras'));
+  console.log('reactions:', await p.$$eval('.ep-reacts button, .reactions button', x => x.map(b => b.textContent.trim()).slice(0, 4)));
   await p.click('.ep-actions .btn.big:has-text("I’m going")'); await p.waitForTimeout(500);
   console.log('going sheet:', (await p.textContent('.gs-follow')).trim());
+  console.log('follow line height px:', await p.$eval('.gs-follow', el => Math.round(el.getBoundingClientRect().height)), '| display:', await p.$eval('.gs-follow', el => getComputedStyle(el).display));
+  await p.screenshot({ path: out + 'p15-going-sheet.png' });
   await p.click('.going-sheet .gs-done'); await p.waitForTimeout(300);
 
-  // Check in → friendly location screen first
+  // Check in → friendly location screen first → 10-minute countdown, nothing paid yet
   await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(500);
   console.log('primer:', await p.textContent('.ci-primer h2'));
   await p.screenshot({ path: out + 'p15-location-primer.png' });
   await p.click('.ci-primer .btn.primary'); await p.waitForTimeout(1600);
-  console.log('receipt:', (await p.$$eval('.receipt li', l => l.map(x => x.textContent))).join(' | '));
+  console.log('lock card:', await p.textContent('.lock-card'));
+  console.log('receipt (waiting):', (await p.$$eval('.receipt li', l => l.map(x => x.textContent))).join(' | '));
+  console.log('prize before 10 min:', !!(await p.$('.reward-card')), '| wallet', await p.textContent('.pts-chip'));
+  await p.screenshot({ path: out + 'p15-lock-countdown.png' });
+  await p.click('.ci-sheet .demo-btn:has-text("skip ahead")'); await p.waitForTimeout(2500);
+  console.log('lock card after skip:', !!(await p.$('.lock-card')));
+  console.log('receipt (locked):', (await p.$$eval('.receipt li', l => l.map(x => x.textContent))).join(' | '));
   console.log('prize:', await p.textContent('.reward-card'));
   console.log('auto note:', await p.textContent('.auto-note'));
   await p.screenshot({ path: out + 'p15-checked-in.png' });
+  if (await p.$('.levelup')) await p.click('.lu-card .btn');
   await p.click('.stay-actions .btn.primary'); await p.waitForTimeout(300);
   const before = await p.textContent('.stat strong');
 
-  // parent turns on "left at" alerts (and approves Jordan)
+  // parent turns on check-out alerts (and approves Jordan)
   await p.goBack(); await p.waitForTimeout(300);
   await as('Parent');
   await p.click('.consent'); await p.click('.approve .btn.primary'); await p.waitForTimeout(400);
+  console.log('alert setting:', await p.textContent('.left-alerts label'));
   await p.click('.left-alerts input'); await p.waitForTimeout(200);
   console.log('alerts on:', await p.$eval('.left-alerts input', i => i.checked));
 
-  // teen walks away from Hoops → auto check-out + parent alert + here-now count drops
+  // teen taps Check out → parent alert + here-now count drops
   await as('Teen');
-  await p.click('.tab:has-text("Check in")'); await p.waitForTimeout(400);
-  await p.click('.btn.demo-btn:has-text("walk away")'); await p.waitForTimeout(600);
+  await p.goto(URL + '#event-hoops-night'); await p.waitForTimeout(600);
+  await p.click('.ep-actions .btn.going-on'); await p.waitForTimeout(400);
+  await p.click('.stay-actions .btn.ghost:has-text("Check out")'); await p.waitForTimeout(600);
   console.log('notice:', await p.textContent('.notice-text'));
   await p.screenshot({ path: out + 'p15-left-alert.png' });
-  await p.goto(URL + '#event-hoops-night'); await p.waitForTimeout(600);
-  console.log('here now (hoops) checked in → after leaving:', before, '→', await p.textContent('.stat strong'));
-  await p.click('.ep-actions .btn.going-on'); await p.waitForTimeout(400);
-  console.log('after walk away:', await p.textContent('.auto-note'));
-  await p.click('.stay-actions .btn.primary'); await p.goBack(); await p.waitForTimeout(300);
+  console.log('after check-out:', await p.textContent('.auto-note'));
+  await p.click('.stay-actions .btn.primary'); await p.waitForTimeout(300);
+  console.log('here now (hoops) checked in → after check-out:', before, '→', await p.textContent('.stat strong'));
+  await p.goBack(); await p.waitForTimeout(300);
 
-  // second live event: location skipped → host code backup
+  // second live event: location skipped → host code backup; then a drive-by (out after 2 min) = no points
   await p.evaluate(() => { const k = 'community-cool-demo'; const s = JSON.parse(localStorage.getItem(k)); s.locationPrimed = false; localStorage.setItem(k, JSON.stringify(s)) });
   await p.goto(URL + '#event-sticker-lab'); await p.reload(); await p.waitForTimeout(1000);
+  const walletBefore = await p.textContent('.pts-chip');
   await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(400);
   await p.click('.ci-primer .btn.ghost');
   await p.waitForTimeout(300);
@@ -70,6 +82,9 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('sticker prizes:', await p.textContent('.stay').then(t => /given out/.test(t)));
   await p.click('.stay-actions .btn.ghost'); await p.waitForTimeout(500);
   console.log('manual check-out alert:', await p.textContent('.notice-text').catch(() => 'none'));
+  console.log('drive-by note:', await p.textContent('.cap-note').catch(() => 'none'));
+  await p.screenshot({ path: out + 'p15-drive-by.png' });
+  console.log('wallet before → after drive-by:', walletBefore, '→', await p.textContent('.pts-chip'));
   await p.click('.stay-actions .btn.primary');
 
   // parent sees the alerts list
@@ -108,9 +123,16 @@ const out = '/home/user/community-cool/screenshots/';
   await q.click('.ep-actions .btn.primary'); await q.waitForTimeout(300);
   await q.click('.ci-primer .btn.primary'); await q.clock.runFor(2000); await q.waitForTimeout(300);
   await q.click('.stay-actions .btn.primary');
+  await q.clock.runFor(9 * 60000); await q.waitForTimeout(300);
+  const at9 = await q.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')));
+  await q.clock.runFor(90000); await q.waitForTimeout(300);
+  const at10 = await q.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')));
+  console.log('real clock: wallet at 9 min', at9.walletPoints, '| at 10.5 min', at10.walletPoints, '| prize', (at10.eventRewards || []).map(r => '#' + r.place + ' ' + r.code));
   await q.clock.runFor(110 * 60000); await q.waitForTimeout(500); // past the end (Hoops ends 100 min after load)
   const saved = await q.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')));
   const st = saved.checkins['hoops-night'];
   console.log('ended by:', st.endReason, '| parent alerts:', saved.parentAlerts.map(a => a.reason + ' ' + a.eventId));
+  await q.goto(URL + '#event-hoops-night'); await q.waitForTimeout(400);
+  console.log('ended note:', await q.$eval('.ep-actions', el => el.textContent));
   console.log('errors:', errs); await b.close();
 })();

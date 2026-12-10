@@ -22,7 +22,7 @@ const eventReactions = [
   { kind: 'fire', label: '🔥' },
   { kind: 'clap', label: '👏' },
   { kind: 'love', label: '❤️' },
-  { kind: 'want', label: 'I want to go!' },
+  { kind: 'want', label: '🤩' }, // was "I want to go!", too close to the I'm going button (owner asked)
 ]
 const photoReactions = eventReactions.slice(0, 3)
 

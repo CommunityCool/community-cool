@@ -16,8 +16,9 @@ const out = '/home/user/community-cool/screenshots/';
   for (let i = 0; i < 3; i++) { await p.click('.ci-sheet .demo-btn'); await p.waitForTimeout(200); }
   await p.click('.ci-sheet .btn:has-text("Done")'); await p.waitForTimeout(2500);
   console.log('levelup shown at 105?', !!(await p.$('.levelup')));
-  await p.click('.ci-row:has-text("Sticker") .btn'); await p.waitForTimeout(3000);
-  console.log('levelup shown after 155?', !!(await p.$('.levelup')), await p.textContent('.lu-card h2').catch(() => ''));
+  await p.click('.ci-row:has-text("Sticker") .btn'); await p.waitForTimeout(1500);
+  await p.click('.ci-sheet .demo-btn'); await p.waitForTimeout(2500); // points lock in after 10 minutes
+  console.log('levelup shown after Sticker locks in?', !!(await p.$('.levelup')), await p.textContent('.lu-card h2').catch(() => ''));
   await p.screenshot({ path: out + 'step6-levelup.png' });
   await p.click('.lu-card .btn'); await p.click('.ci-sheet .btn:has-text("Done")');
   console.log('chip now:', await p.textContent('.pts-chip'));

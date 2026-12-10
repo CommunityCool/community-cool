@@ -3,15 +3,14 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { rules } from '../rules'
 import { placeById } from '../data/places'
 import { distanceMeters, friendlyDistance, getPosition, LocationError } from '../geo'
-import { checkIn, checkInWithCode, currentMinute, earnedToday, enterHostCode, hostCodeFor, isActive, skipAhead, stayMinutes } from '../points'
+import { checkIn, checkInWithCode, currentMinute, earnedToday, enterHostCode, hostCodeFor, isActive, isLocked, lockInLeft, pendingPoints, stayMinutes } from '../points'
 import { updateDemo, useDemo, type DemoState } from '../demoState'
 import type { DemoEvent } from '../events'
 import { celebrate } from '../celebrate'
 import { useNow } from '../useNow'
 import { Icon } from './Icon'
-import { claimFirstPrize, prizesLeft } from '../eventExtras'
-import { makeCode } from '../store'
-import { endCheckIn } from '../checkout'
+import { prizesLeft } from '../eventExtras'
+import { endCheckIn, settleOne } from '../checkout'
 import { useEvents } from '../useEvents'
 
 type Phase =
@@ -25,18 +24,18 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
 
 type Result = ReturnType<typeof checkIn<DemoState>>
 
-// Apply a check-in, then hand out a "first X" prize if any are left.
-function finishCheckIn(e: DemoEvent, make: (s: DemoState) => Result, extra?: (s: DemoState) => DemoState): Result | null {
+// Apply a check-in. Points (and any first-arrival prize) lock in after rules.lockInMinutes.
+function finishCheckIn(make: (s: DemoState) => Result, extra?: (s: DemoState) => DemoState): Result | null {
   let result: Result | null = null
   updateDemo((s) => {
     const r = make(s)
     result = r
     if (!r.ok) return s
     const withExtra = extra ? extra(r.state) : r.state
-    return claimFirstPrize(withExtra, e, Date.now(), makeCode())[0]
+    return withExtra
   })
   const r = result as Result | null
-  if (r?.ok) celebrate(r.got, r.got < rules.basePoints ? 'Daily max reached' : 'Checked in!')
+  if (r?.ok) celebrate(0, `Stay ${rules.lockInMinutes} min to lock in your points`, 'Checked in!')
   return r
 }
 
@@ -72,7 +71,7 @@ export function CheckInSheet({ event: e, onClose }: { event: DemoEvent; onClose:
         await new Promise((r) => setTimeout(r, 900)) // short "checking…" moment for the demo
       }
       if (cancelled) return
-      const r = finishCheckIn(e, (s) => checkIn(s, e, Date.now(), { going: s.going.includes(e.id) }),
+      const r = finishCheckIn((s) => checkIn(s, e, Date.now(), { going: s.going.includes(e.id) }),
         gps ? (s) => ({ ...s, checkins: { ...s.checkins, [e.id]: { ...s.checkins[e.id], gps: true } } }) : undefined)
       if (!r || !r.ok) return setPhase({ kind: 'error', msg: r && !r.ok ? r.reason : 'Something went wrong.' })
       setPhase({ kind: 'in' })
@@ -137,7 +136,7 @@ function CodeCheckIn({ e, why, going, onDone }: { e: DemoEvent; why: string; goi
   const codeId = useId()
   function submit(ev: FormEvent) {
     ev.preventDefault()
-    const r = finishCheckIn(e, (s) => checkInWithCode(s, e, code.trim(), Date.now(), { going }))
+    const r = finishCheckIn((s) => checkInWithCode(s, e, code.trim(), Date.now(), { going }))
     if (r?.ok) onDone()
     else setMsg(r && !r.ok ? r.reason : 'Try again.')
   }
@@ -183,6 +182,11 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
   const here = demo.ledger.filter((l) => l.eventId === e.id)
   const got = (k: string) => here.filter((l) => l.kind === k).reduce((t, l) => t + l.got, 0)
   const total = here.reduce((t, l) => t + l.got, 0)
+  const locked = isLocked(c)
+  const lockLeft = lockInLeft(c, e, now)
+  const waiting = (k: string) => !locked && (c.pending ?? []).some((p) => p.kind === k)
+  const pts = (k: string) => (waiting(k) ? `+${(c.pending ?? []).filter((p) => p.kind === k).reduce((t, p) => t + p.asked, 0)} (waiting)` : `+${got(k)}`)
+  const prizeWaiting = !!e.firstPrize && (prizesLeft(e.firstPrize, demo.eventRewards, e.id) ?? 0) > 0
   const capped = earnedToday(demo, now) >= rules.dailyMax
   const secsLeftOnCode = 60 - Math.floor((now / 1000) % 60)
   // The parent's photo setting, shown on the check-in so the host can see it (never the name)
@@ -200,7 +204,8 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
     if (r?.ok) {
       setCodeMsg(null)
       setCode('')
-      celebrate(r.got, 'Host code bonus')
+      if (r.got > 0) celebrate(r.got, 'Host code bonus')
+      else celebrate(0, `Locks in at ${rules.lockInMinutes} min`, `+${rules.hostCodeBonus} saved`)
     } else setCodeMsg(r?.reason ?? 'Try again.')
   }
 
@@ -215,6 +220,19 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
         </div>
       </div>
 
+      {!locked && active && (
+        <div className="lock-card" role="status">
+          <Icon name="clock" size={24} />
+          <div>
+            <strong>Stay {rules.lockInMinutes} min to lock in your points</strong>
+            <span><b className="mono">{fmt(lockLeft * 60)}</b> to go · +{pendingPoints(c)} waiting{prizeWaiting ? ' · plus your prize code' : ''}</span>
+          </div>
+        </div>
+      )}
+      {!locked && !active && (
+        <p className="cap-note">You checked out before {rules.lockInMinutes} minutes, so no points this time. Stay a bit longer next time!</p>
+      )}
+
       <div className="stay-meter">
         <div className="segs" aria-label={`Stay bonus ${c.stay} of ${rules.maxStayBonus} points`}>
           {Array.from({ length: rules.maxStayBonus / rules.bonusPer15Min }, (_, i) => (
@@ -227,14 +245,11 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
         </div>
         <p className="muted small">
           {!active ? 'Your stay bonus is final.' : maxed ? 'Max stay bonus reached. Nice!' : `Next +${rules.bonusPer15Min} in ${fmt(nextIn)}`}
-          {c.gps && active ? ' · GPS on: stay near the event to keep earning.' : ''}
         </p>
         {active && !maxed && (
           <button className="btn demo-btn" onClick={() => {
-            let g = 0
-            updateDemo((s) => { const [n, got] = skipAhead(s, e, Date.now()); g = got; return n })
-            if (g > 0) celebrate(g, 'Stay bonus')
-            else if (capped) celebrate(0, 'Daily max reached')
+            settleOne(e, (s) => ({ ...s, checkins: { ...s.checkins, [e.id]: { ...s.checkins[e.id], extraMin: s.checkins[e.id].extraMin + 15 } } }))
+            if (capped) celebrate(0, 'Daily max reached')
           }}>
             Demo: skip ahead 15 min
           </button>
@@ -264,11 +279,11 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
       )}
 
       <ul className="receipt">
-        <li><span>Check-in</span><strong>+{got('base')}</strong></li>
+        <li><span>Check-in</span><strong>{pts('base')}</strong></li>
         <li><span>Stay bonus</span><strong>+{got('stay')}</strong></li>
-        <li><span>Host code</span><strong>{c.code ? `+${got('code')}` : '—'}</strong></li>
-        {got('follow') > 0 && <li><span>Follow-through bonus <small className="muted">(you said you’d come)</small></span><strong>+{got('follow')}</strong></li>}
-        <li className="tot"><span>Earned here</span><strong>{total} pts</strong></li>
+        <li><span>Host code</span><strong>{c.code ? pts('code') : '—'}</strong></li>
+        {(got('follow') > 0 || waiting('follow')) && <li><span>Follow-through bonus <small className="muted">(you said you’d come)</small></span><strong>{pts('follow')}</strong></li>}
+        <li className="tot"><span>Earned here</span><strong>{total} pts{!locked && active ? ` (+${pendingPoints(c)} waiting)` : ''}</strong></li>
       </ul>
       {capped && <p className="cap-note">You hit today’s max of {rules.dailyMax} pts. Come back tomorrow for more!</p>}
 
@@ -287,13 +302,12 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
 
       <p className="muted small auto-note">
         {active
-          ? `You’ll be checked out automatically when the event ends${c.gps ? ' or you leave the area' : ''}. Checking out yourself is optional.`
+          ? 'You’ll be checked out automatically when the event ends. Checking out yourself is optional.'
           : c.endReason === 'ended' ? 'Checked out automatically when the event ended.'
-          : c.endReason === 'left' ? 'Checked out automatically when you left the area.'
           : 'You checked out.'}
       </p>
       {active && (
-        <button className="btn demo-btn" onClick={() => endCheckIn(e, 'left', events)}>Demo: walk away from the event</button>
+        <button className="btn demo-btn" onClick={() => endCheckIn(e, 'ended', events)}>Demo: pretend the event just ended</button>
       )}
 
       <div className="row stay-actions">
