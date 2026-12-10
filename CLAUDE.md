@@ -7,7 +7,7 @@ Read **[docs/ROADMAP.md](docs/ROADMAP.md)** before changing anything. It holds w
 what's in progress and what's next. Build only what the owner asks for now.
 
 ## 2. Follow the standing rules (full wording in the roadmap)
-- **Sun Prairie, WI first**, built mainly for the **school district**. Events come only from **pre-approved organisations**.
+- **Sun Prairie, WI first**, built mainly for the **school district**. Every event comes from, or is approved by, a **pre-approved organisation** (Library, schools, Parks & Rec, Community Ed…).
 - **Middle and high school kids** use it **with parent approval**; **parents of younger kids** use it on their child's
   behalf. **Parents must feel comfortable** with anything a kid under 18 can see or do.
 - **Friends only see a count** of kids checked in, never names. **No big chat features** (no chat, comments or DMs).
@@ -17,6 +17,7 @@ what's in progress and what's next. Build only what the owner asks for now.
 
 ## 3. Working with the owner
 - The owner has never coded and tests on their iPhone. Explain things in plain words.
+- Check facts on the web and cite them before stating them; never send the owner's personal details to outside services.
 - Build in small pieces and show each one working (phone-size screenshots, then the live link).
 
 ## 4. The project
@@ -25,7 +26,9 @@ what's in progress and what's next. Build only what the owner asks for now.
 - Demo state lives on the phone (`src/demoState.ts`, bump `VERSION` if its shape changes). Points numbers live only in `src/rules.ts`.
 
 ## 5. Always test before finishing
-- **Test at iPhone size: 390x844** (Playwright, touch on). Nothing may hide under the bottom tab bar.
+- **Test at iPhone size** with `tests/e2e/phone.cjs` (Playwright iPhone 13: 390 wide, touch on, mid-afternoon time zone).
+  Nothing may hide under the bottom tab bar. A check passes only with `errors: []` and no `FAIL` / `TimeoutError`
+  (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
 
 ## 6. Ship to main

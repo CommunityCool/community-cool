@@ -73,12 +73,15 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
-- Nothing is half-built. The compact-mode pass is live and **waiting for the owner to test it** on their phone.
-  Next session: ask how it went and fix anything they found before starting new work.
+- Nothing is half-built. The **compact-mode pass** (commit b9a345c, live since Dec 10 2026) is **waiting for the
+  owner to test it** on their phone. Next session: ask how it went and fix anything they found before starting new work.
+- Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
+  expect the same pattern: fix, re-check every screen against compact mode, publish, send phone screenshots.
 
 ### Next (only when the owner asks)
 - Keep doing owner test → fix passes, checking every screen against **compact mode**.
-- **Maybe: Unsplash photos** if the owner finds the Commons photos too amateur (needs an Unsplash API key, entered by
+- **Maybe: Unsplash photos.** The owner said (Dec 2026, after seeing the Commons photos): "Wikimedia photos are good
+  for now. Skip Unsplash." Only revisit if they ask. Would be used if the owner finds the Commons photos too amateur (needs an Unsplash API key, entered by
   the owner through the secure credential form). Could also replace the drawn host photos.
 - More elementary schools could be added: Eastside, Westside, C.H. Bird, Horizon, Meadow View, Token Springs.
 - Next season after Winter: copy `src/seasons/winter.ts`, point `currentSeason` in `src/season.ts` at it.
@@ -130,10 +133,33 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   links can't be used: they block map images and GPS.
 - Map: real OpenStreetMap via Leaflet, with OSM attribution shown.
 
+### How we test and publish (learned the hard way; keep doing this)
+- **Phone size:** the click-through checks use Playwright's **iPhone 13** profile (`tests/e2e/phone.cjs`: 390 px wide,
+  touch on, 390x844 screen) and pick a **time zone where it's mid-afternoon**, so live sample events exist at any hour.
+  `passPrimer(page)` taps through the location screen. Screenshots for the owner use `deviceScaleFactor: 2`.
+- **Run every check, and read the result properly.** A check counts as passing only if its output has `errors: []`
+  and contains **no `FAIL` and no `TimeoutError`**. (Lesson: `phase1.cjs` printed FAIL for a while unnoticed because
+  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `photos`, `phase15`, `phase2`.
+  `step0.cjs` is obsolete (it tests a "+50 test points" button removed long ago); skip it.
+- **Test the built copy too:** `npm run build`, then `npx vite preview --port 4173 --base /community-cool/` and run
+  `node tests/e2e/phase2.cjs http://localhost:4173/community-cool/` (the cloud workspace can't open the live site
+  itself; its network blocks communitycool.github.io).
+- **Publishing:** after a merge to `main`, watch `gh run list --repo CommunityCool/community-cool --limit 1`. The
+  GitHub Pages step sometimes sits in "waiting" for 10+ minutes before going green; that's GitHub, not us.
+- Running the checks rewrites `screenshots/`; commit those too so the working tree is clean.
+- Automatic nudges are switched off in test browsers (`navigator.webdriver`) unless localStorage `cc-auto-nudges` = `on`.
+
+### Working rules from the owner (outside the app)
+- **Check facts on the web and cite them** before answering factual or rules questions (e.g. school names, bell times,
+  photo licences, place addresses). Don't present unverified details as fact.
+- **Privacy:** never send the owner's name, email or other personal details to outside services. The only approved
+  identifier is the project's public GitHub page (used in the Wikimedia User-Agent).
+
 ### Demo decisions (from the owner)
 - Shown with a web link opened on phones.
 - A "Viewing as:" role switcher (Teen / Parent / Host / Approver), with no passwords.
 - Check-in defaults to a "Pretend I'm at the event" button. There's an option for real phone GPS.
+- (The first plan said "bright and sporty"; the owner's design pass replaced that with the calmer look below.)
 - Look: dark-mode-first, teen-app patterns (Snapchat/TikTok/Instagram), bottom tab bar, progress rings,
   small celebratory animations. **Design pass (Dec 2026, owner asked: "modern and a bit mature, not a kids'
   app")**: near-black flat surfaces (#09090b / #141418), smaller corners (12 px), lime/pink/violet used
@@ -153,9 +179,9 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   recognizable faces (a science photo with blurry goggles was left out to be safe). The rest keep poster covers.
   Credits follow Creative Commons' TASL practice (title, author, source, license, all linked; changes noted):
   a short "Photo: author · license · All photo credits" line under the photo on the event page, and a full
-  **Photo credits** screen (`components/PhotoCredits.tsx`) opened from there, the "Viewing as" menu and the Me tab.
+  **Photo credits** screen (`components/PhotoCredits.tsx`) opened from there, the "Viewing as" menu and Me → Settings.
   The script asks Commons' API with a User-Agent naming the project's public GitHub page (owner OK'd this).
-  The owner said: if the photos look amateur or dull, try Unsplash next (needs an API key).
+  Owner's later decision: "Wikimedia photos are good for now. Skip Unsplash." (Unsplash would need an API key.)
 
 - **Standing design rule: compact mode** (owner, Dec 2026: "I prefer compact layouts like social apps' compact
   mode"). Default to dense, small, side-by-side layouts: no big page headlines (the header already says where you
@@ -285,27 +311,29 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - Teen header shows a lime points chip (the teen's **points**, i.e. the spendable balance) that opens **Me → Rewards**.
 - Level-up celebration (`components/LevelUp.tsx`) appears ~1.5 s after the points pop when the
   level rises. 8 hexagon level badges (`components/LevelBadge.tsx`), colors climb cool → gold.
-- Me tab (minimal profile; 3 tabs since the simplify pass, see below): preset avatar (no photos of kids; unlockable styles/colors/frames, see Phase 2),
-  "Jordan R." (first name + last initial only), level ring, points + Store button, counts
-  (events, minutes out, host codes), level ladder, recent points (shows "(daily max)" when
-  capped), privacy notes ("approved by your parent", "only you and your parent see this page").
+- Me tab (minimal profile), in 3 tabs since the simplify pass: **Progress** = small avatar ring (preset avatar, no
+  photos of kids; unlockable styles/colors/frames, see Phase 2) with "Jordan R." (first name + last initial only),
+  level, points to next and lifetime beside it; streak; counts (events, minutes out, host codes); season card; your
+  plans; level ladder (current + next, "See all 8 levels"). **Rewards** = your points + Store button, event and season
+  prizes, badges, recent points (shows "(daily max)" when capped). **Settings** = notifications, privacy notes
+  ("approved by your parent", "only you and your parent see this page"), demo helpers, photo credits.
 - Demo helper: "add a past week of activity (+350 pts)" (`addPastWeek` in `src/progress.ts`, tested): adds 3 sample
   visits (Hoops Night, Sticker Lab, Sheehan Park Trail Walk = 135+100+115) in the week before the earliest
   activity, marked "(sample)" in history. Never touches today's daily max. Pressing it twice after a real
   check-in shows a level-up, a 3-week streak and new badges. (`demoBoost` still exists, tests only.)
 - **Weekly streak** (Phase 1, owner asked: weekly, not daily): at least one check-in in a Monday–Sunday week.
   `weeklyStreak` (tested) gives count, best, this-week-done and the last 6 weeks. A streak isn't lost until a
-  whole week is missed. `components/StreakCard.tsx` on Me (with week strip) and on Check in (compact).
+  whole week is missed. `components/StreakCard.tsx` on Me → Progress (with week strip) and on Check in (compact).
 - **Badges** (`badgesFor`, tested), 6 of them: First check-in, Code cracker, Explorer (3 kinds of events),
   On a roll (3-week streak), Stayed till the end (full +60), First prize. Flat ring + icon
   (`components/BadgeArt.tsx`), grey when locked, progress bar for Explorer/On a roll. A "Badge unlocked!" card
   (`components/BadgePop.tsx`) pops up ~2.4 s after earning (only for badges earned while the app is open).
   Visits, streak and badges all come from the points ledger (`src/useProgress.ts`).
-- **Points history** (`components/PointsHistory.tsx`): Me shows the latest 4; "See full history" lists every
+- **Points history** (`components/PointsHistory.tsx`): Me → Rewards shows the latest 4; "See full history" lists every
   point earned and spent (Store), grouped by day, with what, time and place, "(daily max)" when capped.
   Each earning has "Something's wrong?" → reason chips → Send (saved in `demo.pointReports`, shown as
   "Sent… a grown-up on the Community Cool team will check"). Plus a general "Points missing from an event?".
-- **Your plans** on Me: events the teen tapped "I'm going" on, with "Reminder 1 hour before" and a calendar button.
+- **Your plans** on Me → Progress: events the teen tapped "I'm going" on, with "Reminder 1 hour before" and a calendar button.
 
 ### I'm going → reminder + calendar (Phase 1)
 - Tapping "I'm going" (event page or Discover) opens `components/GoingSheet.tsx`: "You're going!", "We'll remind
@@ -363,7 +391,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   not blocked. **The going count never exceeds the limit** (Video Game Tournament had 34 going with a limit of 32;
   fixed to 32, and a test checks every sample event). `firstPrize { count, prize, claimed }` → "First 25 to check in
   get a free sports drink · 2 left"; after the 10-minute lock-in the check-in hands one out while any are left (once per event, with a code like CC-28CV to show the host), listed
-  under **Event prizes** on Me. Samples: Hoops (#24 of 25 free sports drink), Sticker Lab (20 spots, prizes all given
+  under **Event prizes** on Me → Rewards. Samples: Hoops (#24 of 25 free sports drink), Sticker Lab (20 spots, prizes all given
   out), Robotics (12 spots left), Teen Cooking (1 left), Video Game Tournament (Full; arcade tokens), Book Club
   (free slice). Sponsor prizes say "(sample sponsor)".
 - **Other fixes from the owner's test:** the "I want to go!" reaction (confusing next to the I'm going button) is now
@@ -394,7 +422,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   frame). Season items (Frost frame, Aurora color) come from the Winter reward track. Locked items are shown dimmed
   with a lock + "Lv 5"; tapping one says how to unlock it. The Level up card lists what's new for the avatar.
   Saved as `demo.avatarLook`; `usableLook` falls back to starter parts if something is locked again (e.g. after Reset).
-- **Nudges** (`src/nudges.ts`, tested; `src/useNudges.ts` sends them; `components/NudgeCard.tsx` on Me,
+- **Nudges** (`src/nudges.ts`, tested; `src/useNudges.ts` sends them; `components/NudgeCard.tsx` on Me → Settings,
   `components/NudgeSettings.tsx` for parents): kinds = Reminders for plans (the existing 1-hour "I'm going"
   reminder), **Popular events** ("30+ people are going to [event] tomorrow", 20+ going, never a full event),
   **Weekly roundup** (Mon–Wed: "11 events near you this week: basketball, stickers, build & more"), **Streak**
