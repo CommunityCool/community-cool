@@ -6,7 +6,7 @@ import { prizeById } from '../data/prizes'
 import type { LedgerEntry } from '../points'
 import { Icon } from './Icon'
 
-const kindLabel = { base: 'Checked in', stay: 'Stay bonus', code: 'Host code', demo: 'Demo boost' } as const
+export const kindLabel = { base: 'Checked in', stay: 'Stay bonus', code: 'Host code', follow: 'Follow-through bonus', demo: 'Demo boost' } as const
 const reasons = ['Points are missing', 'Wrong event or place', 'My stay bonus stopped early', 'Host code didn’t count', 'Something else']
 
 export const entryKey = (l: LedgerEntry) => `${l.at}-${l.kind}-${l.eventId}`

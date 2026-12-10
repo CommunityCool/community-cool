@@ -4,6 +4,7 @@ import { dayLabel, timeRange, type DemoEvent } from '../events'
 import { downloadIcs, googleCalendarUrl, REMINDER_MINUTES, type CalEvent } from '../calendar'
 import { showNotice } from '../notice'
 import { EventImage } from './EventCover'
+import { rules } from '../rules'
 import { Icon } from './Icon'
 
 export const calEventFor = (e: DemoEvent): CalEvent => {
@@ -47,6 +48,7 @@ export function GoingSheet({ event: e, onClose }: { event: DemoEvent; onClose: (
           <button className="btn primary" onClick={() => downloadIcs(cal)}><Icon name="calendar" size={20} /> Phone calendar</button>
           <a className="btn ghost" href={googleCalendarUrl(cal)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
         </div>
+        <p className="gs-follow"><Icon name="bolt" size={16} /> Check in when you get there for <strong>+{rules.followThroughBonus} follow-through bonus</strong>. Plans change? No problem, there’s no penalty.</p>
         <p className="muted small">The calendar entry has its own 1-hour reminder too. Only you see your plans.</p>
 
         <button className="btn demo-btn" onClick={() => { onClose(); setTimeout(() => showNotice(reminderText(e)), 400) }}>

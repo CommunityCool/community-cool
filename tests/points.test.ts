@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   award, checkIn, checkOut, earnedToday, enterHostCode, hostCodeFor, currentMinute,
-  settleStay, skipAhead, stayBonusFor, levelFor, demoBoost, type PointsState,
+  settleStay, skipAhead, autoCheckOut, checkInWithCode, stayBonusFor, levelFor, demoBoost, type PointsState,
 } from '../src/points.ts'
 import { levels, rules } from '../src/rules.ts'
 
@@ -120,4 +120,46 @@ test('demo boost skips the daily max and does not use it up', () => {
   assert.equal(s.walletPoints, 350)
   assert.equal(earnedToday(s, T0), 0)
   assert.ok(checkIn(s, ev('a'), T0).ok)
+})
+
+test('auto check-out when the event ends: stay bonus stops at the end, reason recorded', () => {
+  const e = ev('auto', -30, 60)
+  let s = mustCheckIn(fresh(), e)
+  const [s2, ended] = autoCheckOut(s, [e], T0 + min(30))
+  assert.deepEqual(ended, []) // still going
+  const [s3, ended2] = autoCheckOut(s2, [e], T0 + min(200))
+  assert.deepEqual(ended2, ['auto'])
+  assert.equal(s3.checkins.auto.endReason, 'ended')
+  assert.equal(s3.checkins.auto.endedAt, e.end.getTime()) // checked out at the end time, not later
+  assert.equal(s3.checkins.auto.stay, 40) // 60 minutes stayed
+  assert.deepEqual(autoCheckOut(s3, [e], T0 + min(300))[1], []) // only once
+  s = s3
+})
+
+test('manual and left-the-area check-outs keep their reason', () => {
+  const e = ev('m')
+  const s = mustCheckIn(fresh(), e)
+  assert.equal(checkOut(s, e, T0 + min(20))[0].checkins.m.endReason, 'manual')
+  assert.equal(checkOut(s, e, T0 + min(20), 'left')[0].checkins.m.endReason, 'left')
+})
+
+test('follow-through: +10 only if you said I’m going; no penalty otherwise', () => {
+  const e = ev('f')
+  const yes = checkIn(fresh(), e, T0, { going: true })
+  const no = checkIn(fresh(), e, T0)
+  assert.ok(yes.ok && no.ok)
+  assert.equal(yes.got, rules.basePoints + rules.followThroughBonus)
+  assert.equal(no.got, rules.basePoints)
+  assert.ok(yes.state.ledger.some((l) => l.kind === 'follow'))
+})
+
+test('location off: check in with the host code instead', () => {
+  const e = ev('c')
+  const bad = checkInWithCode(fresh(), e, '0000' === hostCodeFor('c', currentMinute(T0)) ? '1111' : '0000', T0)
+  assert.equal(bad.ok, false)
+  const r = checkInWithCode(fresh(), e, hostCodeFor('c', currentMinute(T0)), T0, { going: true })
+  assert.ok(r.ok)
+  assert.equal(r.got, rules.basePoints + rules.followThroughBonus + rules.hostCodeBonus)
+  assert.ok(r.state.checkins.c.viaCode && r.state.checkins.c.code)
+  assert.equal(enterHostCode(r.state, e, hostCodeFor('c', currentMinute(T0)), T0).ok, false) // bonus only once
 })

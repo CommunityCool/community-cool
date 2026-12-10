@@ -4,6 +4,7 @@ import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { EventImage } from '../components/EventCover'
+import { prizesLeft, spotsLabel, spotsLeft } from '../eventExtras'
 import { categoryIcon } from '../scenes'
 import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
@@ -122,6 +123,8 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
                         <span className="ev-cat"><Icon name={categoryIcon[e.category]} size={13} /> {c.label}</span>
                         <span>{liveNow ? `${hereNow(e, demo)} here · ` : ''}{goingCount(e, demo)} going</span>
                         {mine && <span className="ev-mine"><Icon name="tick" size={13} /> You’re going</span>}
+                        {spotsLabel(spotsLeft(e.capacity, goingCount(e, demo))) && <span className={'ev-spots' + (spotsLeft(e.capacity, goingCount(e, demo)) === 0 ? ' full' : '')}>{spotsLabel(spotsLeft(e.capacity, goingCount(e, demo)))}</span>}
+                        {e.firstPrize && (prizesLeft(e.firstPrize, demo.eventRewards, e.id) ?? 0) > 0 && <span className="ev-prize"><Icon name="gift" size={13} /> Prize</span>}
                       </span>
                     </span>
                   </button>

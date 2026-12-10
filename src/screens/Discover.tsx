@@ -8,6 +8,8 @@ import { Icon } from '../components/Icon'
 import { updateDemo, useDemo } from '../demoState'
 import { goingCount, hereNow } from '../counts'
 import { toggleGoing } from '../going'
+import { spotsLeft } from '../eventExtras'
+import { EventExtras } from '../components/EventExtras'
 
 // Full-screen, swipe-up feed of upcoming events (like short-video apps), one event per screen.
 // Same safety rules as everywhere: counts only, positive reactions only, no comments.
@@ -57,6 +59,7 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
           const live = isLive(e, now)
           const going = demo.going.includes(e.id)
           const fired = (demo.reactions[e.id] ?? []).includes('fire')
+          const full = spotsLeft(e.capacity, goingCount(e, demo)) === 0
           return (
             <section key={e.id} className="disc-card" aria-label={e.title}>
               {Math.abs(i - index) <= 2 && <div className="disc-art"><EventImage event={e} /></div>}
@@ -64,9 +67,9 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
 
               <div className="disc-rail">
                 {isTeen && (
-                  <button className={'rail-btn' + (going ? ' on' : '')} aria-pressed={going} onClick={() => toggleGoing(e.id)}>
-                    <span className="rail-icon"><Icon name={going ? 'check' : 'add'} size={28} /></span>
-                    <small>{going ? 'Going' : 'I’m going'}</small>
+                  <button className={'rail-btn' + (going ? ' on' : '')} aria-pressed={going} onClick={() => toggleGoing(e.id, full)} disabled={full && !going}>
+                    <span className="rail-icon"><Icon name={going ? 'check' : full ? 'lock' : 'add'} size={28} /></span>
+                    <small>{going ? 'Going' : full ? 'Full' : 'I’m going'}</small>
                   </button>
                 )}
                 <button className={'rail-btn' + (fired ? ' on fire' : '')} aria-pressed={fired} onClick={() => fire(e.id)}>
@@ -88,6 +91,7 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
                 <h2>{e.title}</h2>
                 <p className="disc-when"><Icon name="calendar" size={18} /> {dayLabel(e.start, now)} · {timeRange(e)}</p>
                 <p className="disc-where"><Icon name="pin" size={18} /> {placeById[e.placeId].name}</p>
+                <EventExtras e={e} compact />
                 <p className="disc-num"><Icon name="users" size={18} /> {live ? `${hereNow(e, demo)} here now · ` : ''}{goingCount(e, demo)} going · Free</p>
               </div>
 

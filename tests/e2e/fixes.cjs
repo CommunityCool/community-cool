@@ -11,6 +11,7 @@ const URL = process.argv[2] || 'http://localhost:5173/';
   // 1 + 2 at 3 PM
   {
     const p = await b.newPage(phone(15)); p.on('pageerror', e => errs.push(e.message));
+    await require('./phone.cjs').passPrimer(p);
     await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(700);
     await p.click('.tab:has-text("Map")'); await p.waitForTimeout(1500);
     await p.click('.viewing'); await p.waitForTimeout(400);

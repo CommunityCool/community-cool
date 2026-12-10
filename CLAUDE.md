@@ -213,6 +213,44 @@ children's information, ever.**
 - "Checked in" / "here now" and "going" numbers come from `src/counts.ts`: the sample count plus the
   demo teen (and Mia) while their check-in is active, so checking in adds 1 everywhere (owner asked).
 
+## Phase 1.5 (owner decisions, Dec 2026)
+- **Auto check-out** (`src/checkout.ts`, `autoCheckOut`/`checkOut(..., reason)` in points.ts, tested): kids are checked
+  out automatically when the event ends (checked every 5 s; check-out time = the event's end, never later) or, with
+  real GPS, when they move more than 2× the radius away. Reason is recorded (`ended` / `left` / `manual`). The
+  **Check out** button stays, marked optional. "Here now" counts drop right away (counts use active check-ins).
+  Mia (chaperone) is auto-checked out too. Demo helper: **"Demo: walk away from the event"** (acts like leaving).
+- **"Left at" alerts** for parents (`noteCheckOut` in family.ts, tested; `components/LeftAlerts.tsx`): off by default;
+  the parent ticks **Alert me when Jordan leaves an event** (My kids, after approval). Every check-out then sends a
+  sample phone notification ("To Jordan's parent: Jordan left the area of Hoops Night at 3:35 PM · place") and is
+  listed under the setting. Only event name + time, never a map.
+- **Location primer** (`CheckInSheet`): before the phone's location pop-up, a friendly screen: "We only check your
+  location when you tap Check in" (just once, never tracked in the background, you can say no). Shown on the first
+  check-in (`demo.locationPrimed`; Reset demo shows it again). Buttons: **OK, check my location** / **Use the host's
+  code instead**. If location is denied or unavailable (`LocationError` in geo.ts), the sheet switches to the
+  **host code** check-in (`checkInWithCode`, tested): the code proves you're there, so you get the check-in +
+  the host-code bonus. Too far away is still a plain "Can't check in yet".
+- **Follow-through bonus** (`rules.followThroughBonus` = 10, tested): checking in to an event you tapped "I'm going"
+  on gives +10 (counts toward the daily max). **No penalty** for not showing up. The I'm going sheet says both;
+  history and the check-in receipt show "Follow-through bonus".
+- **Photos**: every host photo has **all faces blurred automatically before posting** (host sees "Blurring faces
+  automatically…", button "Blur faces & post"; event-page photos carry a "Faces blurred" tag). Rules: wide shots,
+  hands and the activity only, never close-ups. **One-tap removal**: any parent taps **Remove this photo** (Photos
+  tab, or on the event page when viewing as Parent) → hidden for everyone at once; saying why is optional afterwards
+  (`NO_REASON`, `addRemovalReason`, tested). Parent photo settings stay as an extra layer.
+  Demo honesty: the sample shots are drawings with no faces, so the blur step is shown, not real. A real app must
+  run face detection + blurring on the photo before upload (on the phone or the server) and also on host cover
+  photos (the Submit cover upload still relies on the host's "no faces" tick).
+- **Spots & first-arrival prizes** (`src/eventExtras.ts`, tested; `components/EventExtras.tsx`): optional per event.
+  `capacity` → "12 spots left" / "1 spot left" / "Full", counted from "I'm going"; when full, new "I'm going" taps
+  are refused (button greyed out: "Full · no spots left"); people already going keep their spot; check-in itself is
+  not blocked. `firstPrize { count, prize, claimed }` → "First 25 to check in get a free sports drink · 2 left";
+  the check-in hands one out while any are left (once per event, with a code like CC-28CV to show the host), listed
+  under **Event prizes** on Me. Samples: Hoops (#24 of 25 free sports drink), Sticker Lab (20 spots, prizes all given
+  out), Robotics (12 spots left), Teen Cooking (1 left), Video Game Tournament (Full; arcade tokens), Book Club
+  (free slice). Sponsor prizes say "(sample sponsor)".
+- Tests: `tests/e2e/phase15.cjs` walks all of this (it fast-forwards the page clock to check event-end check-out).
+  Older checks tap through the new location screen with `passPrimer` (tests/e2e/phone.cjs).
+
 ## Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
 - 13 sample prizes from the schools, Library, Community Ed, Parks & Rec and 6 **made-up** sponsors
   (Prairie Slice Pizza, Scoop Shack, Pixel Plaza Arcade, Sunny Side Smoothies, Morning Mug Café,
@@ -290,7 +328,7 @@ children's information, ever.**
   (`components/DeskNote.tsx`) so people in the room can scan it.
 
 ## Starting rules (src/rules.ts)
-Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
+Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 · follow-through +10 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
 8 levels from Rookie to Local Legend. Level (lifetime points) never goes down;
 the wallet is spendable.
@@ -298,8 +336,9 @@ the wallet is spendable.
 ## Safety rules (must hold everywhere)
 No chat, comments, or DMs. Only approved hosts post photos; kids can't post.
 Positive-only reactions (🔥 👏 ❤️ "I want to go!"). Kids are never named or
-tagged in photos. Parents choose a photo setting, and any parent can request
-removal. Show counts only, never names, for who's going or checked in. Teen
+tagged in photos. Host photos: wide shots, hands and activity only, never close-ups, all faces
+blurred automatically before posting. Parents choose a photo setting (extra layer), and any parent can
+remove a photo in one tap. Location is checked only when a kid taps Check in (host code as backup). Show counts only, never names, for who's going or checked in. Teen
 profiles are minimal. Admins can remove content and suspend accounts.
 
 ## Build steps
@@ -321,6 +360,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
   Lucide icons only, compact Explore list, typographic prizes, flat badges/avatars, Archivo font, calmer
   dark look, host cover photo upload. Then: Wikimedia Commons photos on 14 events + Photo credits screen,
   activity tiles instead of letters, sport named on drop-in tiles.
+- [x] Phase 1.5 (owner asked): auto check-out + parent "left at" alerts, location primer + host-code backup,
+  +10 follow-through (no no-show penalty), automatic face blur + one-tap photo removal, spots left + first-X prizes
 - [x] Phase 1 (owner asked): glossy pictures (later replaced by the design pass) + category icons, Discover feed, weekly streaks, badges,
   I'm going → reminder + Add to calendar, full points history with "Something's wrong?"
 
@@ -331,6 +372,12 @@ Token Springs.)
 
 **Maybe: Unsplash photos** if the owner finds the Commons photos too amateur (needs an Unsplash API key,
 entered by the owner through the secure credential form). Could also replace the drawn host photos.
+
+**AI event importing (owner, Dec 2026; later):** events from an approved organization's official calendar
+(e.g. the Library's or the district's) can auto-publish with a "From [org] calendar" label; that org's
+approvers can spot-check them. Everything else (other sources, individual hosts) goes to the normal approval
+queue. AI cleans up the wording (title, time, place, who it's for); anything it's unsure about (place, date,
+age range, free or not) is flagged for a person to review before it's published.
 
 Parent-approved friends list · preset quick messages · monthly attendance
 bonus · real accounts with real kids (needs COPPA parental consent + a

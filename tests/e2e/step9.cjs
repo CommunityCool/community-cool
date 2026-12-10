@@ -3,6 +3,7 @@ const out = '/home/user/community-cool/screenshots/';
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage(require('./phone.cjs').phone());
+  await require('./phone.cjs').passPrimer(p);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
   // teen: set no-photos via parent first, then teen checks in to Hoops
@@ -39,7 +40,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.click('.roll-pic >> nth=1'); await p.click('.post-sheet .chip >> nth=2');
   for (let i = 0; i < 3; i++) await p.click(`.post-sheet .ps-opt >> nth=${i}`);
   await p.screenshot({ path: out + 'step9-post.png' });
-  await p.click('.post-sheet .btn.primary'); await p.waitForTimeout(300);
+  await p.click('.post-sheet .btn.primary'); await p.waitForTimeout(1800);
   console.log('counts:', await p.textContent('.host-ev.live .host-counts'));
   await p.click('.host-ev.live .host-ev-top'); await p.waitForTimeout(500);
   console.log('first photo on event page:', await p.textContent('.photo figcaption'));

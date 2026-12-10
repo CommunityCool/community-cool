@@ -27,7 +27,25 @@ export function requestRemoval<S extends WithRemovals>(s: S, photoId: string, ev
   return { ...s, removals: [...s.removals.filter((r) => r.photoId !== photoId), { photoId, eventId, at: now, reason, status: 'pending' }] }
 }
 
+// One tap hides the photo; the reason is optional and can be added afterwards.
+export const NO_REASON = 'Parent asked (no reason given)'
+export function addRemovalReason<S extends WithRemovals>(s: S, photoId: string, reason: string): S {
+  return { ...s, removals: s.removals.map((r) => (r.photoId === photoId && r.status === 'pending' ? { ...r, reason } : r)) }
+}
+
 // A photo is hidden as soon as any parent asks, and stays hidden unless the Safety team restores it.
 export function isHidden(s: WithRemovals, photoId: string) {
   return s.removals.some((r) => r.photoId === photoId && r.status !== 'restored')
 }
+
+// "Left at" alerts: if the parent turned them on, each check-out (by tap, event end or leaving
+// the area) becomes a short alert for the parent. Off by default.
+export type ParentAlert = { kid: 'jordan' | 'mia'; eventId: string; at: number; reason: 'manual' | 'ended' | 'left' }
+type WithAlerts = { leftAlerts: Record<'jordan' | 'mia', boolean>; parentAlerts: ParentAlert[] }
+
+export function noteCheckOut<S extends WithAlerts>(s: S, a: ParentAlert): [S, ParentAlert | null] {
+  if (!s.leftAlerts[a.kid]) return [s, null]
+  return [{ ...s, parentAlerts: [...s.parentAlerts, a] }, a]
+}
+
+export const leftWords = { manual: 'checked out of', ended: 'left (event ended)', left: 'left the area of' } as const

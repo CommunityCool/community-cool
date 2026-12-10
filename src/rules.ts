@@ -6,6 +6,7 @@ export const rules = {
   bonusPer15Min: 10, // extra points for each 15 minutes stayed
   maxStayBonus: 60, // stay bonus stops here (= 90 minutes)
   hostCodeBonus: 25, // optional code shown on the host's screen
+  followThroughBonus: 10, // checked in to an event you tapped "I'm going" on (no penalty if you don't come)
   dailyMax: 200, // most points a kid can earn in one day
   checkInRadiusMeters: 150, // how close you must be to check in
   hostCodeChangesEverySeconds: 60,

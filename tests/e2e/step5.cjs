@@ -4,6 +4,7 @@ const out = '/home/user/community-cool/screenshots/';
   const b = await chromium.launch();
   const ctx = await b.newContext(require('./phone.cjs').phone());
   const p = await ctx.newPage();
+  await require('./phone.cjs').passPrimer(p);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
   await p.click('.tab:has-text("Check in")'); await p.waitForTimeout(400);
@@ -46,6 +47,7 @@ const out = '/home/user/community-cool/screenshots/';
   for (const [label, geo] of [['far (Madison)', { latitude: 43.0731, longitude: -89.4012 }], ['at East High', { latitude: 43.1723, longitude: -89.2121 }]]) {
     const c2 = await b.newContext({ ...require('./phone.cjs').phone(), geolocation: geo, permissions: ['geolocation'] });
     const q = await c2.newPage(); q.on('pageerror', e => errs.push(e.message));
+    await require('./phone.cjs').passPrimer(q);
     await q.goto('http://localhost:5173/'); await q.evaluate(() => localStorage.clear()); await q.reload(); await q.waitForTimeout(600);
     await q.click('.tab:has-text("Check in")'); await q.click('.seg button:has-text("Real GPS")');
     await q.click('.ci-row:has-text("Hoops") .btn'); await q.waitForTimeout(2500);

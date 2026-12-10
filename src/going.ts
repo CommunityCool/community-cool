@@ -4,9 +4,11 @@ import { updateDemo } from './demoState'
 // When a teen newly marks an event, anyone listening (the reminder sheet) is told.
 const listeners = new Set<(id: string) => void>()
 
-export function toggleGoing(id: string) {
+// `full`: the event has an attendee limit and no spots left, so new "I'm going" taps are refused.
+export function toggleGoing(id: string, full = false) {
   let added = false
   updateDemo((s) => {
+    if (full && !s.going.includes(id)) return s
     added = !s.going.includes(id)
     return { ...s, going: added ? [...s.going, id] : s.going.filter((x) => x !== id) }
   })

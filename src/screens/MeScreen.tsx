@@ -7,7 +7,7 @@ import { addPastWeek, PAST_WEEK_POINTS } from '../progress'
 import { useProgress } from '../useProgress'
 import { StreakCard } from '../components/StreakCard'
 import { BadgeArt } from '../components/BadgeArt'
-import { PointsHistory } from '../components/PointsHistory'
+import { kindLabel, PointsHistory } from '../components/PointsHistory'
 import { placeById } from '../data/places'
 import { dayLabel, timeRange } from '../events'
 import { showNotice } from '../notice'
@@ -19,7 +19,6 @@ import { Avatar, avatarCount } from '../components/Avatar'
 import { LevelBadge, levelColors } from '../components/LevelBadge'
 import { Icon } from '../components/Icon'
 
-const kindLabel = { base: 'Checked in', stay: 'Stay bonus', code: 'Host code', demo: 'Demo boost' } as const
 
 export function MeScreen({ onStore }: { onStore: () => void }) {
   const demo = useDemo()
@@ -117,6 +116,18 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
       {plans.length > 0 && (
         <button className="btn demo-btn" onClick={() => { window.scrollTo(0, 0); showNotice(reminderText(plans[0])) }}>Demo: show a sample reminder</button>
       )}
+
+      {demo.eventRewards.length > 0 && (<>
+        <h2 className="me-h2">Event prizes</h2>
+        <ul className="activity">
+          {demo.eventRewards.map((r) => (
+            <li key={r.eventId}>
+              <span><strong><Icon name="gift" size={15} /> {r.prize}</strong><small>#{r.place} to check in · {title(r.eventId)}</small></span>
+              <b className="mono">{r.code}</b>
+            </li>
+          ))}
+        </ul>
+      </>)}
 
       <h2 className="me-h2">Levels</h2>
       <ol className="ladder">

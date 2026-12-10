@@ -3,6 +3,7 @@ const out = '/home/user/community-cool/screenshots/';
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage(require('./phone.cjs').phone());
+  await require('./phone.cjs').passPrimer(p);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
   console.log('teen banner:', await p.textContent('.wait-banner p'));
@@ -44,6 +45,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.click('.viewing'); await p.click('.role:has-text("Teen")'); await p.waitForTimeout(400);
   console.log('teen banner gone:', !(await p.$('.wait-banner')), 'wallet', await p.textContent('.pts-chip'));
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);
+  if (await p.$('.ci-primer')) { await p.evaluate(() => document.querySelector('.ci-primer .btn.primary').click()); await p.waitForTimeout(1500); }
   console.log('teen photo badge:', await p.textContent('.photo-badge'));
   await p.screenshot({ path: out + 'step8-teen-badge.png' });
   await p.reload(); await p.waitForTimeout(800);

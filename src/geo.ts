@@ -13,16 +13,26 @@ export function friendlyDistance(m: number) {
   return miles >= 0.1 ? `${miles.toFixed(1)} mi` : `${Math.round(m * 3.281)} ft`
 }
 
+// Why location didn't work: "denied" (turned off for this site) or "unavailable" (no fix in time).
+export class LocationError extends Error {
+  kind: 'denied' | 'unavailable'
+  constructor(kind: 'denied' | 'unavailable', msg: string) {
+    super(msg)
+    this.kind = kind
+  }
+}
+
 // Ask the phone for its location (the phone shows its own permission prompt).
+// The app shows its own friendly screen first (CheckInSheet), and only asks when you tap Check in.
 export function getPosition(): Promise<{ lat: number; lng: number; accuracy: number }> {
   return new Promise((resolve, reject) => {
-    if (!('geolocation' in navigator)) return reject(new Error('This browser can’t share location.'))
+    if (!('geolocation' in navigator)) return reject(new LocationError('unavailable', 'This browser can’t share location.'))
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy }),
       (err) =>
-        reject(new Error(err.code === 1
-          ? 'Location is turned off for this site. Allow it in your phone settings, or switch to Pretend mode.'
-          : 'Couldn’t find your location. Try again, or switch to Pretend mode.')),
+        reject(err.code === 1
+          ? new LocationError('denied', 'Location is turned off for Community Cool.')
+          : new LocationError('unavailable', 'Couldn’t find your location.')),
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 10000 },
     )
   })

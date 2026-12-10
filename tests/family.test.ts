@@ -1,7 +1,7 @@
 // Automatic checks for the family rules. Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { gradesAllow, isHidden, requestRemoval } from '../src/family.ts'
+import { addRemovalReason, gradesAllow, isHidden, NO_REASON, noteCheckOut, requestRemoval } from '../src/family.ts'
 import { checkIn } from '../src/points.ts'
 
 const T = new Date(2026, 11, 10, 15, 0).getTime()
@@ -32,4 +32,23 @@ test('chaperone check-ins credit the child, not the teen', () => {
   assert.ok(r.ok)
   if (r.ok) assert.equal(r.state.walletPoints, 50)
   assert.equal(teen.walletPoints, 0)
+})
+
+test('"left at" alerts only reach the parent if they turned them on', () => {
+  const off = { leftAlerts: { jordan: false, mia: false }, parentAlerts: [] }
+  const a = { kid: 'jordan' as const, eventId: 'e', at: 5, reason: 'ended' as const }
+  assert.equal(noteCheckOut(off, a)[1], null)
+  assert.equal(noteCheckOut(off, a)[0].parentAlerts.length, 0)
+  const on = { ...off, leftAlerts: { jordan: true, mia: false } }
+  const [s, sent] = noteCheckOut(on, a)
+  assert.deepEqual(sent, a)
+  assert.equal(s.parentAlerts.length, 1)
+})
+
+test('one tap hides a photo; the reason can be added later', () => {
+  const s = requestRemoval({ removals: [] }, 'p1', 'e1', NO_REASON, 1)
+  assert.ok(isHidden(s, 'p1'))
+  const s2 = addRemovalReason(s, 'p1', 'My child is in this photo')
+  assert.equal(s2.removals[0].reason, 'My child is in this photo')
+  assert.ok(isHidden(s2, 'p1'))
 })

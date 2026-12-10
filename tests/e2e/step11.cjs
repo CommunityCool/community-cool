@@ -6,6 +6,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
 (async () => {
   const b = await chromium.launch();
   const p = await b.newPage(require('./phone.cjs').phone());
+  await require('./phone.cjs').passPrimer(p);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto(URL); await p.waitForTimeout(800);
   // Before the meeting: Reset demo
@@ -18,6 +19,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   console.log('event stats:', (await p.textContent('.stats')).replace(/\s+/g, ' '));
   await p.click('.event-page .back'); await p.waitForTimeout(300);
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);
+  if (await p.$('.ci-primer')) { await p.evaluate(() => document.querySelector('.ci-primer .btn.primary').click()); await p.waitForTimeout(1500); }
   console.log('badge:', await p.textContent('.photo-badge'));
   for (let i = 0; i < 3; i++) { await p.click('.ci-sheet .demo-btn'); await p.waitForTimeout(250); }
   await p.click('.ci-sheet .linkish'); await p.fill('.ci-sheet .code-row input', (await p.textContent('.ci-sheet .peek strong')).trim()); await p.click('.ci-sheet .code-row .btn'); await p.waitForTimeout(400);

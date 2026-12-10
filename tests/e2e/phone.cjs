@@ -6,4 +6,9 @@ function zoneForLocalHour(hour = 15) {
   return off >= 0 ? `Etc/GMT-${off}` : `Etc/GMT+${-off}`; // Etc/GMT signs are reversed
 }
 const phone = (hour) => ({ ...devices['iPhone 13'], timezoneId: zoneForLocalHour(hour) });
-module.exports = { phone, zoneForLocalHour };
+// Older checks predate the Phase 1.5 "We only check your location when you tap Check in" screen:
+// tap "OK, check my location" whenever it shows up, so they keep testing what they did before.
+const passPrimer = (page) => page.addLocatorHandler(page.locator('.ci-primer'), async () => {
+  await page.click('.ci-primer .btn.primary');
+});
+module.exports = { phone, zoneForLocalHour, passPrimer };

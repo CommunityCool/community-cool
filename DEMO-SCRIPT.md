@@ -29,13 +29,16 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner. |
 | "Before a teen can use it, a parent says yes." | **Switch to Parent** → tick **I'm Jordan's parent** → **Approve**. |
 | "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
+| "And they can get a 'left at' alert." | Tick **Alert me when Jordan leaves an event**. |
 | "Now back to the teen." | **Viewing as → Teen** → **Explore**. Tap the pink **Discover** button and swipe up through a few events, like the video apps teens already use. |
 | "One tap says 'I'm going', and we remind them." | On any upcoming event tap **I'm going** → the sheet shows the 1-hour reminder and **Add to calendar**. Tap **Demo: show the reminder now** → a sample phone notification drops in; tap it to open the event. |
 | "Only numbers, never names. No comments, no messages." | Point at **23 checked in / 41 going** and the safety notes on the page. |
-| "They really have to be there." | **Check in** tab → **Hoops Night → Check in** → **+50**. |
+| "They really have to be there. And we're upfront about location." | **Check in** tab → **Hoops Night → Check in** → the **We only check your location when you tap Check in** screen → **OK, check my location** → **+50**. (If you tapped I'm going on Hoops first: **+10 follow-through bonus**.) |
+| "Hosts can reward the first arrivals." | Point at **You're #24! The first 25 get a free sports drink** and its code. |
 | "The host's screen will show 'No photos please'." | Point at the blue **No photos please** badge. |
 | "Staying longer earns more." | Tap **Demo: skip ahead 15 min** three times → **+30**. |
 | "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25**. |
+| "Nobody has to remember to check out." | Tap **Demo: walk away from the event** → checked out automatically, the **here now** count drops by 1, and the parent's sample **'Jordan left…'** alert drops in. (It also happens by itself when the event ends.) |
 | "Points build a level that never goes down, and a wallet to spend." | Tap the lime points chip → **Me**. Point at the **1-week streak** and the **First check-in** badge. |
 | "Streaks are weekly, not daily: one event a week keeps it going. No pressure to be on the app every day." | Tap **Demo: add a past week of activity** twice → level-up, **3-week streak**, more badges unlock. |
 | "Every point is accounted for, and a teen can flag a mistake." | **See full history** → every point with what, when, where → **Something's wrong?** → pick a reason → **Send**. |
@@ -97,6 +100,17 @@ What they care about: **foot traffic from local teens, and their brand next to s
 4. "Teens earn points by showing up at real community events, then spend them at your counter."
 5. Be clear: **the sponsor names in the demo are made up.**
 
+## Phase 1.5 add-ons (2–3 minutes, any audience)
+
+1. **Location off? Use the host's code.** After **Reset demo**, check in to **Sticker Lab** → **Use the host's code
+   instead** → **peek at the host's screen** → type it → checked in (+50, +25). This is also what happens if a teen
+   says no to the phone's location pop-up.
+2. **No penalty for not showing up.** The **I'm going** sheet says so, and offers **+10** for following through.
+3. **Limited spots.** Explore shows **12 spots left** (Intro to Robotics), **1 spot left** (Teen Cooking) and **Full**
+   (Video Game Tournament: its I'm going button is greyed out).
+4. **Photos.** **Host → Post photo**: wide shots, hands and the activity only; **Blur faces & post** shows the
+   automatic face-blur step. **Parent → Photos → Remove this photo**: hidden in one tap, the reason is optional.
+
 ---
 
 ## If they ask...
@@ -104,6 +118,13 @@ What they care about: **foot traffic from local teens, and their brand next to s
 - **"Is this real kids' data?"** No. Every person and sponsor is made up. The demo saves nothing to a server.
 - **"How do you know they were really there?"** Check-in only works near the event, during event hours,
   once per event. The host's code changes every minute.
+- **"Do you track kids' location?"** No. The app checks location once, when the teen taps Check in, to see
+  they're at the event. If location is off, the host's code works instead. With real GPS, it only notices
+  if they leave the area while checked in to an event, and then checks them out.
+- **"Do kids get in trouble for not showing up?"** No. Saying "I'm going" costs nothing; following through earns +10.
+- **"What about faces in photos?"** Hosts post wide shots, hands and the activity only. Every photo has faces
+  blurred automatically before posting (in the demo this step is shown; a real app needs a face-detection tool),
+  and any parent can remove a photo in one tap.
 - **"Can kids message each other?"** No. There is no chat, comments or DMs, on purpose.
 - **"What would a real launch need?"**
   - Real accounts with verified parental consent, plus a legal and privacy review (including COPPA).

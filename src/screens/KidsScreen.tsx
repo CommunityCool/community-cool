@@ -12,6 +12,7 @@ import { useNow } from '../useNow'
 import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
 import { PhotoSettingPicker } from '../components/PhotoSettingPicker'
+import { LeftAlerts } from '../components/LeftAlerts'
 
 const jordan = kids[0]
 const mia = kids[1]
@@ -88,6 +89,7 @@ function JordanCard({ events }: { events: DemoEvent[] }) {
         <ul className="kid-list">{demo.redemptions.slice(-3).reverse().map((r) => <li key={r.id}><strong>{prizeById[r.prizeId].title}</strong><span>{r.status === 'used' ? 'Used' : 'Ready'}</span></li>)}</ul>
       </>)}
       <PhotoSettingPicker kid="jordan" name={jordan.name} />
+      <LeftAlerts kid="jordan" name={jordan.name} />
     </section>
   )
 }
@@ -119,7 +121,8 @@ function MiaCard({ events }: { events: DemoEvent[] }) {
           <div className="chap-active">
             <p><strong>Checked in with {mia.name.split(' ')[0]}</strong><br /><span className="muted">{active.title} · {Math.floor(stayMinutes(c, active, now))} min · +{pts} pts</span></p>
             <button className="btn demo-btn" onClick={() => updateDemo((s) => ({ ...s, mia: skipAhead(s.mia, active, Date.now())[0] }))}>Demo: skip ahead 15 min</button>
-            <button className="btn ghost" onClick={() => updateDemo((s) => ({ ...s, mia: checkOut(s.mia, active, Date.now())[0] }))}>Check out</button>
+            <button className="btn ghost" onClick={() => updateDemo((s) => ({ ...s, mia: checkOut(s.mia, active, Date.now())[0] }))}>Check out (optional)</button>
+            <p className="muted small">{mia.name.split(' ')[0]} is checked out automatically when the event ends.</p>
           </div>
         )
       })() : (

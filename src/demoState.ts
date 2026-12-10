@@ -12,6 +12,8 @@ import type { HostPhoto, Submission } from './hostRules'
 import type { AuditEntry } from './admin'
 import { samplePending, sampleRemovals } from './data/samplePending'
 import type { KidId, PhotoSetting } from './data/family'
+import type { ParentAlert } from './family'
+import type { EventReward } from './eventExtras'
 
 export type DemoState = {
   version: number
@@ -37,6 +39,10 @@ export type DemoState = {
   audit: AuditEntry[] // every approver/Safety action, newest last
   pointReports: PointReport[] // "something's wrong" reports from the teen's points history
   remindersShown: string[] // event ids whose 1-hour reminder already popped up
+  locationPrimed: boolean // the teen has seen "We only check your location when you tap Check in"
+  leftAlerts: Record<KidId, boolean> // parent's choice: alert me when my kid checks out / leaves
+  parentAlerts: ParentAlert[] // "left at" alerts sent to the parent
+  eventRewards: EventReward[] // "first X to check in" prizes the teen won
 }
 
 export type PointReport = { key: string; reason: string; at: number }
@@ -68,6 +74,10 @@ const startingState: DemoState = {
   audit: [],
   pointReports: [],
   remindersShown: [],
+  locationPrimed: false,
+  leftAlerts: { jordan: false, mia: false },
+  parentAlerts: [],
+  eventRewards: [],
 }
 
 function load(): DemoState {

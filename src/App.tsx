@@ -9,13 +9,14 @@ import { TabBar } from './components/TabBar'
 import { Placeholder } from './screens/Placeholder'
 import { Explore } from './screens/Explore'
 import { EventPage } from './screens/EventPage'
+import { autoEnd, endCheckIn } from './checkout'
 import { PhotoCredits } from './components/PhotoCredits'
 import { MapScreen } from './screens/MapScreen'
 import { CheckInScreen } from './screens/CheckInScreen'
 import { CheckInSheet } from './components/CheckInSheet'
 import { Burst } from './components/Burst'
 import { celebrate } from './celebrate'
-import { checkOut, isActive, levelFor, settleStay } from './points'
+import { isActive, levelFor, settleStay } from './points'
 import { MeScreen } from './screens/MeScreen'
 import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
@@ -164,6 +165,7 @@ export default function App() {
       })
       if (gained > 0) celebrate(gained, 'Stay bonus')
       if (miaGained > 0) celebrate(miaGained, 'Mia’s stay bonus')
+      autoEnd(events) // automatic check-out when an event ends
     }, 5000)
     return () => clearInterval(t)
   }, [events])
@@ -181,8 +183,8 @@ export default function App() {
         const c = demo.checkins[e.id]
         if (!c?.gps || !isActive(c, e, Date.now())) continue
         if (distanceMeters(here, placeById[e.placeId]) > rules.checkInRadiusMeters * 2) {
-          updateDemo((s) => checkOut(s, e, Date.now())[0])
-          setToast(`You left ${placeById[e.placeId].name}, so your stay bonus stopped.`)
+          endCheckIn(e, 'left', events)
+          setToast(`You left ${placeById[e.placeId].name}, so you were checked out.`)
         }
       }
     }, undefined, { enableHighAccuracy: true, maximumAge: 30000 })

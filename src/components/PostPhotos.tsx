@@ -8,8 +8,8 @@ import { Icon } from './Icon'
 
 const captions = ['Great energy today!', 'Thanks for coming out!', 'What a turnout!', 'So much fun. See you next time!']
 const checks = [
-  'It’s a wide shot, or just hands and the activity',
-  'No faces up close, and no names, jersey numbers or name tags',
+  'It’s a wide shot, or just hands and the activity (no close-ups)',
+  'No names, jersey numbers or name tags in it',
   'Nobody who asked for “no photos” is in it',
 ]
 
@@ -24,11 +24,18 @@ export function PostPhotos({ e, onClose }: { e: DemoEvent; onClose: () => void }
   const teenHere = !!demo.checkins[e.id] && demo.checkins[e.id].endedAt === null
   const asks = photoAsks(e.id, teenHere, demo.photoSettings.jordan)
   const ready = pick !== null && ok.every(Boolean)
+  const [blurring, setBlurring] = useState(false)
 
+  // Every photo goes through automatic face blurring before it's posted.
+  // (Demo: the sample shots have no faces, so this step is shown, not real. A real app runs a
+  // face-detection model on the photo and blurs every face it finds before upload.)
   function post() {
     if (pick === null) return
-    updateDemo((s) => ({ ...s, hostPhotos: [...s.hostPhotos, { id: `${e.id}-posted-${Date.now()}`, eventId: e.id, scene, variant: pick, caption, at: Date.now() }] }))
-    onClose()
+    setBlurring(true)
+    setTimeout(() => {
+      updateDemo((s) => ({ ...s, hostPhotos: [...s.hostPhotos, { id: `${e.id}-posted-${Date.now()}`, eventId: e.id, scene, variant: pick, caption, at: Date.now() }] }))
+      onClose()
+    }, 1400)
   }
 
   return (
@@ -38,13 +45,14 @@ export function PostPhotos({ e, onClose }: { e: DemoEvent; onClose: () => void }
         <h2>Post a photo</h2>
         <p className="muted small">{e.title}</p>
         <div className="rules-card">
-          <p><strong>Shoot wide. No faces.</strong></p>
+          <p><strong>Wide shots, hands and the activity only. Never close-ups.</strong></p>
           <ul className="checks">
             <li><Icon name="check" size={16} /> The whole room or field, from far back</li>
             <li><Icon name="check" size={16} /> Hands, equipment, the project, the ball</li>
+            <li><Icon name="shield" size={16} /> All faces are blurred automatically before posting</li>
           </ul>
           <ul className="checks no">
-            <li><Icon name="lock" size={16} /> Faces up close, names, name tags, jersey numbers</li>
+            <li><Icon name="lock" size={16} /> Close-ups of anyone, names, name tags, jersey numbers</li>
             <li><Icon name="lock" size={16} /> Tagging or naming anyone (there’s no way to, on purpose)</li>
           </ul>
         </div>
@@ -75,8 +83,12 @@ export function PostPhotos({ e, onClose }: { e: DemoEvent; onClose: () => void }
             </label>
           ))}
         </fieldset>
-        <button className="btn primary big wide" disabled={!ready} onClick={post}>Post photo</button>
-        <p className="fine">Any parent can ask to remove a photo; it’s hidden right away while the Safety team reviews it.</p>
+        {blurring ? (
+          <div className="blurring" role="status"><span className="spin" /> Blurring faces automatically…</div>
+        ) : (
+          <button className="btn primary big wide" disabled={!ready} onClick={post}>Blur faces & post</button>
+        )}
+        <p className="fine">Demo: the sample shots have no faces, so the blur step is shown, not real. Any parent can remove a photo in one tap; it’s hidden right away while the Safety team reviews it.</p>
       </div>
     </div>
   )

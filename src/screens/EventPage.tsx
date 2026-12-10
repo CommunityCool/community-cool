@@ -8,9 +8,10 @@ import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { updateDemo, useDemo } from '../demoState'
 import { EventImage } from '../components/EventCover'
 import { PhotoCredit } from '../components/PhotoCredits'
+import { EventExtras, useSpots } from '../components/EventExtras'
 import { PhotoArt } from '../components/PhotoArt'
 import { Icon } from '../components/Icon'
-import { isHidden, gradesAllow } from '../family'
+import { isHidden, gradesAllow, NO_REASON, requestRemoval } from '../family'
 import { kids } from '../data/family'
 import { checkInMia } from '../chaperone'
 import { goingCount, hereNow } from '../counts'
@@ -72,7 +73,8 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' +
     encodeURIComponent(`${place.name}, ${place.address}, ${currentCommunity.name}, ${currentCommunity.state}`)
 
-  const toggleGoing = () => toggleGoingFor(e.id)
+  const spots = useSpots(e)
+  const toggleGoing = () => toggleGoingFor(e.id, spots.full)
 
   return (
     <div className="event-page" ref={top} role="dialog" aria-modal="true" aria-label={e.title}>
@@ -94,6 +96,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
           )}
           <div className="stat"><strong>{going}</strong><span>going</span></div>
         </div>
+        <EventExtras e={e} />
         <p className="fine"><Icon name="shield" size={14} /> Only numbers are shown, never names.</p>
 
         {isTeen ? (
@@ -104,8 +107,9 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
             {demo.checkins[e.id] && (
               <button className="btn big going-on" onClick={onCheckIn}><Icon name="check" /> Checked in · see points</button>
             )}
-            <button className={'btn big ' + (imGoing ? 'going-on' : live ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}>
-              {imGoing ? <><Icon name="check" /> You’re going</> : 'I’m going'}
+            <button className={'btn big ' + (imGoing ? 'going-on' : live || spots.full ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}
+              disabled={spots.full && !imGoing}>
+              {imGoing ? <><Icon name="check" /> You’re going</> : spots.full ? 'Full · no spots left' : 'I’m going'}
             </button>
             {imGoing && !live && (
               <button className="btn ghost cal-link" onClick={() => showGoingSheet(e.id)}>
@@ -136,14 +140,19 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         <p className="ep-blurb">{e.blurb}</p>
 
         <h2 className="ep-h2">Photos from the host</h2>
-        <p className="fine">Only approved hosts post photos. Wide shots only; no one is ever named or tagged.</p>
+        <p className="fine">Only approved hosts post photos. Wide shots, hands and the activity only, never close-ups. Faces are blurred automatically before posting. No one is ever named or tagged.</p>
         {hiddenCount > 0 && <p className="fine"><Icon name="lock" size={14} /> {hiddenCount} photo{hiddenCount > 1 ? 's' : ''} hidden after a parent asked.</p>}
         <div className="photos">
           {photos.map((ph) => (
             <figure key={ph.id} className="photo">
-              <div className="photo-img"><PhotoArt s={ph.scene} v={ph.variant} /></div>
+              <div className="photo-img"><PhotoArt s={ph.scene} v={ph.variant} /><span className="blur-badge"><Icon name="shield" size={12} /> Faces blurred</span></div>
               <figcaption><strong>{ph.caption}</strong><span>{host.name} · {ph.when}</span></figcaption>
               <Reactions id={ph.id} options={photoReactions} />
+              {demo.role === 'parent' && (
+                <button className="linkish small rm-one" onClick={() => updateDemo((s) => requestRemoval(s, ph.id, e.id, NO_REASON, Date.now()))}>
+                  <Icon name="x" size={14} /> Remove this photo
+                </button>
+              )}
             </figure>
           ))}
         </div>
