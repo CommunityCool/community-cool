@@ -14,7 +14,7 @@ children's information, ever.**
 
 ## Tech decisions
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
-- `npm test` runs the automatic points tests (`tests/points.test.ts`, Node's built-in test runner).
+- `npm test` runs the automatic points and store tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
@@ -121,6 +121,19 @@ children's information, ever.**
   use up the daily max, for showing level-ups and the Store in meetings.
 - Every tab change scrolls to the top.
 
+## Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
+- 13 sample prizes from the schools, Library, Community Ed, Parks & Rec and 6 **made-up** sponsors
+  (Prairie Slice Pizza, Scoop Shack, Pixel Plaza Arcade, Sunny Side Smoothies, Morning Mug Café,
+  Bolt Bikes & Boards). Names were checked (Dec 2026) not to match real Sun Prairie businesses.
+  Sponsor prizes carry a "sample sponsor" label.
+- Redeem rules (`store.ts`, tested): spends the wallet only (level stays), stock, per-teen limit
+  (game tickets, Community Ed class: 1), sold out (spirit tee is stock 0 on purpose to show it).
+- Two kinds: **Pickup** (big code like CC-3FU2, show staff) and **QR coupon** (QR + code, live
+  ticking clock so a screenshot can't be passed around, good 30 days, one use).
+  Demo payload only; a real launch needs signed single-use codes checked by a server.
+- Demo helpers: "staff marks it picked up" / "the business scans it" → marked used.
+- Confirm step before spending ("Your level stays the same"), then a "Redeemed!" celebration.
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -144,7 +157,7 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 4. Map view
 - [x] 5. Check-in (pretend/GPS, stay bonus, host code, limits)
 - [x] 6. Points & levels, minimal profile
-- [ ] 7. Store & redeem (pickup ticket / QR coupon)
+- [x] 7. Store & redeem (pickup ticket / QR coupon)
 - [ ] 8. Parent view (approve, photo setting, removal request, chaperone)
 - [ ] 9. Host view (submit event, rotating code, photo upload guidance)
 - [ ] 10. Approver/admin view (queues, remove content, suspend)

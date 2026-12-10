@@ -15,6 +15,7 @@ import { Burst } from './components/Burst'
 import { celebrate } from './celebrate'
 import { checkOut, isActive, levelFor, settleStay } from './points'
 import { MeScreen } from './screens/MeScreen'
+import { StoreScreen } from './screens/StoreScreen'
 import { LevelUp } from './components/LevelUp'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
@@ -157,6 +158,8 @@ export default function App() {
           <Explore onOpen={(e) => open(e.id)} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'store' ? (
+          <StoreScreen />
         ) : tab.id === 'me' ? (
           <MeScreen onStore={() => setTabId('store')} />
         ) : tab.id === 'checkin' ? (

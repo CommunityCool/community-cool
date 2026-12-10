@@ -15,7 +15,7 @@ export function Burst() {
   return (
     <div className="burst" key={b.key} role="status" aria-live="polite">
       <div className="burst-core">
-        <strong>{b.amount > 0 ? `+${b.amount}` : '+0'}</strong>
+        <strong className={b.big ? 'word' : ''}>{b.big ?? (b.amount > 0 ? `+${b.amount}` : '+0')}</strong>
         <span>{b.label}</span>
       </div>
       {Array.from({ length: 18 }, (_, i) => (

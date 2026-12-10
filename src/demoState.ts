@@ -5,6 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Role } from './roles'
 import type { CheckIn, LedgerEntry } from './points'
+import type { Redemption } from './store'
 
 export type DemoState = {
   version: number
@@ -17,6 +18,7 @@ export type DemoState = {
   checkins: Record<string, CheckIn> // event id -> the teen's one check-in there
   ledger: LedgerEntry[] // every point award (for the daily max and history)
   avatar: number // which preset avatar the teen picked (no photos of kids)
+  redemptions: Redemption[] // prizes redeemed in the Store
 }
 
 const STORAGE_KEY = 'community-cool-demo'
@@ -33,6 +35,7 @@ const startingState: DemoState = {
   checkins: {},
   ledger: [],
   avatar: 0,
+  redemptions: [],
 }
 
 function load(): DemoState {

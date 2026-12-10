@@ -437,3 +437,55 @@ button { font: inherit; color: inherit; }
 @keyframes spinin { from { transform: rotate(-180deg) scale(0.2); } }
 @keyframes rays { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .lu-card, .lu-badge, .lu-rays { animation: none; } }
+
+/* ---------- Store ---------- */
+.store { display: flex; flex-direction: column; gap: 12px; }
+.store-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(135deg, #2a1f4f, var(--surface)); border-radius: 22px; padding: 14px 16px; }
+.store-head > div { display: flex; flex-direction: column; }
+.store-head strong { display: inline-flex; align-items: center; gap: 6px; font-size: 30px; color: var(--lime); }
+.lvl-note { text-align: right; }
+.prize-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.prize { border: 0; padding: 0; background: var(--surface); border-radius: 20px; overflow: hidden; text-align: left; cursor: pointer; display: flex; flex-direction: column; transition: transform 0.12s; }
+.prize:active { transform: scale(0.97); }
+.prize:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.prize-art-wrap { position: relative; aspect-ratio: 4 / 3; }
+.prize-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.kind { position: absolute; left: 8px; top: 8px; background: #0b0b12cc; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
+.prize-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 2px; }
+.prize-body small { color: var(--muted); font-size: 12px; }
+.prize-body strong { font-size: 15px; line-height: 1.2; }
+.cost { display: inline-flex; align-items: center; gap: 3px; color: var(--lime); font-weight: 800; font-size: 16px; margin-top: 4px; }
+.prize-body em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--pink); }
+.prize.dim .prize-art-wrap { opacity: 0.55; }
+.mine { display: flex; flex-direction: column; gap: 10px; }
+.prize-sheet { max-height: 92dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.prize-sheet h2 { margin: 0; font-size: 26px; line-height: 1.1; }
+.prize-sheet p { margin: 0; }
+.ps-art { width: 100%; height: 150px; border-radius: 20px; }
+.ps-prov { font-weight: 700; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.sample { font-size: 11px; font-weight: 800; color: #111; background: #ffd23d; padding: 2px 8px; border-radius: 999px; }
+.tk-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 15px; }
+.tk-facts li { display: flex; gap: 8px; align-items: flex-start; }
+.tk-facts svg { flex: none; margin-top: 2px; }
+.confirm { background: var(--surface2); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.confirm .row .btn { flex: 1; }
+.ticket-sheet { max-height: 94dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+.ticket { background: var(--surface2); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 14px; border-top: 6px solid var(--pc); }
+.tk-top { display: flex; gap: 12px; align-items: center; }
+.tk-top > div { display: flex; flex-direction: column; }
+.tk-top strong { font-size: 19px; line-height: 1.2; }
+.tk-top span { color: var(--muted); font-size: 14px; }
+.tk-art { flex: none; width: 60px; height: 60px; border-radius: 14px; }
+.tk-qr, .tk-pickup { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.qr-box { width: 210px; height: 210px; background: #fff; border-radius: 16px; padding: 8px; }
+.qr-box svg { width: 100%; height: 100%; display: block; }
+.tk-code { margin: 0; font-weight: 800; font-size: 20px; letter-spacing: 0.12em; }
+.tk-code.big { font-size: 44px; color: var(--pc); background: var(--bg); border: 2px dashed var(--pc); border-radius: 18px; padding: 10px 20px; }
+.live-clock { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 14px; color: var(--pink); }
+.tk-status { margin: 0; padding: 10px 12px; border-radius: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.tk-status.ready { background: #c6ff3d1f; color: var(--lime); }
+.tk-status.done { background: #ffffff14; color: var(--muted); }
+.ticket.used .qr-box, .ticket.used .tk-code { opacity: 0.35; }
+.burst-core strong.word { font-size: 56px; }
+.store-head strong { white-space: nowrap; }
+.lvl-note { max-width: 52%; }
