@@ -30,6 +30,7 @@ export type DemoState = {
   avatar: number // which preset avatar the teen picked (no photos of kids)
   redemptions: Redemption[] // prizes redeemed in the Store
   teenStatus: 'pending' | 'approved' | 'not-now' // the parent's answer to Jordan's account request
+  approvalBannerHidden: boolean // demo: the teen closed the "waiting for approval" banner (Reset shows it again)
   photoSettings: Record<KidId, PhotoSetting> // chosen by the parent
   mia: PointsState // the younger child's points (earned through chaperone mode)
   removals: Removal[] // parents' photo removal requests
@@ -57,7 +58,8 @@ export type SeasonClaim = { season: string; step: number; code: string; at: numb
 export type PointReport = { key: string; reason: string; at: number }
 
 const STORAGE_KEY = 'community-cool-demo'
-const VERSION = 1
+// 2: check-ins save their end time (Phase 2 fixes). Older saves start fresh.
+const VERSION = 2
 
 const startingState: DemoState = {
   version: VERSION,
@@ -72,6 +74,7 @@ const startingState: DemoState = {
   avatar: 0,
   redemptions: [],
   teenStatus: 'pending',
+  approvalBannerHidden: false,
   photoSettings: { jordan: 'group', mia: 'none' },
   mia: { lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] },
   removals: sampleRemovals(Date.now()),

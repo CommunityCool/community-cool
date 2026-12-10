@@ -17,14 +17,16 @@ children's information, ever.**
 - `npm test` runs the automatic points, store, family, host and admin tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
 - `tests/e2e/photos.cjs`: photos load, credit line + credits screen, no single-letter tiles.
-- `tests/e2e/phase2.cjs`: Phase 2 click-through (season pill, School Challenge, I'm bored, avatars, season card +
-  recap, nudges incl. automatic delivery on a fake clock). `tests/phase2.test.ts`: the Phase 2 rules.
+- `tests/e2e/phase2.cjs`: Phase 2 click-through (Explore compact row + banner dismiss, School Challenge, I'm bored,
+  Me tabs, one points number, avatars, season card + recap, nudges incl. automatic delivery on a fake clock, and a
+  check-in reopened 3 hours later that must end at its saved end time). `tests/phase2.test.ts`: the Phase 2 rules.
 - `tests/e2e/phase1.cjs`: Phase 1 click-through (Discover, reminder + calendar, streak, badges, history).
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
 - `base: './'` in vite.config.ts lets the same build work on GitHub Pages and inside Capacitor (iPhone/Android wrapper later; Capacitor `webDir` = `dist`).
 - No server for the demo. State lives on the device (localStorage) in `src/demoState.ts`.
-  A "Reset demo" button returns it to the starting point. Bump `VERSION` there if the state shape changes.
+  A "Reset demo" button returns it to the starting point. Bump `VERSION` there if the state shape changes
+  (now 2: saved check-ins carry their end time; older saves start fresh).
 - Multi-city ready: city-specific settings live in `src/community/<city>.ts`.
   Sun Prairie is first (`src/community/sun-prairie.ts`).
 - Points/levels numbers live only in `src/rules.ts`.
@@ -177,11 +179,11 @@ children's information, ever.**
 ## Points, levels & Me tab (src/points.ts, screens/MeScreen.tsx)
 - `levelFor(lifetime)` gives level, progress and points to next (tested). Spending only lowers
   the wallet, never lifetime points, so the level never goes down (tested).
-- Teen header shows a lime points chip (wallet balance) that opens the Me tab.
+- Teen header shows a lime points chip (the teen's **points**, i.e. the spendable balance) that opens **Me → Rewards**.
 - Level-up celebration (`components/LevelUp.tsx`) appears ~1.5 s after the points pop when the
   level rises. 8 hexagon level badges (`components/LevelBadge.tsx`), colors climb cool → gold.
-- Me tab (minimal profile): preset avatar (no photos of kids; unlockable styles/colors/frames, see Phase 2),
-  "Jordan R." (first name + last initial only), level ring, wallet + Store button, counts
+- Me tab (minimal profile; 3 tabs since the simplify pass, see below): preset avatar (no photos of kids; unlockable styles/colors/frames, see Phase 2),
+  "Jordan R." (first name + last initial only), level ring, points + Store button, counts
   (events, minutes out, host codes), level ladder, recent points (shows "(daily max)" when
   capped), privacy notes ("approved by your parent", "only you and your parent see this page").
 - Demo helper: "add a past week of activity (+350 pts)" (`addPastWeek` in `src/progress.ts`, tested): adds 3 sample
@@ -276,7 +278,7 @@ children's information, ever.**
   Weeks run Monday–Sunday and reset Monday 12 AM. App-user counts and weekly rates are **made-up samples** that grow
   through the week and vary week to week (so different schools win); a real app gets them from the server. The demo
   teen (Jordan, sample school Prairie View, `data/family.ts`) adds 1 to their own school once points lock in at an
-  event this week. Small card on Explore (rank, %, mini bar chart, "resets Monday · N days left") → full table
+  event this week. Small tile on Explore (school · rank, mini bar chart, "17% in · resets Mon") → full table
   (rank, bar, "68 of 410 app users checked in", %, "your school", last week's winner). School totals only, no names.
 - **I'm bored** (`src/bored.ts`, tested; `components/BoredSheet.tsx`): button next to Discover on Explore (teens).
   Events on now or starting in the next 2 hours, **closest first**; if none, the next 3 upcoming events.
@@ -299,22 +301,45 @@ children's information, ever.**
   (My kids → "Notifications Jordan can get"); the teen sees which are on and "Turned off by your parent".
   School hours = 7:30 AM–3:30 PM weekdays (`quietHours` in the community file), from an undated district bell-times
   comparison (MS 7:40–2:56, East 8:00–3:22): **confirm with the district before launch**; school holidays not handled.
-  Demo: automatic nudges start 1 minute after the app opens (not on top of the first tap); "Demo: show" buttons on Me
+  Demo: automatic nudges start 1 minute after the app opens (not on top of the first tap); "Demo: show" buttons on Me → Settings
   preview each kind without using up the day's nudge. Automated test browsers skip automatic nudges unless
   localStorage `cc-auto-nudges` = `on`.
 - **Seasons** (`src/season.ts`, tested; season data in `src/seasons/winter.ts`; `components/SeasonCard.tsx`,
   `RecapCard.tsx`, `src/useSeason.ts`): **Winter Season, Dec 1 – Feb 28** (decision: meteorological winter).
   Own look (icy blue → violet on deep navy, snow speckles) passed as CSS variables from the season file. **Season
-  points** = points earned since the season started (spending doesn't lower them). **Reward track, 6 steps:** 100
+  progress** = points earned since the season started (spending doesn't lower it), shown as a bar "This season: 110",
+  not as a separate kind of points. **Reward track, 6 steps:** 100
   Frost avatar frame · 250 Aurora avatar color · 450 free hot cocoa (Morning Mug Café, sample sponsor) · 700 winter
   sticker sheet (Library) · 1,000 1-hour arcade pass (Pixel Plaza, sample sponsor) · 1,400 Community Cool beanie
   (Community Ed) + gold stamp on the recap. Pickup steps have **Claim** → a CC-XXXX code. **Winter badges (5):**
   First Frost, Snow Day (weekend event), Warm-Up (5 events), Winter Wanderer (4 places), Polar Streak (4 weeks).
   **"Your Winter in Sun Prairie" recap**: a phone-shaped 9:16 card (events, points, winter badges, hours/minutes
   out, places, best streak, reward step) with the avatar but **no name** (safe to screenshot and share). Opens in the
-  season's last 7 days; before that "Demo: preview". Explore shows a small season pill; Me has the season card.
+  season's last 7 days; before that "Demo: preview". Explore shows a small season tile; Me → Progress has the season card.
   **Next season:** copy `seasons/winter.ts` (dates, look, badges, track), point `currentSeason` in `season.ts` at it.
 - "Minutes out" on Me and the recap now include the sample past weeks (worked out from their stay bonus).
+
+## Phase 2 fixes + simplify pass (owner tested Phase 2, Dec 2026)
+- **Stale check-ins fixed.** Sample event times are placed relative to the clock, so a check-in from 90 minutes earlier
+  kept running (it came back to +40 stay bonus, "Stayed till the end" and 103 minutes out). Now each check-in **saves its
+  real end time when it starts** (`CheckIn.endsAt`, `endOf()` in points.ts, tested) and is checked out at that time no
+  matter how sample times move. On opening the app, any check-in whose saved end has passed is closed right away (the
+  auto check-out runs once on start, then every 5 s), even if its event is no longer listed.
+- **Explore is shorter at the top:** Discover and I'm bored are one compact row ("Swipe through events" / "Next 2 hours");
+  the season pill and School Challenge card became **one row of two small tiles placed after the first day of events**
+  (`.explore-extras`: `SeasonMini` → Me → Progress, scrolled to the season card; `ChallengeMini` → the full table).
+  The **"Waiting for your parent to approve" banner has an X** in the demo (`demo.approvalBannerHidden`; Reset brings it back).
+- **Me has 3 tabs at the top** (`MeTab`, the choice lives in App so other screens can open a tab):
+  **Progress** (avatar + level card, streak, events/minutes/codes, season card with track + recap, your plans, levels),
+  **Rewards** (your points + Store, event prizes, claimed season prize codes, badges + winter badges, recent points +
+  full history), **Settings** (notifications, privacy, demo helpers, photo credits). Points chip → Rewards, Badge pop-up
+  "See" → Rewards, season tile → Progress.
+- **One points number for teens:** "points" everywhere (chip, Rewards "Your points", Store "Your points"). The season is a
+  progress bar ("This season: 110"), not its own kind of points. "Lifetime" appears only inside the level card
+  ("Lifetime: N pts · your level never goes down"). The recap says "points earned".
+- **Confirmed decisions (owner):** "I'm bored" distance is measured from the teen's school (keep); school hours
+  7:30 AM–3:30 PM are a placeholder (see Pre-launch list); plan reminders the teen asked for don't count toward the
+  1-a-day nudge limit; Winter Season runs Dec 1–Feb 28.
 
 ## Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
 - 13 sample prizes from the schools, Library, Community Ed, Parks & Rec and 6 **made-up** sponsors
@@ -397,7 +422,7 @@ Base 50 pts per check-in · check-in points lock in after 10 min at the event ·
 host code +25 · follow-through +10 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
 8 levels from Rookie to Local Legend. Level (lifetime points) never goes down;
-the wallet is spendable.
+the spendable balance is shown to teens simply as "points".
 
 ## Safety rules (must hold everywhere)
 No chat, comments, or DMs. Only approved hosts post photos; kids can't post.
@@ -428,6 +453,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
   Lucide icons only, compact Explore list, typographic prizes, flat badges/avatars, Archivo font, calmer
   dark look, host cover photo upload. Then: Wikimedia Commons photos on 14 events + Photo credits screen,
   activity tiles instead of letters, sport named on drop-in tiles.
+- [x] Phase 2 fixes + simplify pass (owner tested): saved check-in end time, compact Explore row + closable approval
+  banner, Me tabs (Progress / Rewards / Settings), one points number
 - [x] Phase 2 (owner asked): School Challenge (share-based, weekly), I'm bored, unlockable avatars, nudges with
   quiet hours + parent switches, Winter Season (look, badges, 6-step reward track, recap card)
 - [x] Phase 1.5 fixes (owner tested): no "left the area" tracking (check-out at event end or tap), "checked out of
@@ -437,6 +464,14 @@ profiles are minimal. Admins can remove content and suspend accounts.
   +10 follow-through (no no-show penalty), automatic face blur + one-tap photo removal, spots left + first-X prizes
 - [x] Phase 1 (owner asked): glossy pictures (later replaced by the design pass) + category icons, Discover feed, weekly streaks, badges,
   I'm going → reminder + Add to calendar, full points history with "Something's wrong?"
+
+## Pre-launch list (must be done before real kids use it)
+- **Confirm bell times + school holidays with the district** (school-hours quiet time is a 7:30–3:30 weekday placeholder;
+  holidays aren't handled yet).
+- Real accounts need COPPA parental consent + a legal/privacy review.
+- Real face detection + blurring on every photo before upload (the demo only shows the step).
+- Signed single-use prize codes checked by a server; real push notifications need an app/server.
+- Own or paid map tile provider for heavy use (OSM tile policy).
 
 ## Later / undecided (do NOT build yet)
 (Done in Step 11: middle schools, 3 elementary schools and a community building were added.

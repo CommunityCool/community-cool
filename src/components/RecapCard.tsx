@@ -29,7 +29,7 @@ export function RecapCard({ recap: r, onClose }: { recap: Recap; onClose: () => 
         <div className="rc-avatar"><Avatar look={look} size={128} /></div>
         <div className="rc-grid">
           <div><strong>{r.events}</strong><span>events</span></div>
-          <div><strong>{r.points.toLocaleString()}</strong><span>points</span></div>
+          <div><strong>{r.points.toLocaleString()}</strong><span>points earned</span></div>
           <div><strong>{r.badges}</strong><span>{s.short.toLowerCase()} badges</span></div>
           <div><strong>{hours ?? r.minutesOut}</strong><span>{hours ? 'hours out' : 'minutes out'}</span></div>
         </div>

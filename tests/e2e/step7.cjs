@@ -9,9 +9,9 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('prizes shown:', await p.$$eval('.prize', x => x.length), '| need-more labels:', await p.$$eval('.prize em', x => x.length));
   await p.screenshot({ path: out + 'step7-store-empty.png' });
   // earn points via demo boost on Me
-  await p.click('.tab:has-text("Me")'); for (let i = 0; i < 2; i++) { await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(1800);
+  await p.click('.tab:has-text("Me")'); await p.click('.me-tab:has-text("Settings")'); for (let i = 0; i < 2; i++) { await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(1800);
   if (await p.$('.lu-card')) await p.click('.lu-card .btn'); }
-  const lvlBefore = await p.textContent('.lvl-name');
+  await p.click('.me-tab:has-text("Progress")'); const lvlBefore = await p.textContent('.lvl-name');
   await p.click('.tab:has-text("Store")'); await p.waitForTimeout(400);
   console.log('wallet:', await p.textContent('.store-head strong'));
   await p.screenshot({ path: out + 'step7-store.png' });

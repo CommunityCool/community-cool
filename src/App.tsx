@@ -16,7 +16,7 @@ import { CheckInScreen } from './screens/CheckInScreen'
 import { CheckInSheet } from './components/CheckInSheet'
 import { Burst } from './components/Burst'
 import { levelFor } from './points'
-import { MeScreen } from './screens/MeScreen'
+import { MeScreen, type MeTab } from './screens/MeScreen'
 import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
 import { PhotosScreen } from './screens/PhotosScreen'
@@ -38,6 +38,12 @@ export default function App() {
   const demo = useDemo()
   const tabs = tabsByRole[demo.role]
   const [tabId, setTabId] = useState<TabId>(tabs[0].id)
+  const [meTab, setMeTab] = useState<MeTab>('progress')
+  const openMe = (t: MeTab, focus?: string) => {
+    setMeTab(t); setTabId('me')
+    // e.g. the season tile on Explore jumps straight to the season card
+    if (focus) setTimeout(() => document.querySelector(focus)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 150)
+  }
   const [sheetOpen, setSheetOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
@@ -125,6 +131,7 @@ export default function App() {
   // Every few seconds: lock in check-in points after 10 min, count stay bonus,
   // check out of events that have ended (works even with the panel closed).
   useEffect(() => {
+    tick(events) // right away too: close any check-in whose saved end time passed while the app was closed
     const t = setInterval(() => tick(events), 5000)
     return () => clearInterval(t)
   }, [events])
@@ -153,7 +160,7 @@ export default function App() {
           <span className="city">{currentCommunity.name}, {currentCommunity.state}</span>
         </div>
         {demo.role === 'teen' && (
-          <button className="pts-chip" onClick={() => setTabId('me')} aria-label={`${demo.walletPoints} points. Open your profile`}>
+          <button className="pts-chip" onClick={() => openMe('rewards')} aria-label={`${demo.walletPoints} points. Open your points`}>
             <Icon name="bolt" size={16} /> {demo.walletPoints.toLocaleString()}
           </button>
         )}
@@ -172,15 +179,16 @@ export default function App() {
               <span> {demo.role === 'teen' ? 'Check-ins are off for now. Your parent was told.' : 'Your events are hidden and you can’t post photos.'}</span></p>
           </div>
         )}
-        {demo.role === 'teen' && demo.teenStatus !== 'approved' && tab.id !== 'map' && (
+        {demo.role === 'teen' && demo.teenStatus !== 'approved' && !demo.approvalBannerHidden && tab.id !== 'map' && (
           <div className="wait-banner">
             <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for your parent to approve your account.' : 'Your parent said “not now.”'}</strong>
               <span> Demo: you can still try everything.</span></p>
             <button className="btn sm" onClick={() => pickRole('parent')}>Switch to Parent</button>
+            <button className="banner-x" aria-label="Hide this message (demo)" onClick={() => updateDemo((d) => ({ ...d, approvalBannerHidden: true }))}><Icon name="x" size={16} /></button>
           </div>
         )}
         {tab.id === 'explore' || tab.id === 'events' ? (
-          <Explore onOpen={(e) => open(e.id)} onSeason={() => setTabId('me')} />
+          <Explore onOpen={(e) => open(e.id)} onSeason={() => openMe('progress', '.me .season-card')} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
         ) : tab.id === 'queue' ? (
@@ -200,7 +208,7 @@ export default function App() {
         ) : tab.id === 'store' ? (
           <StoreScreen />
         ) : tab.id === 'me' ? (
-          <MeScreen onStore={() => setTabId('store')} />
+          <MeScreen onStore={() => setTabId('store')} tab={meTab} onTab={setMeTab} />
         ) : tab.id === 'checkin' ? (
           <CheckInScreen onOpen={(e) => open(e.id)} onCheckIn={(e) => tryCheckIn(e.id)} />
         ) : (
@@ -219,7 +227,7 @@ export default function App() {
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}
       {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} />}
       <PhoneNotice onOpen={open} />
-      {newBadge && <BadgePop id={newBadge} onClose={() => setNewBadge(null)} onSee={() => { setNewBadge(null); setTabId('me') }} />}
+      {newBadge && <BadgePop id={newBadge} onClose={() => setNewBadge(null)} onSee={() => { setNewBadge(null); openMe('rewards') }} />}
       <Burst />
       {levelUp !== null && <LevelUp index={levelUp} onClose={() => setLevelUp(null)} />}
 

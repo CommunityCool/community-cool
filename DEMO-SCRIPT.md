@@ -20,7 +20,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 
 > **Sample nudges:** outside school hours (weekday evenings, weekends) one sample nudge may drop in by itself
 > about a minute after you open the app, at most once a day. That's the feature working; just tap the X.
-> During a school-day meeting none appear by themselves; use the **Demo: show** buttons on Me.
+> During a school-day meeting none appear by themselves; use the **Demo: show** buttons on **Me → Settings**.
 
 ---
 
@@ -30,7 +30,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 
 | Say | Tap |
 |---|---|
-| "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner. |
+| "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner (tap its **X** to hide it for the rest of the demo; **Reset demo** brings it back). |
 | "Before a teen can use it, a parent says yes." | **Switch to Parent** → tick **I'm Jordan's parent** → **Approve**. |
 | "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
 | "And they can get a check-out alert." | Tick **Alert me when Jordan checks out**. |
@@ -44,8 +44,8 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "Hosts can reward the first arrivals." | After the points lock in: **You're #24! The first 25 get a free sports drink** and its code. |
 | "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25**. |
 | "Nobody has to remember to check out." | Tap **Demo: pretend the event just ended** (or **Check out**) → checked out, the **here now** count drops by 1, and the parent's sample alert drops in: **"Jordan checked out of Open Gym: Hoops Night at 4:45 PM"**. In real life this happens by itself when the event ends. |
-| "Points build a level that never goes down, and a wallet to spend." | Tap the lime points chip → **Me**. Point at the **1-week streak** and the **First check-in** badge. |
-| "Streaks are weekly, not daily: one event a week keeps it going. No pressure to be on the app every day." | Tap **Demo: add a past week of activity** twice → level-up, **3-week streak**, more badges unlock. |
+| "One points number to spend, and a level that never goes down." | Tap the lime points chip → **Me → Rewards** (your points + the **First check-in** badge), then the **Progress** tab (level + **1-week streak**). |
+| "Streaks are weekly, not daily: one event a week keeps it going. No pressure to be on the app every day." | **Settings** tab → tap **Demo: add a past week of activity** twice → level-up, **3-week streak**, more badges unlock. |
 | "Every point is accounted for, and a teen can flag a mistake." | **See full history** → every point with what, when, where → **Something's wrong?** → pick a reason → **Send**. |
 | "And they can spend them locally." | **Store** → **Free single scoop** → **Redeem** → QR coupon with a live clock. |
 
@@ -98,7 +98,7 @@ What they care about: **using parks and buildings, low staff effort, and a city 
 What they care about: **foot traffic from local teens, and their brand next to something positive.**
 
 1. **Store**: local sponsor prizes next to school and library prizes. Filter **Local sponsors**.
-   (Need more points? **Me → Demo: add a past week of activity** again.)
+   (Need more points? **Me → Settings → Demo: add a past week of activity** again.)
 2. Redeem **Free slice + drink** → **QR coupon**: "One use, good for 30 days, with a live clock so a
    screenshot can't be passed around."
 3. Tap **Demo: the business scans it** → **Used ✓**.
@@ -119,7 +119,7 @@ What they care about: **foot traffic from local teens, and their brand next to s
 ## Phase 2 add-ons: the social energy (about 1 minute each, any audience)
 
 **School Challenge** (great for the district)
-1. **Explore** → the **School Challenge** card: "Prairie View is 3rd of 5".
+1. **Explore** → scroll past today's events → the **School Challenge** tile: "Prairie View · 3rd".
 2. Tap it → the full table. Say: "Schools are ranked by the **share** of their app users who got out this week, not
    raw totals, so a small school can beat a big one. It starts over every Monday."
 3. Point at "School totals only. No student names, ever." (The numbers are samples.)
@@ -130,21 +130,22 @@ What they care about: **foot traffic from local teens, and their brand next to s
 3. (Late in the evening, when nothing is on, it shows the next 3 events instead.)
 
 **Unlockable avatars**
-1. **Me** → tap the avatar → **Style / Color / Frame**. Locked ones show a lock and the level that unlocks them.
+1. **Me → Progress** → tap the avatar → **Style / Color / Frame**. Locked ones show a lock and the level that unlocks them.
 2. Tap a locked one: "Prism: Unlocks at Level 5 · Trailblazer". Pick an open one → **Done**.
 3. Say: "Kids never upload photos of themselves. They level up to unlock new looks." (Press **Demo: add a past
-   week** on Me first: the **Level up** card lists what's new for the avatar.)
+   week** on **Me → Settings** first: the **Level up** card lists what's new for the avatar.)
 
 **Nudges** (sample notifications)
-1. **Me** → **Notifications**: the rules are on screen (never during school, never after 9 PM, max 1 a day).
+1. **Me → Settings** → **Notifications**: the rules are on screen (never during school, never after 9 PM, max 1 a day).
 2. Tap **Demo: show** on **Popular events**, **Weekly roundup** and **Streak reminders** to show each one.
 3. **Viewing as → Parent** → under Jordan, **Notifications Jordan can get**: untick one, switch back to Teen, and it
    says "Turned off by your parent".
 
 **Winter Season** (great for sponsors)
-1. **Explore** → the **Winter Season** pill, or **Me** → the snowy **Winter Season** card.
-2. Show the **reward track** (6 steps: avatar frame, avatar color, hot cocoa, stickers, arcade pass, beanie) and the
-   **Winter badges**. With 2 past weeks added, steps 1–2 are unlocked: the **Frost** frame and **Aurora** color appear
+1. **Explore** → the **Winter Season** tile next to the School Challenge ("This season: 350" with a progress bar) →
+   it jumps to the snowy season card on **Me → Progress**.
+2. Show the **reward track** (6 steps: avatar frame, avatar color, hot cocoa, stickers, arcade pass, beanie). The
+   **Winter badges** are on **Me → Rewards**. With 2 past weeks added, steps 1–2 are unlocked: the **Frost** frame and **Aurora** color appear
    in the avatar picker.
 3. **Demo: preview** → the **"Your Winter in Sun Prairie"** card: events, points, badges, hours out. Say: "Kids
    screenshot this and share it. There's no name on it, on purpose." (For real, it opens in the season's last week.)

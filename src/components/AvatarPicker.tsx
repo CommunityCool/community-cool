@@ -19,7 +19,7 @@ export function AvatarPicker({ look, levelIndex, seasonSteps, initial, onPick, o
   const howTo = (u: Unlock) => {
     if ('level' in u) return `Unlocks at ${unlockLabel(u)}`
     const r = currentSeason.track.find((x) => x.step === u.step)
-    return `${currentSeason.name} reward: earn ${r?.points ?? '?'} season points`
+    return `${currentSeason.name} reward: reach ${r?.points ?? '?'} points this season`
   }
   const total = styles.length + colors.length + frames.length
   const have = [...styles, ...colors, ...frames].filter((x) => open(x.unlock)).length

@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   award, checkIn, checkOut, earnedToday, enterHostCode, hostCodeFor, currentMinute,
-  settleStay, skipAhead, autoCheckOut, checkInWithCode, lockIn, lockInLeft, stayBonusFor, levelFor, demoBoost, type PointsState,
+  settleStay, skipAhead, autoCheckOut, checkInWithCode, lockIn, lockInLeft, isActive, stayBonusFor, levelFor, demoBoost, type PointsState,
 } from '../src/points.ts'
 import { levels, rules } from '../src/rules.ts'
 
@@ -202,4 +202,23 @@ test('host code entered before 10 minutes waits too; demo skip-ahead locks every
   assert.equal(code.state.walletPoints, 0)
   const [s] = skipAhead(code.state, e, T0 + min(2)) // 17 minutes counted
   assert.equal(s.walletPoints, rules.basePoints + rules.hostCodeBonus + rules.bonusPer15Min)
+})
+
+test('stale check-ins: the saved end time wins, even when sample event times shift later', () => {
+  const e = ev('s', -30, 45) // ends 45 minutes after check-in
+  const r = checkIn(fresh(), e, T0)
+  assert.ok(r.ok)
+  assert.equal(r.state.checkins.s.endsAt, T0 + min(45))
+  // 90 minutes later the sample event has slid with the clock and looks "live" again
+  const shifted = ev('s', 60, 200)
+  const back = T0 + min(90)
+  const [out, ended] = autoCheckOut(r.state, [shifted], back)
+  assert.deepEqual(ended, ['s'])
+  const c = out.checkins.s
+  assert.equal(c.endedAt, T0 + min(45), 'checked out at the saved end, not later')
+  assert.equal(c.endReason, 'ended')
+  assert.equal(c.stay, 30, '45 minutes → +30, never the 90 minutes that passed')
+  assert.equal(isActive(c, shifted, back), false)
+  // closed even if the event is no longer in the list at all
+  assert.deepEqual(autoCheckOut(r.state, [], back)[1], ['s'])
 })

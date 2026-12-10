@@ -25,7 +25,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   await p.click('.ci-sheet .linkish'); await p.fill('.ci-sheet .code-row input', (await p.textContent('.ci-sheet .peek strong')).trim()); await p.click('.ci-sheet .code-row .btn'); await p.waitForTimeout(400);
   await p.click('.ci-sheet .btn:has-text("Done")'); await p.waitForTimeout(1800);
   console.log('wallet after check-in:', (await p.textContent('.pts-chip')).trim());
-  await p.click('.pts-chip'); await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(2000);
+  await p.click('.pts-chip'); await p.click('.me-tab:has-text("Settings")'); await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(2000);
   console.log('level up:', await p.textContent('.lu-card h2').catch(() => 'none')); if (await p.$('.lu-card')) await p.click('.lu-card .btn');
   await p.click('.tab:has-text("Store")'); await p.click('.prize:has-text("Free single scoop")'); await p.click('.prize-sheet .btn.primary'); await p.click('.confirm .btn.primary'); await p.waitForTimeout(2600);
   console.log('coupon QR:', !!(await p.$('.qr-box svg')), '| live clock:', !!(await p.$('.live-clock')));

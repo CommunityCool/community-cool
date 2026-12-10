@@ -30,7 +30,7 @@ export function PointsHistory({ onClose }: { onClose: () => void }) {
         where: placeId ? placeById[placeId].name : '', capped: l.got < l.asked, entry: l,
       }
     }),
-    ...demo.redemptions.map((r) => ({ key: 'r-' + r.id, at: r.at, pts: -r.cost, label: 'Store', what: prizeById[r.prizeId]?.title ?? 'Prize', where: 'Spent from your wallet', spend: true })),
+    ...demo.redemptions.map((r) => ({ key: 'r-' + r.id, at: r.at, pts: -r.cost, label: 'Store', what: prizeById[r.prizeId]?.title ?? 'Prize', where: 'Spent in the Store', spend: true })),
   ].sort((a, b) => b.at - a.at)
 
   const groups: { day: string; rows: Row[] }[] = []

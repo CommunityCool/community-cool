@@ -1,5 +1,5 @@
 import { useEvents } from '../useEvents'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
@@ -11,9 +11,9 @@ import { currentCommunity } from '../community/sun-prairie'
 import { goingCount, hereNow } from '../counts'
 import { useDemo } from '../demoState'
 import { Discover } from './Discover'
-import { ChallengeCard } from '../components/SchoolChallenge'
+import { ChallengeMini } from '../components/SchoolChallenge'
 import { BoredSheet } from '../components/BoredSheet'
-import { SeasonPill } from '../components/SeasonCard'
+import { SeasonMini } from '../components/SeasonCard'
 
 type DayPick = 'all' | 'weekend' | number // number = days from today
 
@@ -51,22 +51,28 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
     else groups.push({ label, items: [e] })
   }
 
+  // Season + School Challenge share one compact row, below the first day's events.
+  const extras = teen ? (
+    <div className="explore-extras">
+      {onSeason && <SeasonMini onOpen={onSeason} />}
+      <ChallengeMini />
+    </div>
+  ) : null
+
   return (
     <div className="explore">
       <h1 className="page-title">What’s happening in {currentCommunity.name}</h1>
 
-      {teen && onSeason && <SeasonPill onOpen={onSeason} />}
-
       <div className={'explore-actions' + (teen ? ' two' : '')}>
         <button className="discover-btn" onClick={() => setDiscover(true)}>
           <span className="disc-btn-icon"><Icon name="play" size={20} /></span>
-          <span><strong>Discover</strong><small>Swipe through what’s coming up</small></span>
+          <span><strong>Discover</strong><small>Swipe through events</small></span>
           {!teen && <Icon name="chevron" size={20} />}
         </button>
         {teen && (
           <button className="bored-btn" onClick={() => setBored(true)}>
             <span className="disc-btn-icon"><Icon name="shuffle" size={20} /></span>
-            <span><strong>I’m bored</strong><small>What’s on in the next 2 hours</small></span>
+            <span><strong>I’m bored</strong><small>Next 2 hours</small></span>
           </button>
         )}
       </div>
@@ -90,8 +96,6 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
           </div>
         </section>
       )}
-
-      {teen && <ChallengeCard />}
 
       <div className="chips days" role="group" aria-label="Pick a day">
         <button className={'chip' + (day === 'all' ? ' on' : '')} onClick={() => setDay('all')}>All</button>
@@ -121,8 +125,9 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
         </div>
       )}
 
-      {groups.map((g) => (
-        <section key={g.label} className="day-group">
+      {groups.map((g, gi) => (
+        <Fragment key={g.label}>
+        <section className="day-group">
           <h2 className="day-head">{g.label}</h2>
           <ul className="ev-list">
             {g.items.map((e) => {
@@ -151,7 +156,10 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
             })}
           </ul>
         </section>
+        {gi === 0 && extras}
+        </Fragment>
       ))}
+      {groups.length === 0 && extras}
     </div>
   )
 }

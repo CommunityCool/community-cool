@@ -20,13 +20,21 @@ import { AvatarPicker } from '../components/AvatarPicker'
 import { usableLook } from '../avatars'
 import { useSeason } from '../useSeason'
 import { minutesOut } from '../season'
-import { SeasonCard } from '../components/SeasonCard'
+import { SeasonBadges, SeasonCard } from '../components/SeasonCard'
 import { NudgeCard } from '../components/NudgeCard'
 import { LevelBadge, levelColors } from '../components/LevelBadge'
 import { Icon } from '../components/Icon'
 
 
-export function MeScreen({ onStore }: { onStore: () => void }) {
+export type MeTab = 'progress' | 'rewards' | 'settings'
+const meTabs: { id: MeTab; label: string }[] = [
+  { id: 'progress', label: 'Progress' },
+  { id: 'rewards', label: 'Rewards' },
+  { id: 'settings', label: 'Settings' },
+]
+
+// Me is split into 3 tabs (owner, simplify pass): Progress · Rewards · Settings.
+export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: MeTab; onTab: (t: MeTab) => void }) {
   const demo = useDemo()
   const events = useEvents()
   const [picking, setPicking] = useState(false)
@@ -39,7 +47,9 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
 
   const attended = visits.length
   const minutes = minutesOut(events.filter((e) => demo.checkins[e.id]).map((e) => ({ at: demo.checkins[e.id].at, minutes: stayMinutes(demo.checkins[e.id], e, now) })), demo.ledger)
-  const { track } = useSeason()
+  const { track, season } = useSeason()
+  const seasonCodes = demo.seasonClaims.filter((c) => c.season === season.id)
+    .map((c) => ({ ...c, label: season.track.find((r) => r.step === c.step)?.name ?? 'Season prize' }))
   const look = usableLook(demo.avatarLook, lvl.index, track.steps)
   const codes = Object.values(demo.checkins).filter((c) => c.code).length
   const recent = [...demo.ledger].sort((a, b) => b.at - a.at).slice(0, 4)
@@ -52,6 +62,13 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
 
   return (
     <div className="me">
+      <div className="me-tabs" role="tablist" aria-label="Me">
+        {meTabs.map((t) => (
+          <button key={t.id} role="tab" aria-selected={tab === t.id} className={'me-tab' + (tab === t.id ? ' on' : '')} onClick={() => { onTab(t.id); window.scrollTo(0, 0) }}>{t.label}</button>
+        ))}
+      </div>
+
+      {tab === 'progress' && (<>
       <section className="me-head">
         <button className="ring-wrap" onClick={() => setPicking(true)} aria-label="Change avatar">
           <svg className="lvl-ring" viewBox="0 0 120 120" aria-hidden="true">
@@ -66,25 +83,15 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <h1>{name}</h1>
         <p className="lvl-name" style={{ color }}>Level {lvl.number} · {lvl.name}</p>
         <p className="muted small">
-          {lvl.next ? `${lvl.toNext.toLocaleString()} pts to ${lvl.next.name}` : 'Top level reached!'} · {demo.lifetimePoints.toLocaleString()} lifetime pts
+          {lvl.next ? `${lvl.toNext.toLocaleString()} pts to ${lvl.next.name}` : 'Top level reached!'}
         </p>
+        <p className="muted small lifetime">Lifetime: {demo.lifetimePoints.toLocaleString()} pts · your level never goes down</p>
       </section>
 
       {picking && (
         <AvatarPicker look={look} levelIndex={lvl.index} seasonSteps={track.steps} initial="J"
           onPick={(l) => updateDemo((s) => ({ ...s, avatarLook: l }))} onClose={() => setPicking(false)} />
       )}
-
-      <section className="wallet-card">
-        <div>
-          <span className="muted small">Wallet</span>
-          <strong><Icon name="bolt" size={24} /> {demo.walletPoints.toLocaleString()} pts</strong>
-          <span className="muted small">Spend these in the Store. Your level never goes down.</span>
-        </div>
-        <button className="btn primary" onClick={onStore}>Store</button>
-      </section>
-
-      <SeasonCard />
 
       <StreakCard />
 
@@ -94,17 +101,7 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <div><strong>{codes}</strong><span>host codes</span></div>
       </section>
 
-      <h2 className="me-h2">Badges <small className="muted">{badges.filter((b) => b.earned).length} of {badges.length}</small></h2>
-      <div className="badge-grid">
-        {badges.map((b) => (
-          <div key={b.id} className={'badge' + (b.earned ? ' earned' : '')}>
-            <BadgeArt id={b.id} earned={b.earned} size={54} />
-            <strong>{b.name}</strong>
-            <small>{b.how}</small>
-            {!b.earned && b.need > 1 && <span className="bar" aria-label={`${b.have} of ${b.need}`}><i style={{ width: `${(100 * b.have) / b.need}%` }} /></span>}
-          </div>
-        ))}
-      </div>
+      <SeasonCard />
 
       <h2 className="me-h2">Your plans</h2>
       {plans.length === 0 && <p className="muted">Tap “I’m going” on an event and it shows up here with a reminder.</p>}
@@ -121,18 +118,6 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <button className="btn demo-btn" onClick={() => { window.scrollTo(0, 0); showNotice(reminderText(plans[0])) }}>Demo: show a sample reminder</button>
       )}
 
-      {demo.eventRewards.length > 0 && (<>
-        <h2 className="me-h2">Event prizes</h2>
-        <ul className="activity">
-          {demo.eventRewards.map((r) => (
-            <li key={r.eventId}>
-              <span><strong><Icon name="gift" size={15} /> {r.prize}</strong><small>#{r.place} to check in · {title(r.eventId)}</small></span>
-              <b className="mono">{r.code}</b>
-            </li>
-          ))}
-        </ul>
-      </>)}
-
       <h2 className="me-h2">Levels</h2>
       <ol className="ladder">
         {levels.map((l, i) => {
@@ -146,6 +131,55 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
           )
         })}
       </ol>
+      </>)}
+
+      {tab === 'rewards' && (<>
+      <section className="wallet-card">
+        <div>
+          <span className="muted small">Your points</span>
+          <strong><Icon name="bolt" size={24} /> {demo.walletPoints.toLocaleString()}</strong>
+          <span className="muted small">Spend them in the Store. Spending never lowers your level.</span>
+        </div>
+        <button className="btn primary" onClick={onStore}>Store</button>
+      </section>
+
+      {demo.eventRewards.length > 0 && (<>
+        <h2 className="me-h2">Event prizes</h2>
+        <ul className="activity">
+          {demo.eventRewards.map((r) => (
+            <li key={r.eventId}>
+              <span><strong><Icon name="gift" size={15} /> {r.prize}</strong><small>#{r.place} to check in · {title(r.eventId)}</small></span>
+              <b className="mono">{r.code}</b>
+            </li>
+          ))}
+        </ul>
+      </>)}
+
+      {seasonCodes.length > 0 && (<>
+        <h2 className="me-h2">Season prizes</h2>
+        <ul className="activity">
+          {seasonCodes.map((c) => (
+            <li key={c.step}>
+              <span><strong><Icon name="gift" size={15} /> {c.label}</strong><small>Show this code to pick it up</small></span>
+              <b className="mono">{c.code}</b>
+            </li>
+          ))}
+        </ul>
+      </>)}
+
+      <h2 className="me-h2">Badges <small className="muted">{badges.filter((b) => b.earned).length} of {badges.length}</small></h2>
+      <div className="badge-grid">
+        {badges.map((b) => (
+          <div key={b.id} className={'badge' + (b.earned ? ' earned' : '')}>
+            <BadgeArt id={b.id} earned={b.earned} size={54} />
+            <strong>{b.name}</strong>
+            <small>{b.how}</small>
+            {!b.earned && b.need > 1 && <span className="bar" aria-label={`${b.have} of ${b.need}`}><i style={{ width: `${(100 * b.have) / b.need}%` }} /></span>}
+          </div>
+        ))}
+      </div>
+
+      <SeasonBadges />
 
       <h2 className="me-h2">Recent points</h2>
       {recent.length === 0 && <p className="muted">Check in at an event to start earning.</p>}
@@ -161,7 +195,9 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <button className="btn ghost see-all" onClick={() => setHistory(true)}>See full history · Something wrong?</button>
       )}
       {history && <PointsHistory onClose={() => setHistory(false)} />}
+      </>)}
 
+      {tab === 'settings' && (<>
       <NudgeCard />
 
       <section className="privacy">
@@ -171,11 +207,13 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         <p><Icon name="shield" size={16} /> No chat, no DMs, no comments, no photos of you.</p>
       </section>
 
+      <h2 className="me-h2">Demo helpers</h2>
       <button className="btn demo-btn" onClick={() => updateDemo((s) => addPastWeek(s, Date.now()))}>
         Demo: add a past week of activity (+{PAST_WEEK_POINTS} pts)
       </button>
       <p className="muted small">Demo helper: adds 3 sample visits in the week before your earliest activity, so you can show level-ups, the streak, badges and the Store. Max {rules.dailyMax} pts/day still applies to real check-ins.</p>
       <button className="linkish credits-link" onClick={openCredits}><Icon name="image" size={16} /> Photo credits</button>
+      </>)}
     </div>
   )
 }

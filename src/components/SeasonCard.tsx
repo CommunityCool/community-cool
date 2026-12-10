@@ -12,22 +12,10 @@ const short = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 
 export const seasonVars = (look: { a: string; b: string; deep: string; glow: string }) =>
   ({ '--sa': look.a, '--sb': look.b, '--sdeep': look.deep, '--sglow': look.glow }) as CSSProperties
 
-// Small pill on Explore: "❄ Winter Season · 81 days left"
-export function SeasonPill({ onOpen }: { onOpen: () => void }) {
-  const { season, daysLeft, points } = useSeason()
-  return (
-    <button className="season-pill" style={seasonVars(season.look)} onClick={onOpen}>
-      <Icon name={season.icon} size={15} /> <strong>{season.name}</strong>
-      <span>{points} season pts · {daysLeft} days left</span>
-      <Icon name="chevron" size={14} className="rot" />
-    </button>
-  )
-}
-
 // The season card on Me (also opened from the Explore pill).
 export function SeasonCard() {
   const demo = useDemo()
-  const { season, window: w, points, track, badges, daysLeft, recapOpen, recap } = useSeason()
+  const { season, window: w, points, track, daysLeft, recapOpen, recap } = useSeason()
   const [recapShown, setRecapShown] = useState(false)
   const claimed = (step: number) => demo.seasonClaims.find((c) => c.season === season.id && c.step === step)
   const recapDate = short(w.end - RECAP_OPENS_DAYS_BEFORE_END * 86400000)
@@ -40,8 +28,14 @@ export function SeasonCard() {
           <h2>{season.name}</h2>
           <small>{short(w.start)} – {short(w.end - 1)} · {daysLeft} days left</small>
         </div>
-        <div className="sc-pts"><strong>{points.toLocaleString()}</strong><small>season pts</small></div>
       </header>
+
+      <div className="sc-progress">
+        <span>This season: <b>{points.toLocaleString()}</b></span>
+        <span className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(track.progress * 100)}
+          aria-label={track.next ? `Progress to ${track.next.name}` : 'Reward track complete'}><i style={{ width: `${Math.round(track.progress * 100)}%` }} /></span>
+        <small>{track.next ? <>{(track.next.points - points).toLocaleString()} more to <b>{track.next.name}</b></> : 'Reward track complete!'}</small>
+      </div>
 
       <h3 className="sc-label">Reward track</h3>
       <ol className="sc-track">
@@ -62,24 +56,6 @@ export function SeasonCard() {
           )
         })}
       </ol>
-      {track.next && (
-        <div className="sc-next">
-          <span className="bar"><i style={{ width: `${Math.round(track.progress * 100)}%` }} /></span>
-          <small>{(track.next.points - points).toLocaleString()} pts to <b>{track.next.name}</b></small>
-        </div>
-      )}
-
-      <h3 className="sc-label">{season.short} badges <small>{badges.filter((b) => b.earned).length} of {badges.length}</small></h3>
-      <div className="sc-badges">
-        {badges.map((b) => (
-          <div key={b.id} className={'sc-badge' + (b.earned ? ' earned' : '')} title={b.how}>
-            <span className="sc-b-ring"><Icon name={b.icon} size={20} /></span>
-            <strong>{b.name}</strong>
-            <small>{b.earned ? 'Earned' : b.need > 1 ? `${b.have} of ${b.need}` : b.how}</small>
-          </div>
-        ))}
-      </div>
-
       <div className="sc-recap">
         <div>
           <strong>{recap.title}</strong>
@@ -91,5 +67,38 @@ export function SeasonCard() {
       </div>
       {recapShown && <RecapCard recap={recap} onClose={() => setRecapShown(false)} />}
     </section>
+  )
+}
+
+// Winter badges, shown with the other badges on Me → Rewards.
+export function SeasonBadges() {
+  const { season, badges } = useSeason()
+  return (
+    <section className="season-card sc-badges-card" style={seasonVars(season.look)} aria-label={`${season.short} badges`}>
+      <div className="sc-snow" aria-hidden="true" />
+      <h3 className="sc-label"><Icon name={season.icon} size={14} /> {season.short} badges <small>{badges.filter((b) => b.earned).length} of {badges.length} · this season only</small></h3>
+      <div className="sc-badges">
+        {badges.map((b) => (
+          <div key={b.id} className={'sc-badge' + (b.earned ? ' earned' : '')} title={b.how}>
+            <span className="sc-b-ring"><Icon name={b.icon} size={20} /></span>
+            <strong>{b.name}</strong>
+            <small>{b.earned ? 'Earned' : b.need > 1 ? `${b.have} of ${b.need}` : b.how}</small>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// Explore: one compact row with the season (left) and the School Challenge (right).
+export function SeasonMini({ onOpen }: { onOpen: () => void }) {
+  const { season, points, track, daysLeft } = useSeason()
+  return (
+    <button className="mini-tile season-mini" style={seasonVars(season.look)} onClick={onOpen} aria-label={`${season.name}: this season ${points} points. Open your progress`}>
+      <small><Icon name={season.icon} size={13} /> {season.name}</small>
+      <strong>This season: {points.toLocaleString()}</strong>
+      <span className="bar"><i style={{ width: `${Math.round(track.progress * 100)}%` }} /></span>
+      <span className="mini-sub">{daysLeft} days left</span>
+    </button>
   )
 }

@@ -1161,3 +1161,33 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .rc-close { width: auto; padding: 0 28px; }
 .ch-sheet, .bored-sheet { max-height: 90dvh; overflow-y: auto; }
 .ch-sheet > p.muted { margin: 0 0 8px; }
+
+/* Phase 2 simplify pass: compact Explore actions + one row for season and School Challenge */
+.explore-actions.two .discover-btn, .explore-actions.two .bored-btn { flex-direction: row; align-items: center; gap: 10px; padding: 10px 12px; }
+.explore-actions .disc-btn-icon { width: 34px; height: 34px; flex: none; }
+.explore-actions.two strong { font-size: 15px; }
+.explore-actions.two small { font-size: 12px; }
+.explore-extras { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 18px; }
+.mini-tile { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 6px; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: inherit; cursor: pointer; font: inherit; }
+.mini-tile:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.mini-tile small { display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--lime); }
+.mini-tile strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mini-tile .mini-sub { font-size: 12px; color: var(--muted); }
+.mini-tile .bar { width: 100%; height: 6px; border-radius: 3px; background: #ffffff1f; overflow: hidden; }
+.mini-tile .bar i { display: block; height: 100%; border-radius: 3px; }
+.season-mini { background: linear-gradient(150deg, color-mix(in srgb, var(--sb) 30%, var(--sdeep)), var(--sdeep)); border-color: color-mix(in srgb, var(--sa) 35%, transparent); }
+.season-mini small { color: var(--sa); }
+.season-mini .bar i { background: linear-gradient(90deg, var(--sa), var(--sb)); }
+.challenge-mini .cc-bars { height: 22px; gap: 3px; }
+.challenge-mini .cc-bars i { width: 7px; }
+/* dismissible parent-approval banner */
+.banner-x { margin-left: auto; flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #ffffff1a; color: inherit; cursor: pointer; }
+/* Me tabs: Progress · Rewards · Settings */
+.me-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px;
+  margin: 0 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); }
+.me-tab { border: 0; border-radius: 999px; padding: 8px 0; background: none; color: var(--muted); font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.me-tab.on { background: var(--ink, #fff); color: #0b0b0e; }
+.me-tab:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+.me-head .lifetime { margin-top: 2px; }
+.me .season-card { scroll-margin-top: 130px; }

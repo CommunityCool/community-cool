@@ -13,12 +13,20 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   const as = async (r) => { await p.click('.viewing'); await p.click(`.role:has-text("${r}")`); await p.waitForTimeout(400); };
   await p.goto(URL); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(1200);
 
-  // Explore: season pill, Discover + I'm bored, School Challenge card
-  ok(/Winter Season/.test(await p.textContent('.season-pill')), 'season pill on Explore: ' + (await p.textContent('.season-pill')).trim());
-  console.log('challenge card:', (await p.textContent('.challenge-card')).replace(/\s+/g, ' '));
+  // Explore (simplify pass): the approval banner can be closed; season + challenge share one row after Today's events
   await p.screenshot({ path: out + 'p2-explore.png' });
+  await p.click('.wait-banner .banner-x'); await p.waitForTimeout(200);
+  ok(!(await p.$('.wait-banner')), 'approval banner dismissed');
+  await p.reload(); await p.waitForTimeout(600);
+  ok(!(await p.$('.wait-banner')), 'banner stays hidden after reload');
+  const order = await p.evaluate(() => { const all = [...document.querySelectorAll('.day-group, .explore-extras')]; return all.map(x => x.className) });
+  ok(order[0] === 'day-group' && order[1] === 'explore-extras', 'season + challenge row comes after the first day of events: ' + order.slice(0, 3).join(', '));
+  ok(/This season: \d+/.test(await p.textContent('.season-mini')), 'season tile: ' + (await p.textContent('.season-mini')).replace(/\s+/g, ' '));
+  console.log('challenge tile:', (await p.textContent('.challenge-mini')).replace(/\s+/g, ' '));
+  await p.locator('.explore-extras').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -300));
+  await p.screenshot({ path: out + 'p2-explore-row.png' });
 
-  await p.click('.challenge-card'); await p.waitForTimeout(400);
+  await p.click('.challenge-mini'); await p.waitForTimeout(400);
   const rows = await p.$$eval('.ch-row', l => l.map(r => r.innerText.replace(/\n/g, ' ')));
   console.log('challenge table:\n  ' + rows.join('\n  '));
   ok(rows.length === 5, '5 schools in the table');
@@ -34,7 +42,13 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
 
   // Me: earn a level, then the avatar picker
   await p.click('.tab:has-text("Me")'); await p.waitForTimeout(400);
+  ok((await p.$$eval('.me-tab', l => l.map(x => x.textContent))).join() === 'Progress,Rewards,Settings', 'Me has 3 tabs');
+  await p.click('.me-tab:has-text("Settings")');
   for (let i = 0; i < 2; i++) { await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(1900); if (await p.$('.levelup')) { console.log('level-up:', (await p.textContent('.lu-unlocks').catch(() => '')).trim()); await p.screenshot({ path: out + 'p2-levelup.png' }); await p.click('.lu-card .btn'); } }
+  await p.click('.me-tab:has-text("Progress")'); await p.waitForTimeout(200);
+  const progText = await p.textContent('.me');
+  ok((progText.match(/lifetime/gi) || []).length === 1 && /Lifetime: [\d,]+ pts/.test(await p.textContent('.me-head')), 'lifetime appears only in the level card');
+  ok(!/season pts|wallet/i.test(progText), 'no second kind of points on Progress');
   await p.click('.ring-wrap'); await p.waitForTimeout(400);
   await p.click('.av-item:has-text("Prism")'); await p.waitForTimeout(150);
   console.log('locked hint:', await p.textContent('.av-hint'));
@@ -50,14 +64,30 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
 
   // Season card + reward track + recap
   await p.evaluate(() => document.querySelector('.season-card').scrollIntoView()); await p.waitForTimeout(200);
-  console.log('season:', (await p.textContent('.sc-head')).replace(/\s+/g, ' '), '| next:', (await p.textContent('.sc-next').catch(() => '')).trim());
-  console.log('winter badges:', await p.$$eval('.sc-badge.earned strong', l => l.map(x => x.textContent)));
+  const prog = (await p.textContent('.sc-progress')).replace(/\s+/g, ' ');
+  ok(/This season: [\d,]+/.test(prog) && !!(await p.$('.sc-progress [role=progressbar]')), 'season progress bar: ' + prog);
   await p.screenshot({ path: out + 'p2-season.png', fullPage: false });
   await p.click('.sc-recap .btn'); await p.waitForTimeout(500);
   console.log('recap:', (await p.textContent('.recap')).replace(/\s+/g, ' '));
   await p.locator('.recap').screenshot({ path: out + 'p2-recap-card.png' });
   await p.screenshot({ path: out + 'p2-recap.png' });
   await p.click('.rc-close');
+
+  // Rewards tab: one points number, prizes, badges incl. winter badges
+  await p.click('.me-tab:has-text("Rewards")'); await p.waitForTimeout(200);
+  console.log('rewards points:', (await p.textContent('.wallet-card')).replace(/\s+/g, ' '));
+  ok(/Your points/.test(await p.textContent('.wallet-card')) && !/wallet|lifetime/i.test(await p.textContent('.me')), 'Rewards shows just "points"');
+  console.log('winter badges:', await p.$$eval('.sc-badge.earned strong', l => l.map(x => x.textContent)));
+  ok(await p.$$eval('.badge', l => l.length) === 6 && await p.$$eval('.sc-badge', l => l.length) === 5, 'regular + winter badges on Rewards');
+  await p.screenshot({ path: out + 'p2-rewards.png' });
+  // points chip opens Rewards; season tile opens Progress at the season card
+  await p.click('.tab:has-text("Explore")'); await p.waitForTimeout(300);
+  await p.click('.season-mini'); await p.waitForTimeout(900);
+  ok(await p.getAttribute('.me-tab.on', 'aria-selected') === 'true' && (await p.textContent('.me-tab.on')) === 'Progress', 'season tile opens Me → Progress');
+  ok(await p.evaluate(() => { const r = document.querySelector('.me .season-card').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight / 2 }), 'and scrolls to the season card');
+  await p.click('.pts-chip'); await p.waitForTimeout(300);
+  ok((await p.textContent('.me-tab.on')) === 'Rewards', 'points chip opens Me → Rewards');
+  await p.click('.me-tab:has-text("Settings")'); await p.waitForTimeout(200);
 
   // Nudges: teen card + demo preview
   await p.evaluate(() => document.querySelector('.nudge-card').scrollIntoView()); await p.waitForTimeout(200);
@@ -78,7 +108,7 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   await p.evaluate(() => document.querySelector('.nudge-settings').scrollIntoView()); await p.waitForTimeout(200);
   await p.click('.nudge-settings label:has-text("Popular events") input'); await p.waitForTimeout(200);
   await p.screenshot({ path: out + 'p2-nudges-parent.png' });
-  await as('Teen'); await p.click('.tab:has-text("Me")'); await p.waitForTimeout(300);
+  await as('Teen'); await p.click('.tab:has-text("Me")'); await p.click('.me-tab:has-text("Settings")'); await p.waitForTimeout(300);
   ok(/Turned off by your parent/.test(await p.textContent('.nc-list li:has-text("Popular")')), 'teen sees popular nudges turned off');
 
   // Automatic nudges with a fake clock: after school on a Thursday → one nudge; during school → none
@@ -109,5 +139,32 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   await late.click('.bored-btn'); await late.waitForTimeout(300);
   console.log('bored at 10 PM:', await late.textContent('.bored-sheet h2'), '| items', await late.$$eval('.bored-list li', l => l.length));
   await late.screenshot({ path: out + 'p2-bored-later.png' });
+  // Stale check-in fix: check in, close the app, reopen 3 hours later. Sample event times move with the clock,
+  // but the check-in must end at the end time saved when it started (no extra stay bonus, no "Stayed till the end").
+  {
+    const c = await b.newContext(phone()); const q = await c.newPage(); q.on('pageerror', e => errs.push(e.message));
+    const T0 = Date.now();
+    await q.clock.install({ time: T0 });
+    await q.goto(URL); await q.evaluate(() => localStorage.clear()); await q.reload(); await q.waitForTimeout(800);
+    await q.goto(URL + '#event-hoops-night'); await q.waitForTimeout(500);
+    await q.click('.ep-actions .btn.primary'); await q.waitForTimeout(300);
+    await q.click('.ci-primer .btn.primary'); await q.clock.runFor(2000); await q.waitForTimeout(300);
+    const s0 = await q.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')));
+    const ci0 = s0.checkins['hoops-night'];
+    ok(typeof ci0.endsAt === 'number' && ci0.endsAt > ci0.at, 'check-in saves its real end time: ends in ' + Math.round((ci0.endsAt - ci0.at) / 60000) + ' min');
+    await q.close();
+    const q2 = await c.newPage(); q2.on('pageerror', e => errs.push(e.message));
+    await q2.clock.install({ time: T0 + 3 * 3600e3 });
+    await q2.goto(URL); await q2.waitForTimeout(1200);
+    const s1 = await q2.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')));
+    const ci1 = s1.checkins['hoops-night'];
+    const maxStay = Math.min(60, Math.floor((ci0.endsAt - ci0.at) / (15 * 60000)) * 10);
+    const stay = s1.ledger.filter(l => l.eventId === 'hoops-night' && l.kind === 'stay').reduce((n, l) => n + l.got, 0);
+    console.log('reopened 3 h later:', JSON.stringify({ ended: ci1.endReason, endedAt: ci1.endedAt, endsAt: ci1.endsAt, stay, maxStay }));
+    ok(!!ci1.endReason && ci1.endedAt <= ci0.endsAt, 'closed on reopening, at the saved end time');
+    ok(stay <= maxStay, `stay bonus ${stay} ≤ ${maxStay} (what the real event length allows)`);
+    await c.close();
+  }
+
   console.log('errors:', errs); await b.close();
 })();

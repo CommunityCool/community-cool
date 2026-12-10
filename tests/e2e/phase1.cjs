@@ -66,16 +66,21 @@ const ok = (c, m) => { if (!c) { console.log('FAIL: ' + m); process.exitCode = 1
 
   // Me: past weeks → 3-week streak, badges
   await p.click('.tab >> text=Me');
+  await p.click('.me-tab:has-text("Settings")'); 
   await p.click('text=Demo: add a past week');
   await p.click('text=Demo: add a past week');
   await p.waitForTimeout(300);
+  await p.waitForSelector('.levelup', { timeout: 4000 }).then(() => p.click('text=Let’s go'), () => {});
+  await p.click('.me-tab:has-text("Progress")'); 
   ok(/3-week streak/.test(await p.textContent('.streak-card')), 'two past weeks + this week = 3-week streak');
+  await p.click('.me-tab:has-text("Rewards")'); 
   const earned = await p.locator('.badge.earned').count();
   ok(earned >= 3, `badges earned: ${earned}`);
   await p.waitForSelector('.levelup', { timeout: 4000 }).then(() => p.click('text=Let’s go'), () => {});
   await p.waitForTimeout(7000); // let the badge pop-up come and go
-  await p.evaluate(() => window.scrollTo(0, 0));
+  await p.click('.me-tab:has-text("Progress")'); await p.evaluate(() => window.scrollTo(0, 0));
   await shot(p, 'me-streak');
+  await p.click('.me-tab:has-text("Rewards")'); 
   await p.evaluate(() => document.querySelector('.badge-grid').previousElementSibling.scrollIntoView()); await p.evaluate(() => window.scrollBy(0, -130));
   await shot(p, 'me-badges');
 

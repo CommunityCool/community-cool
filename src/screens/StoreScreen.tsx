@@ -86,7 +86,7 @@ export function StoreScreen() {
     <div className="store">
       <div className="store-head">
         <div>
-          <span className="muted small">Your wallet</span>
+          <span className="muted small">Your points</span>
           <strong><Icon name="bolt" size={26} /> {demo.walletPoints.toLocaleString()} pts</strong>
         </div>
         <span className="muted small lvl-note">Level {lvl.number} · {lvl.name}<br />Spending never lowers your level</span>

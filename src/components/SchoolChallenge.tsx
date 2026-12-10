@@ -27,23 +27,20 @@ function daysToReset(now: number) {
   return d <= 1 ? 'resets tonight' : `resets Monday · ${d} days left`
 }
 
-// Small card on Explore. Tap for the full table.
-export function ChallengeCard() {
-  const { rows, me, now } = useChallenge()
+// Explore: the challenge half of the compact row. Tap for the full table.
+export function ChallengeMini() {
+  const { rows, me } = useChallenge()
   const [open, setOpen] = useState(false)
   const top = Math.max(...rows.map((r) => r.share), 0.01)
   return (
     <>
-      <button className="challenge-card" onClick={() => setOpen(true)} aria-label="School Challenge: see the full table">
-        <span className="cc-text">
-          <small className="section-label"><Icon name="trophy" size={14} /> School Challenge</small>
-          {me && <strong>{me.short} is {ordinal(me.rank)} of {rows.length}</strong>}
-          <span className="muted small">{me ? `${pct(me.share)} of its app users checked in` : ''} · {daysToReset(now)}</span>
-        </span>
+      <button className="mini-tile challenge-mini" onClick={() => setOpen(true)} aria-label="School Challenge: see the full table">
+        <small><Icon name="trophy" size={13} /> School Challenge</small>
+        {me && <strong>{me.short} · {ordinal(me.rank)}</strong>}
         <span className="cc-bars" aria-hidden="true">
-          {rows.map((r) => <i key={r.id} className={r.mine ? 'cc-me' : ''} style={{ height: `${12 + 36 * (r.share / top)}px` }} />)}
+          {rows.map((r) => <i key={r.id} className={r.mine ? 'cc-me' : ''} style={{ height: `${6 + 16 * (r.share / top)}px` }} />)}
         </span>
-        <Icon name="chevron" size={18} className="rot" />
+        <span className="mini-sub">{me ? `${pct(me.share)} in · resets Mon` : 'Resets Monday'}</span>
       </button>
       {open && <ChallengeSheet onClose={() => setOpen(false)} />}
     </>

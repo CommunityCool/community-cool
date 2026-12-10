@@ -109,7 +109,7 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('blur step:', await p.textContent('.blurring'));
   await p.screenshot({ path: out + 'p15-blurring.png' });
   await p.waitForTimeout(1600);
-  console.log('Me prizes (teen):'); await as('Teen'); await p.click('.tab:has-text("Me")'); await p.waitForTimeout(300);
+  console.log('Me prizes (teen):'); await as('Teen'); await p.click('.tab:has-text("Me")'); await p.click('.me-tab:has-text("Rewards")'); await p.waitForTimeout(300);
   console.log(await p.$$eval('.activity li', l => l.map(x => x.textContent).filter(t => /sports drink/.test(t))));
   // Event end → automatic check-out (fast-forward the page's clock past the end)
   const q = await b.newPage(phone()); q.on('pageerror', e => errs.push(e.message));

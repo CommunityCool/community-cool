@@ -15,6 +15,9 @@ export type CheckIn = {
   // null = still waiting; a time = locked in then. (Missing on older saved check-ins = already locked.)
   lockedAt?: number | null
   pending?: { kind: LedgerEntry['kind']; asked: number }[]
+  // The event's end time, saved when the check-in starts. Everything (stay bonus, auto check-out) uses this,
+  // so a check-in can't keep running if the event's listed times change later (sample events shift with the clock).
+  endsAt?: number
   gps?: boolean // checked in with real GPS (location checked once, at check-in)
   viaCode?: boolean // location was off, so the host code confirmed they're there
 }
@@ -44,6 +47,9 @@ export type PointsState = {
 }
 
 type Ev = { id: string; start: Date; end: Date }
+
+// When a check-in ends at the latest: its saved end time (older saves: the event's end).
+export const endOf = (c: CheckIn, e: Ev) => c.endsAt ?? e.end.getTime()
 
 const sameDay = (a: number, b: number) => new Date(a).toDateString() === new Date(b).toDateString()
 
@@ -77,7 +83,7 @@ export function checkIn<S extends PointsState>(s: S, e: Ev, now: number, opts: {
   if (now >= e.end.getTime()) return { ok: false, reason: 'This event is over.' }
   const pending: CheckIn['pending'] = [{ kind: 'base', asked: rules.basePoints }]
   if (opts.going) pending.push({ kind: 'follow', asked: rules.followThroughBonus })
-  const c: CheckIn = { eventId: e.id, at: now, extraMin: 0, stay: 0, code: false, endedAt: null, lockedAt: null, pending }
+  const c: CheckIn = { eventId: e.id, at: now, endsAt: e.end.getTime(), extraMin: 0, stay: 0, code: false, endedAt: null, lockedAt: null, pending }
   return { ok: true, state: { ...s, checkins: { ...s.checkins, [e.id]: c } }, got: 0 }
 }
 
@@ -94,7 +100,7 @@ export function lockInLeft(c: CheckIn, e: Ev, now: number) {
 export function lockIn<S extends PointsState>(s: S, e: Ev, now: number): [S, number] {
   const c = s.checkins[e.id]
   if (!c || isLocked(c) || stayMinutes(c, e, now) < rules.lockInMinutes) return [s, 0]
-  const at = Math.min(now, c.endedAt ?? Infinity, e.end.getTime())
+  const at = Math.min(now, c.endedAt ?? Infinity, endOf(c, e))
   let next: S = { ...s, checkins: { ...s.checkins, [e.id]: { ...c, lockedAt: at, pending: [] } } }
   let got = 0
   for (const p of c.pending ?? []) {
@@ -122,9 +128,9 @@ export function checkInWithCode<S extends PointsState>(s: S, e: Ev, code: string
 
 // Minutes counted toward the stay bonus: stops at check-out and when the event ends.
 export function stayMinutes(c: CheckIn, e: Ev, now: number) {
-  const stopAt = Math.min(now, c.endedAt ?? Infinity, e.end.getTime())
+  const stopAt = Math.min(now, c.endedAt ?? Infinity, endOf(c, e))
   const real = Math.max(0, (stopAt - c.at) / 60000)
-  const maxPossible = (e.end.getTime() - c.at) / 60000
+  const maxPossible = (endOf(c, e) - c.at) / 60000
   return Math.min(real + c.extraMin, maxPossible)
 }
 
@@ -155,7 +161,7 @@ export function enterHostCode<S extends PointsState>(s: S, e: Ev, code: string, 
   const c = s.checkins[e.id]
   if (!c) return { ok: false, reason: 'Check in first.' }
   if (c.code) return { ok: false, reason: 'You already got the host code bonus here.' }
-  if (c.endedAt !== null || now >= e.end.getTime()) return { ok: false, reason: 'Your check-in has ended.' }
+  if (c.endedAt !== null || now >= endOf(c, e)) return { ok: false, reason: 'Your check-in has ended.' }
   // The code changes every minute; the one from the minute before still works.
   if (!codeMatches(e, code, now))
     return { ok: false, reason: 'That code doesn’t match. Codes change every minute, so check the host’s screen again.' }
@@ -169,7 +175,8 @@ export function enterHostCode<S extends PointsState>(s: S, e: Ev, code: string, 
 }
 
 export function checkOut<S extends PointsState>(s: S, e: Ev, now: number, reason: EndReason = 'manual'): [S, number] {
-  const at = Math.min(now, e.end.getTime()) // never later than the event's end
+  const c0 = s.checkins[e.id]
+  const at = Math.min(now, c0 ? endOf(c0, e) : e.end.getTime()) // never later than the saved end
   const [settled, got] = settleStay(s, e, at)
   const c = settled.checkins[e.id]
   if (!c || c.endedAt !== null) return [settled, got]
@@ -178,14 +185,18 @@ export function checkOut<S extends PointsState>(s: S, e: Ev, now: number, reason
   return [{ ...settled, checkins: { ...settled.checkins, [e.id]: { ...c, ...dropped, endedAt: at, endReason: reason } } }, got]
 }
 
-// Automatic check-out when an event has ended. Returns the ids that were just checked out.
+// Automatic check-out at each check-in's saved end time (also run when the app opens, so nothing
+// keeps running while the app was closed). Works even if the event moved or is gone from the list.
+// Returns the ids that were just checked out.
 export function autoCheckOut<S extends PointsState>(s: S, events: Ev[], now: number): [S, string[], number] {
   let next = s
   let got = 0
   const ended: string[] = []
-  for (const e of events) {
+  for (const c0 of Object.values(s.checkins)) {
+    const listed = events.find((x) => x.id === c0.eventId)
+    const e: Ev = listed ?? { id: c0.eventId, start: new Date(c0.at), end: new Date(c0.endsAt ?? c0.at) }
     const c = next.checkins[e.id]
-    if (c && c.endedAt === null && now >= e.end.getTime()) {
+    if (c && c.endedAt === null && now >= endOf(c, e)) {
       const [n, g] = checkOut(next, e, now, 'ended')
       next = n
       got += g
@@ -204,7 +215,7 @@ export function skipAhead<S extends PointsState>(s: S, e: Ev, now: number): [S, 
 }
 
 export function isActive(c: CheckIn, e: Ev, now: number) {
-  return c.endedAt === null && now < e.end.getTime()
+  return c.endedAt === null && now < endOf(c, e)
 }
 
 // ---- Levels: based on lifetime points, which never go down ----
