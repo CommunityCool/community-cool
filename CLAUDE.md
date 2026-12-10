@@ -72,7 +72,11 @@ children's information, ever.**
   Elementary events are "All ages" family events (good for chaperone mode).
 - Host adults are made up. Orgs appear as hosts/approvers only by name.
 - Counts ("going", "here now") are numbers only, never names.
-- Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people. Each event
+- Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people.
+  Phase 1 (owner asked): one consistent bold glossy "3D" style: one shaded object with a shine spot and
+  soft shadow on a bright category gradient with sparkles (screenshots/phase1-all-pictures.png). The
+  volleyball has real curved striped panels. Category chips show small matching icons (`CategoryIcon`)
+  instead of colored dots; Sports' icon is a soccer ball so it differs from Open gym's basketball. Each event
   sets a `scene` matching its activity (volleyball, controller, stickers, code, ...). Owner
   asked that pictures always match the activity, e.g. no basketball hoop on a volleyball event.
   The host Submit form has a picture picker that suggests a picture from the title

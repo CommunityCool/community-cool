@@ -6,7 +6,7 @@ import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById, type Place } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
-import { CategoryArt } from '../components/CategoryArt'
+import { CategoryArt, CategoryIcon } from '../components/CategoryArt'
 import { goingCount } from '../counts'
 import { useDemo } from '../demoState'
 
@@ -129,7 +129,7 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
           <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>Everything</button>
           {categories.map((c) => (
             <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-              <span className="dot" style={{ background: c.color }} /> {c.label}
+              <CategoryIcon category={c.id} /> {c.label}
             </button>
           ))}
         </div>

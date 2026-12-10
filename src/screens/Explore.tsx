@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
-import { CategoryArt } from '../components/CategoryArt'
+import { CategoryArt, CategoryIcon } from '../components/CategoryArt'
 import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
 import { goingCount, hereNow } from '../counts'
@@ -75,7 +75,7 @@ export function Explore({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
         <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>Everything</button>
         {categories.map((c) => (
           <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-            <span className="dot" style={{ background: c.color }} /> {c.label}
+            <CategoryIcon category={c.id} /> {c.label}
           </button>
         ))}
       </div>

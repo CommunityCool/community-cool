@@ -4,7 +4,7 @@ import { places } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
 import { approverFor, suggestScene } from '../hostRules'
 import { updateDemo, useDemo } from '../demoState'
-import { CategoryArt, defaultScene, scenes, type SceneId } from '../components/CategoryArt'
+import { CategoryArt, CategoryIcon, defaultScene, scenes, type SceneId } from '../components/CategoryArt'
 import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
 
@@ -89,7 +89,7 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
         <div className="chips wrap">
           {categories.map((c) => (
             <button type="button" key={c.id} className={'chip' + (category === c.id ? ' on' : '')} onClick={() => setCategory(c.id)}>
-              <span className="dot" style={{ background: c.color }} /> {c.label}
+              <CategoryIcon category={c.id} /> {c.label}
             </button>
           ))}
         </div>

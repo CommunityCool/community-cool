@@ -657,3 +657,6 @@ button { font: inherit; color: inherit; }
 }
 /* Keep the map's own layers (Leaflet uses z-index 400–1000) inside the map, so menus and sheets open on top of it */
 .map-screen { isolation: isolate; z-index: 0; }
+
+/* Small glossy category icons in filter chips */
+.cat-icon { width: 20px; height: 20px; flex: none; vertical-align: -5px; margin-right: 2px; filter: drop-shadow(0 1px 2px #0008); }
