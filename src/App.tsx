@@ -25,6 +25,7 @@ import { LiveCodeScreen } from './screens/LiveCodeScreen'
 import { QueueScreen } from './screens/QueueScreen'
 import { SafetyScreen } from './screens/SafetyScreen'
 import { LevelUp } from './components/LevelUp'
+import { DeskNote } from './components/DeskNote'
 import { distanceMeters } from './geo'
 import { placeById } from './data/places'
 import { rules } from './rules'
@@ -227,6 +228,7 @@ export default function App() {
       {levelUp !== null && <LevelUp index={levelUp} onClose={() => setLevelUp(null)} />}
 
       {toast && <div className="toast" role="status">{toast}</div>}
+      <DeskNote />
 
       {sheetOpen && (
         <RoleSheet current={demo.role} onPick={pickRole} onClose={() => setSheetOpen(false)} />

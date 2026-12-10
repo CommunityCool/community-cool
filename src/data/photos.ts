@@ -13,6 +13,8 @@ export function sceneFor(e: DemoEvent): PhotoScene {
   if (e.placeId === 'museum') return 'museum-room'
   if (e.placeId === 'downtown') return 'street'
   if (['sheehan', 'wetmore', 'angell'].includes(e.placeId)) return 'park'
+  if (e.category === 'library') return 'library-room'
+  if (e.scene === 'running' || e.scene === 'trail') return 'park'
   if (e.category === 'workshop') return 'classroom'
   return 'gym'
 }

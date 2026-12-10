@@ -47,10 +47,10 @@ children's information, ever.**
   in the same sheet. The chosen role is remembered on reload; reset goes back to Teen.
 - Role colors: Teen lime, Parent sky blue, Host pink, Approver violet.
 - Icons are drawn in code (`src/components/Icon.tsx`), not emoji.
-- Unbuilt tabs show `src/screens/Placeholder.tsx` ("built in Step N").
+- All tabs are built. (`src/screens/Placeholder.tsx` is no longer shown anywhere.)
 
 ## Sample data (src/data/)
-- 21 fake events (`events.ts`). Dates are written as "days from today" and times are
+- 28 fake events (`events.ts`). Dates are written as "days from today" and times are
   local, so the demo always looks current. Three events are always "happening now"
   (rounded to quarter hours) so the check-in can be shown at any meeting: Hoops Night and
   Sticker Lab (grades 6–12) and Family Build Hour (all ages, for chaperone mode).
@@ -59,6 +59,12 @@ children's information, ever.**
   Map positions come from OpenStreetMap (Dec 2026) and were checked by zooming in on each pin
   (screenshots/step4-pin-check.png). Parks use the park's center (Wetmore: east shelter);
   Angell Park's center is on the speedway infield; schools use OSM's school point (on campus).
+  Step 11 added (owner asked): Prairie View, Central Heights and Patrick Marsh Middle Schools,
+  Royal Oaks, Creekside and Northside Elementary, and the Westside Community Services Building
+  (2598 W Main St; it also houses a fire station). Addresses from school directory sites
+  (SchoolDigger etc.), positions from OSM and checked on the map (screenshots/step11-pin-check.png);
+  Prairie View and Patrick Marsh pins were moved from their fields onto the buildings.
+  Elementary events are "All ages" family events (good for chaperone mode).
 - Host adults are made up. Orgs appear as hosts/approvers only by name.
 - Counts ("going", "here now") are numbers only, never names.
 - Event pictures are drawn illustrations (`components/CategoryArt.tsx`), with no people. Each event
@@ -187,6 +193,15 @@ children's information, ever.**
 - Pause effects: paused teen gets a banner and check-ins are blocked; parent card says so.
   Paused host: banner, events hidden from teens/parents, no Live code / Post photo / Submit.
 
+## Step 11 polish
+- `DEMO-SCRIPT.md`: before-the-meeting checklist, a 5-minute core story, add-ons for the district,
+  the city and sponsors, answers to likely questions. `tests/e2e/step11.cjs` follows it tap by tap
+  (pass the live URL as an argument to test the live site).
+- App icon (lime bolt on violet→pink, `public/favicon.svg` + PNGs) and `manifest.webmanifest`,
+  so "Add to Home Screen" opens it full-screen like an app.
+- Wide screens (laptop/projector, ≥1000px): a QR code to the live link beside the app
+  (`components/DeskNote.tsx`) so people in the room can scan it.
+
 ## Starting rules (src/rules.ts)
 Base 50 pts per check-in · +10 per 15 min stayed, max +60 · host code +25 ·
 daily max 200 · one check-in per event · within 150 m during event hours.
@@ -214,11 +229,12 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 8. Parent view (approve, photo setting, removal request, chaperone)
 - [x] 9. Host view (submit event, rotating code, photo upload guidance)
 - [x] 10. Approver/admin view (queues, remove content, suspend)
-- [ ] 11. Polish, go live, meeting demo script
+- [x] 11. Polish, go live, meeting demo script (`DEMO-SCRIPT.md`)
 
 ## Later / undecided (do NOT build yet)
-**Remind the owner (asked Dec 9, 2026):** add elementary schools, middle schools, and
-community centers as places. Bring this up at Step 11 or when places are next touched.
+(Done in Step 11: middle schools, 3 elementary schools and a community building were added.
+More elementary schools could be added later: Eastside, Westside, C.H. Bird, Horizon, Meadow View,
+Token Springs.)
 
 Parent-approved friends list · preset quick messages · monthly attendance
 bonus · real accounts with real kids (needs COPPA parental consent + a

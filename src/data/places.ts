@@ -12,6 +12,15 @@ export const places: Place[] = [
   { id: 'east-high', name: 'Sun Prairie East High', address: '888 Grove St', lat: 43.17229, lng: -89.21203 },
   { id: 'west-high', name: 'Sun Prairie West High', address: '2850 Ironwood Dr', lat: 43.18242, lng: -89.27215 },
   { id: 'museum', name: "Explore Children's Museum", address: '1433 W Main St', lat: 43.17875, lng: -89.23747 },
+  // Schools and community buildings (added Dec 2026; addresses from school directories,
+  // positions from OpenStreetMap's school/building points)
+  { id: 'prairie-view', name: 'Prairie View Middle School', address: '400 N Thompson Rd', lat: 43.18461, lng: -89.25603 },
+  { id: 'central-heights', name: 'Central Heights Middle School', address: '220 Kroncke Dr', lat: 43.17954, lng: -89.21969 },
+  { id: 'patrick-marsh', name: 'Patrick Marsh Middle School', address: '1351 Columbus St', lat: 43.19942, lng: -89.19414 },
+  { id: 'royal-oaks', name: 'Royal Oaks Elementary', address: '2215 Pennsylvania Ave', lat: 43.18464, lng: -89.25263 },
+  { id: 'creekside', name: 'Creekside Elementary', address: '1251 O’Keeffe Ave', lat: 43.16519, lng: -89.25406 },
+  { id: 'northside', name: 'Northside Elementary', address: '230 W Klubertanz Dr', lat: 43.19353, lng: -89.21665 },
+  { id: 'westside-csb', name: 'Westside Community Services Building', address: '2598 W Main St', lat: 43.1767, lng: -89.26442 },
   { id: 'downtown', name: 'Downtown Main St', address: 'Main St & Bristol St', lat: 43.18404, lng: -89.21339 },
 ]
 

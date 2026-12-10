@@ -1,0 +1,118 @@
+# Community Cool: meeting demo script
+
+**Live link:** https://communitycool.github.io/community-cool/
+Everything in the demo is **sample data**. Nothing is sent anywhere; it all stays on the phone you use.
+
+---
+
+## Before every meeting (2 minutes)
+
+1. Open the link on your phone. Tip: **Share → Add to Home Screen** makes it open full-screen like a real app.
+2. Tap **Viewing as** (top right) → **Reset demo** → **Reset**. This brings back the starting points,
+   the approval requests, and the sample queues.
+3. If you're presenting from a laptop or projector, open the same link there. A **QR code** appears
+   beside the app so people in the room can try it on their own phones.
+4. Optional: turn your phone's brightness up and silence notifications.
+
+> Three events are always "happening now" (Hoops Night, Teen Sticker Design Lab, Family Build Hour),
+> whatever time your meeting is, so check-in always works.
+
+---
+
+## The core story (5 minutes, for every audience)
+
+**"A teen finds something to do, shows up, and gets rewarded."**
+
+| Say | Tap |
+|---|---|
+| "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner. |
+| "Before a teen can use it, a parent says yes." | **Switch to Parent** → tick **I'm Jordan's parent** → **Approve**. |
+| "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
+| "Now back to the teen." | **Viewing as → Teen** → **Explore**. Scroll the events; tap one to show the event page. |
+| "Only numbers, never names. No comments, no messages." | Point at **23 checked in / 41 going** and the safety notes on the page. |
+| "They really have to be there." | **Check in** tab → **Hoops Night → Check in** → **+50**. |
+| "The host's screen will show 'No photos please'." | Point at the blue **No photos please** badge. |
+| "Staying longer earns more." | Tap **Demo: skip ahead 15 min** three times → **+30**. |
+| "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25**. |
+| "Points build a level that never goes down, and a wallet to spend." | Tap the lime points chip → **Me**. Tap **Demo: add a week of activity** → level-up celebration. |
+| "And they can spend them locally." | **Store** → **Free single scoop** → **Redeem** → QR coupon with a live clock. |
+
+---
+
+## For the school district (add 5–7 minutes)
+
+What they care about: **student safety, privacy, parent control, and fit with schools.**
+
+1. **Parent controls.** As **Parent**, show **My kids**:
+   - Approval card: what the app does and never does.
+   - Photo settings for each child.
+   - **Mia (4th grade), chaperone mode:** tap **Check in with Mia** at **Family Build Hour**. Points go to Mia,
+     and teen-only events don't appear for her.
+2. **Photo removal.** **Photos** tab → **Ask to remove** → pick a reason → **Hide it now and send**.
+   "It disappears for everyone right away."
+3. **Host rules.** As **Host**, **My events → Post photo**: "Shoot wide. No faces." Captions come from a list,
+   so nobody can be named. Three required ticks.
+4. **District approves district events.** As **Approver**, tap the **Sun Prairie Area School District** chip →
+   **Cardinals Volleyball: Home Game** → **Approve**.
+5. **Safety tab.** Review the parent's photo request, show **Pause** on an account and the **Action log**:
+   "Every action is recorded with who and when."
+6. **Schools on the map.** **Teen → Map**: East High, West High, the three middle schools, and
+   Royal Oaks, Creekside and Northside Elementary.
+
+Lines that land well:
+- "There is no chat, no comments, no DMs. Kids can't post photos. Nobody is ever named or tagged."
+- "Teens show up as counts, never names."
+
+---
+
+## For the City / Parks & Rec (add 5 minutes)
+
+What they care about: **using parks and buildings, low staff effort, and a city that feels connected.**
+
+1. **Map.** **Teen → Map**: parks, schools, the library, the museum, downtown and the Westside
+   Community Services Building. Try the filters: **Happening now** shows the 3 live events; **Parks** shows park events.
+2. **Host → Submit** an event, e.g. "Open Gym: Volleyball": the right picture is suggested,
+   and it says **Goes to Parks & Rec**.
+3. **Approver** (Parks & Rec) → **Approve** with one tap. Switch to **Teen**: it's in Explore.
+4. Show **Decline** with a reason, and **Safety → Take down** an event.
+5. "Each organization only sees its own events: City, District, Community Ed, Library,
+   Children's Museum, Parks & Rec."
+6. "It's built so another city can be added later without rebuilding the app."
+
+---
+
+## For sponsors (add 3–5 minutes)
+
+What they care about: **foot traffic from local teens, and their brand next to something positive.**
+
+1. **Store**: local sponsor prizes next to school and library prizes. Filter **Local sponsors**.
+   (Need more points? **Me → Demo: add a week of activity** again.)
+2. Redeem **Free slice + drink** → **QR coupon**: "One use, good for 30 days, with a live clock so a
+   screenshot can't be passed around."
+3. Tap **Demo: the business scans it** → **Used ✓**.
+4. "Teens earn points by showing up at real community events, then spend them at your counter."
+5. Be clear: **the sponsor names in the demo are made up.**
+
+---
+
+## If they ask...
+
+- **"Is this real kids' data?"** No. Every person and sponsor is made up. The demo saves nothing to a server.
+- **"How do you know they were really there?"** Check-in only works near the event, during event hours,
+  once per event. The host's code changes every minute.
+- **"Can kids message each other?"** No. There is no chat, comments or DMs, on purpose.
+- **"What would a real launch need?"**
+  - Real accounts with verified parental consent, plus a legal and privacy review (including COPPA).
+  - A secure server, and coupons checked by that server.
+  - Agreements with sponsors and approving organizations.
+  - App Store and Google Play releases.
+- **"What's next?"** Ideas on the list: a parent-approved friends list, preset quick messages,
+  and a monthly attendance bonus.
+
+---
+
+## Quick fixes during a meeting
+
+- **Something looks off?** **Viewing as → Reset demo.**
+- **The check-in panel is in the way?** Tap **Done**.
+- **Map looks gray?** The street map needs an internet connection. Try again on Wi-Fi.

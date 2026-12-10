@@ -644,3 +644,14 @@ button { font: inherit; color: inherit; }
 .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .log li { display: flex; flex-direction: column; background: var(--surface); border-radius: 12px; padding: 8px 12px; font-size: 14px; }
 .wait-banner.paused { background: #ff3d8b1f; border-color: var(--pink); }
+
+/* ---------- Laptop / projector: QR code beside the phone-size app ---------- */
+.desk-note { display: none; }
+@media (min-width: 1000px) {
+  .desk-note { display: flex; flex-direction: column; gap: 10px; position: fixed; left: calc(50% - 215px - 300px); top: 50%; transform: translateY(-50%); width: 250px; }
+  .desk-note p { margin: 0; }
+  .dn-title { font-size: 28px; font-weight: 800; }
+  .dn-title .accent { background: linear-gradient(90deg, var(--lime), var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .desk-note .qr-box { width: 220px; height: 220px; }
+  .dn-url { font-weight: 700; color: var(--lime); word-break: break-all; }
+}

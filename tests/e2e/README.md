@@ -8,3 +8,6 @@ tests in `tests/points.test.ts` are.
 Steps 0–2 checked early stand-ins that later steps replaced on purpose (a "+50 test
 points" button, placeholder screens, a "coming soon" pop-up), so they no longer pass.
 They're kept as a record. Steps 3 onward should all pass on the current app.
+
+`step11.cjs` follows DEMO-SCRIPT.md. Run it against the live site with
+`node tests/e2e/step11.cjs https://communitycool.github.io/community-cool/`.
