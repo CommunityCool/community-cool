@@ -82,3 +82,21 @@ export function clock(d: Date): { time: string; ampm: string } {
   const h = d.getHours()
   return { time: `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`, ampm: h < 12 ? 'AM' : 'PM' }
 }
+
+// One or two words saying what the event actually is, for small square tiles (owner asked: no
+// single letters). Comes from the event's activity; a few title words are more exact.
+const tileWords: Record<string, string> = {
+  basketball: 'BASKETBALL', volleyball: 'VOLLEYBALL', soccer: 'SOCCER', kickball: 'KICKBALL',
+  stickers: 'STICKERS', controller: 'GAMING', books: 'READING', 'books-pizza': 'BOOK CLUB',
+  code: 'CODING', robot: 'ROBOTICS', trail: 'TRAILS', running: 'RUNNING', clay: 'CLAY',
+  paint: 'PAINTING', comics: 'COMICS', 'first-aid': 'FIRST AID', cooking: 'COOKING',
+  gears: 'HANDS-ON', parade: 'PARADE', blocks: 'BUILD',
+}
+const titleWords: [RegExp, string][] = [
+  [/futsal/i, 'FUTSAL'], [/science/i, 'SCIENCE'], [/cookie/i, 'COOKIES'], [/scavenger/i, 'SCAVENGER HUNT'],
+  [/mural/i, 'MURALS'], [/zine/i, 'ZINES'], [/babysit/i, 'FIRST AID'], [/\bread/i, 'READING'],
+]
+export function tileWord(e: { title: string; scene?: string }): string {
+  for (const [re, w] of titleWords) if (re.test(e.title)) return w
+  return (e.scene && tileWords[e.scene]) || shortTitle(e.title).split(/\s+/)[0].toUpperCase()
+}

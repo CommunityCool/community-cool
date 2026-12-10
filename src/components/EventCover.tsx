@@ -2,7 +2,9 @@ import type { CSSProperties, ReactNode } from 'react'
 import type { CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { teams } from '../community/sun-prairie'
-import { clock, coverStyleFor, fitSize, shortTitle, variant, type CoverStyle, type Game } from '../covers'
+import { clock, coverStyleFor, fitSize, shortTitle, tileWord, variant, type CoverStyle, type Game } from '../covers'
+import { scenes, defaultScene } from '../scenes'
+import { Icon } from './Icon'
 import type { SceneId } from '../scenes'
 import { photoById } from '../data/photoLibrary'
 
@@ -81,8 +83,16 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
   const minutes = Math.round((e.end.getTime() - e.start.getTime()) / 60000)
   const fit = (text: string, opts: Parameters<typeof fitSize>[1]) => ({ '--fit': fitSize(text, opts) }) as CSSProperties
 
+  // Small square tile: an icon of the activity + a word saying what it is (no single letters)
+  const word = tileWord(e)
+  const actIcon = scenes[e.scene ?? defaultScene[e.category]].icon
+  const wordFit = fit(word, { width: 84, charWidth: 0.6, maxHeight: 26, lineHeight: 0.9, max: 22 })
+  const activityTile = (
+    <div className="cv-mini act"><span className="act-icon"><Icon name={actIcon} size={64} /></span><b className="act-word" style={wordFit}>{word}</b></div>
+  )
+
   let frame: ReactNode
-  let mini: ReactNode
+  let mini: ReactNode = activityTile
   let decor: ReactNode = null
 
   switch (style) {
@@ -123,12 +133,12 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       )
       frame = (
         <div className="cv-frame">
-          <span className="di-tape">ALL SKILL LEVELS · FREE</span>
+          <span className="di-tape">{word} · ALL LEVELS · FREE</span>
           <b className="di-big">DROP<br />IN</b>
           <div className="di-foot"><span>{upper(short)}</span><span>{timeSpan(e)}</span></div>
         </div>
       )
-      mini = <div className="cv-mini"><b className="di-big">DROP<br />IN</b><i className="di-strip" /></div>
+      mini = <div className="cv-mini"><b className="di-big">DROP<br />IN</b><span className="di-strip" style={fit(word, { width: 90, charWidth: 0.62, maxHeight: 12, max: 13 })}>{word}</span></div>
       break
     case 'league': {
       const num = (e.title.match(/\b(\d+K)\b/i)?.[1] ?? no).toUpperCase()
@@ -142,11 +152,9 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           </div>
         </div>
       )
-      mini = <div className="cv-mini"><span className="lg-num">{num}</span></div>
       break
     }
     case 'blueprint': {
-      const sym = (short.split(/\s+/).find((w) => !/^(intro|to|the|family|teen|learn|a|an|and|&)$/i.test(w)) ?? short).replace(/[^A-Za-z]/g, '').slice(0, 2)
       decor = <i className="bp-grid" />
       frame = (
         <div className="cv-frame">
@@ -154,11 +162,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <b className="bp-title" style={fit(short, { width: 74, charWidth: 0.84, maxHeight: 24 })}>{upper(short)}</b>
           <div className="bp-dim"><i /><span>{minutes} MIN</span><i /></div>
           <span className="bp-meta">{dayWord(e.start)} / {time} {ampm} / {upper(place.name)}</span>
-        </div>
-      )
-      mini = (
-        <div className="cv-mini">
-          <span className="bp-el"><small>{no}</small><b>{sym.charAt(0).toUpperCase() + sym.charAt(1).toLowerCase()}</b></span>
         </div>
       )
       break
@@ -172,7 +175,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <span className="rs-place">{place.name}</span>
         </div>
       )
-      mini = <div className="cv-mini"><b className="rs-letter" data-text={short.charAt(0)}>{short.charAt(0)}</b></div>
       break
     case 'editorial':
       frame = (
@@ -183,7 +185,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <span className="ed-foot"><span>No. {no}</span><span>{dayWord(e.start)} · {time} {ampm}</span></span>
         </div>
       )
-      mini = <div className="cv-mini"><b className="ed-letter">{short.charAt(0)}</b><i className="ed-rule" /></div>
       break
     case 'topo':
       decor = (
@@ -198,7 +199,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <span className="tp-foot"><i className="tp-blaze" />{dayWord(e.start)} · {time} {ampm}</span>
         </div>
       )
-      mini = <div className="cv-mini"><i className="tp-blaze" /><b className="tp-mini" style={fit(short.split(' ')[0], { charWidth: 0.84, maxHeight: 30 })}>{upper(short.split(' ')[0])}</b></div>
       break
     case 'gig':
       decor = <i className="gg-rays" />
@@ -208,7 +208,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <span className="gg-strip">{dayWord(e.start)} · {time} {ampm} · {upper(place.name)}</span>
         </div>
       )
-      mini = <div className="cv-mini"><b className="gg-mini">{upper(short.split(' ').pop()!)}</b></div>
       break
     case 'modern':
       decor = <><i className="md-shape c" /><i className="md-shape s" /><i className="md-shape q" /></>
@@ -219,7 +218,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <span className="md-foot">{dayWord(e.start)} {time} {ampm}</span>
         </div>
       )
-      mini = <div className="cv-mini"><b className="md-letter">{short.charAt(0)}</b></div>
       break
   }
 

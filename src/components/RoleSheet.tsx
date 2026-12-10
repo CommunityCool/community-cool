@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { roles, type Role } from '../roles'
 import { resetDemo } from '../demoState'
 import { Icon } from './Icon'
+import { openCredits } from './PhotoCredits'
 
 // The "Viewing as" menu: switch person, or reset the whole demo.
 export function RoleSheet({ current, onPick, onClose }: { current: Role; onPick: (r: Role) => void; onClose: () => void }) {
@@ -27,6 +28,7 @@ export function RoleSheet({ current, onPick, onClose }: { current: Role; onPick:
             <button className="btn ghost wide" onClick={() => setConfirmReset(true)}>
               <Icon name="reset" size={18} /> Reset demo
             </button>
+            <button className="linkish credits-link" onClick={openCredits}><Icon name="image" size={16} /> Photo credits</button>
           </>
         ) : (
           <>

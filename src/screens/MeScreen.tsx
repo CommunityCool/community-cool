@@ -2,6 +2,7 @@ import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { levels, rules } from '../rules'
 import { levelFor, stayMinutes } from '../points'
+import { openCredits } from '../components/PhotoCredits'
 import { addPastWeek, PAST_WEEK_POINTS } from '../progress'
 import { useProgress } from '../useProgress'
 import { StreakCard } from '../components/StreakCard'
@@ -157,6 +158,7 @@ export function MeScreen({ onStore }: { onStore: () => void }) {
         Demo: add a past week of activity (+{PAST_WEEK_POINTS} pts)
       </button>
       <p className="muted small">Demo helper: adds 3 sample visits in the week before your earliest activity, so you can show level-ups, the streak, badges and the Store. Max {rules.dailyMax} pts/day still applies to real check-ins.</p>
+      <button className="linkish credits-link" onClick={openCredits}><Icon name="image" size={16} /> Photo credits</button>
     </div>
   )
 }

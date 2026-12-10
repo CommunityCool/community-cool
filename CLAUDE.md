@@ -16,6 +16,7 @@ children's information, ever.**
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
 - `npm test` runs the automatic points, store, family, host and admin tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
+- `tests/e2e/photos.cjs`: photos load, credit line + credits screen, no single-letter tiles.
 - `tests/e2e/phase1.cjs`: Phase 1 click-through (Discover, reminder + calendar, streak, badges, history).
 - `tests/e2e/stepN.cjs`: phone-size click-through checks per step (run locally against `npx vite --port 5173`).
   Update them when a step's behavior changes on purpose.
@@ -44,7 +45,17 @@ children's information, ever.**
   approvers (no logos). Sponsors are made-up businesses.
 - Event pictures: a **real photo of the place or activity (no faces)** when the event has one, otherwise a
   **poster-style cover** (see Event covers). In the real app hosts upload the cover photo.
-  Demo stock photos: not added yet (waiting on the owner's choice of photo source; see Later).
+  **Demo photos (owner chose Wikimedia Commons, Dec 2026):** 14 events have a free-licensed photo
+  (`src/data/photoLibrary.ts`, files in `public/photos/`, resized to 1000 px). Real Sun Prairie places where
+  Commons had them: the library (Book Club), Angell Park building (Fun Run), downtown Main St (Parade),
+  Sheehan Park pond (Scavenger Hunt). Others show the activity (empty gym, volleyball, basketball in hand,
+  code, paint, clay pots, bricks, cookies, carrots, bookshelves). Every photo was checked by eye: no
+  recognizable faces (a science photo with blurry goggles was left out to be safe). The rest keep poster covers.
+  Credits follow Creative Commons' TASL practice (title, author, source, license, all linked; changes noted):
+  a short "Photo: author · license · All photo credits" line under the photo on the event page, and a full
+  **Photo credits** screen (`components/PhotoCredits.tsx`) opened from there, the "Viewing as" menu and the Me tab.
+  The script asks Commons' API with a User-Agent naming the project's public GitHub page (owner OK'd this).
+  The owner said: if the photos look amateur or dull, try Unsplash next (needs an API key).
 
 ## App structure
 - `src/roles.ts`: the 4 roles, their sample person, and each role's bottom tabs
@@ -94,8 +105,11 @@ children's information, ever.**
     graph paper) · Art → **Print** (risograph blobs, misprinted title) · Library → **Book cover** (serif) ·
     Parks → **Trail map** (contour lines, real coordinates) · Parades → **Gig poster** · Museum → **Modern**.
   - 3 variants per style, picked from the event id, so neighbors differ. Text auto-sizes (`fitSize`, tested).
-  - The same cover works at every size (CSS container queries): a small square thumbnail shows one strong
-    element (e.g. "DROP IN", the LED clock), wide cards show the full poster, Discover shows it tall.
+  - The same cover works at every size (CSS container queries): wide cards show the full poster, Discover shows
+    it tall. Small square tiles say **what the event is** (owner asked: no single letters): an icon of the
+    activity + a word (`tileWord` in covers.ts, tested: STICKERS, GAMING, ROBOTICS, FUTSAL, SCIENCE...).
+    Game tiles show the LED clock; open gym tiles show "DROP IN" with the sport on the tape strip (the big
+    poster's tape also names it: "VOLLEYBALL · ALL LEVELS · FREE").
   - Hosts can pick another poster style (`cover`) or upload a photo (`photo`); scoreboard stays for games.
   - `scene` (activity, `src/scenes.ts`) now only picks the small icon; Submit suggests it from the title.
 - **Explore list is compact** (owner asked): a 76 px square picture on the left, time / title / place /
@@ -105,8 +119,8 @@ children's information, ever.**
 - Store prizes are typographic gift-card covers (`components/PrizeArt.tsx`, e.g. "SLICE + DRINK").
   Badges are flat rings with a Lucide icon (`BadgeArt.tsx`); avatars are a color gradient with an initial
   (`Avatar.tsx`; 8 to pick from, Mia shows "M").
-- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue (to be
-  replaced by real no-face stock photos once the owner picks a photo source).
+- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are still drawn wide shots of the venue (not yet
+  replaced by real photos; Commons didn't have enough no-face shots of these venues).
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters: All / Weekend / each of the next 14 days, plus a category.
 - **Discover feed** (Phase 1, `screens/Discover.tsx`): the gradient "Discover" button on Explore opens a full-screen,
@@ -138,7 +152,8 @@ children's information, ever.**
 - OSM's free tile server is fine for a demo. A real launch with heavy use needs its own or
   a paid tile provider (OSM tile usage policy).
 - Cloud workspace: a personal environment "community-cool" allows tile.openstreetmap.org and
-  nominatim.openstreetmap.org, so Claude can screenshot the map and look up places.
+  nominatim.openstreetmap.org, so Claude can screenshot the map and look up places. It also allows
+  commons.wikimedia.org, upload.wikimedia.org and thumb.wikimedia.org (photos), unsplash.com, images.unsplash.com.
 
 ## Check-in (src/points.ts, components/CheckInSheet.tsx, screens/CheckInScreen.tsx)
 - All points rules are plain functions in `src/points.ts` (checkIn, settleStay, enterHostCode,
@@ -304,7 +319,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
 - [x] 11. Polish, go live, meeting demo script (`DEMO-SCRIPT.md`)
 - [x] Design pass (owner asked, Dec 2026): poster covers per event kind, scoreboard covers for school games,
   Lucide icons only, compact Explore list, typographic prizes, flat badges/avatars, Archivo font, calmer
-  dark look, host cover photo upload. (Stock photos waiting on the owner; see Later.)
+  dark look, host cover photo upload. Then: Wikimedia Commons photos on 14 events + Photo credits screen,
+  activity tiles instead of letters, sport named on drop-in tiles.
 - [x] Phase 1 (owner asked): glossy pictures (later replaced by the design pass) + category icons, Discover feed, weekly streaks, badges,
   I'm going → reminder + Add to calendar, full points history with "Something's wrong?"
 
@@ -313,10 +329,8 @@ profiles are minimal. Admins can remove content and suspend accounts.
 More elementary schools could be added later: Eastside, Westside, C.H. Bird, Horizon, Meadow View,
 Token Springs.)
 
-**Demo stock photos (waiting on owner):** free-licensed photos of places/activities with no faces, each
-with credit/license/source recorded in `src/data/photoLibrary.ts` (empty for now) and a Photo credits
-screen. Wikimedia's API asks automated tools to identify themselves with a contact link, and Unsplash's
-API needs a key, so the owner chooses how. Then replace the drawn host photos too.
+**Maybe: Unsplash photos** if the owner finds the Commons photos too amateur (needs an Unsplash API key,
+entered by the owner through the secure credential form). Could also replace the drawn host photos.
 
 Parent-approved friends list · preset quick messages · monthly attendance
 bonus · real accounts with real kids (needs COPPA parental consent + a

@@ -867,7 +867,7 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .now-rail::-webkit-scrollbar { display: none; }
 .now-card { flex: none; width: 78%; max-width: 320px; scroll-snap-align: start; border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: pointer;
   display: flex; flex-direction: column; gap: 4px; }
-.now-img { position: relative; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 0 0 1px #ffffff14; }
+.now-img { position: relative; isolation: isolate; aspect-ratio: 16 / 10; border-radius: var(--r-lg); overflow: hidden; box-shadow: 0 0 0 1px #ffffff14; }
 .live-tag { position: absolute; z-index: 6; top: 10px; right: 10px; background: var(--pink); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; padding: 4px 8px; border-radius: 6px;
   display: flex; align-items: center; gap: 6px; }
 .live-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: blink 1.4s infinite; }
@@ -940,3 +940,16 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 /* Calmer cards */
 .wallet-card, .streak-card, .hist-list li, .activity li, .today-card, .kid-card, .q-card, .host-ev { border-radius: var(--r-md); }
 .streak-card.hot { background: linear-gradient(120deg, #2a160c, #22121e); }
+
+/* Photo credits (sample photos from Wikimedia Commons) */
+.photo-credit { margin: -4px 0 0; font-size: 12px; color: var(--muted); }
+.photo-credit a, .cr-list a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.photo-credit .linkish { font-size: 12px; color: var(--muted); padding: 0; min-height: 0; }
+.credits-link { display: inline-flex; align-items: center; gap: 6px; margin: 8px auto 0; color: var(--muted); align-self: center; }
+.cr-head { display: flex; align-items: center; gap: 12px; padding: max(12px, env(safe-area-inset-top)) 16px 4px; }
+.cr-head h1 { font-size: 22px; margin: 0; }
+.cr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.cr-list li { display: flex; gap: 12px; align-items: center; }
+.cr-list img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--r-sm); flex: none; }
+.cr-list div { display: flex; flex-direction: column; gap: 1px; font-size: 13px; color: var(--muted); min-width: 0; }
+.cr-list strong { color: var(--ink); font-size: 15px; }
