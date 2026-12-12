@@ -75,6 +75,7 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
 - [x] Designed covers, no stock photos (owner, Dec 12 2026): every Wikimedia photo, the Photo credits screen and the
   host cover upload removed; each category has its own color family, pattern and Lucide icon on every tile and
   poster; hosts pick 1 of 3 looks; school name on Me → Progress opens the School Challenge
+- [x] Sample tweak (Dec 12 2026): Prairie View a close 2nd in its league, another school won last week
 - [x] Owner fixes (Dec 12 2026): solid header on every tab, sample events skip Dec 24/25/31 + Jan 1, School Challenge
   split into Middle School and High School leagues with a Middle / High toggle
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
@@ -572,7 +573,10 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   Each user sees their own league by default (Jordan: Middle). The sheet has a small **Middle / High** toggle beside
   the heading (only leagues that have schools are offered); the table, "N League" line and "Last week: … won" line
   follow the league shown; the "count for your school" line only shows in your own league. The Explore tile
-  ("Prairie View · 1st") and the Me school link use the user's own league. Sample numbers are now seeded by the
+  ("Prairie View · 2nd") and the Me school link use the user's own league.
+- **Sample standings** (owner, Dec 12 2026): Prairie View is always a close **2nd** in the Middle School league, about
+  2 points behind the leader, and another middle school wins "last week", so the demo shows Jordan's school chasing
+  the lead. Done with `sampleTrail: 0.02` on the school (sample data only; tested over 20 weeks). Sample numbers are now seeded by the
   school's id, so a school's numbers don't depend on which table it's in.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)

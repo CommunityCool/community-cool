@@ -54,11 +54,13 @@ export const leagues: League[] = [
   { id: 'middle', label: 'Middle', name: 'Middle School' },
   { id: 'high', label: 'High', name: 'High School' },
 ]
-export type School = { id: string; name: string; short: string; placeId: string; league: string; appUsers: number; weeklyRate: number }
+// sampleTrail (optional, sample data only): keep this school about this share behind its league's leader
+// (owner, Dec 2026: the demo shows Jordan's school chasing the lead, ~2 points behind).
+export type School = { id: string; name: string; short: string; placeId: string; league: string; appUsers: number; weeklyRate: number; sampleTrail?: number }
 export const schools: School[] = [
   { id: 'east', name: 'Sun Prairie East High', short: 'East High', placeId: 'east-high', league: 'high', appUsers: 1120, weeklyRate: 0.29 },
   { id: 'west', name: 'Sun Prairie West High', short: 'West High', placeId: 'west-high', league: 'high', appUsers: 980, weeklyRate: 0.31 },
-  { id: 'prairie-view', name: 'Prairie View Middle', short: 'Prairie View', placeId: 'prairie-view', league: 'middle', appUsers: 410, weeklyRate: 0.34 },
+  { id: 'prairie-view', name: 'Prairie View Middle', short: 'Prairie View', placeId: 'prairie-view', league: 'middle', appUsers: 410, weeklyRate: 0.34, sampleTrail: 0.02 },
   { id: 'patrick-marsh', name: 'Patrick Marsh Middle', short: 'Patrick Marsh', placeId: 'patrick-marsh', league: 'middle', appUsers: 455, weeklyRate: 0.32 },
   { id: 'central-heights', name: 'Central Heights Middle', short: 'Central Heights', placeId: 'central-heights', league: 'middle', appUsers: 290, weeklyRate: 0.35 },
 ]

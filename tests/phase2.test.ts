@@ -65,6 +65,19 @@ test('school challenge: separate Middle School and High School leagues', () => {
   assert.equal(challengeTable(schoolsIn(withElem, 'elementary'), THU).length, 1)
 })
 
+test('school challenge sample: Prairie View chases the middle school lead, about 2 points back', () => {
+  const mid = schools.filter((s) => s.league === 'middle')
+  for (let w = 0; w < 20; w++) {
+    const thu = THU + w * 7 * 86400000
+    const rows = challengeTable(mid, thu, { school: 'prairie-view', checkedInThisWeek: true })
+    const pv = rows.find((r) => r.id === 'prairie-view')!
+    assert.equal(pv.rank, 2, 'Prairie View is 2nd')
+    const gap = rows[0].share - pv.share
+    assert.ok(gap > 0.01 && gap < 0.03, `about 2 points behind (gap ${gap})`)
+    assert.notEqual(lastWeekTable(mid, thu)[0].id, 'prairie-view', 'another school won last week')
+  }
+})
+
 // ---------- I'm bored ----------
 const spot = { lat: 43.18, lng: -89.25 }
 const places: Record<string, { lat: number; lng: number }> = { near: { lat: 43.181, lng: -89.251 }, far: { lat: 43.2, lng: -89.2 } }
