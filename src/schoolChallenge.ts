@@ -50,10 +50,18 @@ export function challengeTable(
   fraction = weekFraction(now),
 ): SchoolRow[] {
   const monday = mondayOf(now).getTime()
+  const base = (s: School) => Math.floor(s.appUsers * rateFor(s, monday) * fraction) / s.appUsers
+  // Sample numbers: a "trailing" school sits about sampleTrail behind the leader, in 2nd place (the rest stay below it).
+  const free = schools.filter((s) => s.sampleTrail === undefined)
+  const top = free.reduce<School | undefined>((t, s) => (!t || base(s) > base(t) ? s : t), undefined)
+  const leader = top ? base(top) : 0
+  const trail = schools.find((s) => s.sampleTrail !== undefined)?.sampleTrail
+  const chaser = trail === undefined ? 1 : Math.max(0, leader - trail)
   const rows = schools.map((s) => {
     const mine = s.id === me.school
+    const share = s.sampleTrail !== undefined ? chaser : s === top ? base(s) : Math.max(0, Math.min(base(s), chaser - 0.01))
     // the demo teen is one of the school's users: count them only when they really checked in
-    const others = Math.floor(s.appUsers * rateFor(s, monday) * fraction)
+    const others = Math.floor(s.appUsers * share + 1e-9)
     const checkedIn = Math.min(s.appUsers, others + (mine && me.checkedInThisWeek ? 1 : 0))
     return { id: s.id, name: s.name, short: s.short, users: s.appUsers, checkedIn, share: checkedIn / s.appUsers, rank: 0, mine }
   })
