@@ -35,6 +35,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
 | "And they can get a check-out alert." | Tick **Alert me when Jordan checks out**. |
 | "Now back to the teen." | **Viewing as → Teen** → **Explore**. Tap the pink **Discover** button and swipe up through a few events, like the video apps teens already use. |
+| "Every kind of event has its own look, so you can tell them apart at a glance." | Back on **Explore**, point at the small squares in the list: a court for open gym, a blueprint grid for workshops, trail-map lines for parks, a book cover for the library, paint for art, a scoreboard for games. Each shows its icon and a word like **HOOPS** or **ROBOTICS**. No stock photos: the only real photos are the host's photos *from* the event. |
 | "One tap says 'I'm going', and we remind them." | On any upcoming event tap **I'm going** → the sheet shows the 1-hour reminder and **Add to calendar**. Tap **Demo: show the reminder now** → a sample phone notification drops in; tap it to open the event. |
 | "Only numbers, never names. No comments, no messages." | Point at **23 checked in / 41 going** and the safety notes on the page. |
 | "They really have to be there. And we're upfront about location." | **Check in** tab → **Hoops Night → Check in** → the **We only check your location when you tap Check in** screen → **OK, check my location** → **Checked in!** (If you tapped I'm going on Hoops first, a **+10 follow-through bonus** is added.) |
@@ -84,7 +85,9 @@ What they care about: **using parks and buildings, low staff effort, and a city 
 1. **Map.** **Teen → Map**: parks, schools, the library, the museum, downtown and the Westside
    Community Services Building. Try the filters: **Happening now** shows the 3 live events; **Parks** shows park events.
 2. **Host → Submit** an event, e.g. "Open Gym: Volleyball": the cover preview turns into a "DROP IN" poster
-   (or tap **Upload a cover photo**; a "no faces" tick is required), and it says **Goes to Parks & Rec**.
+   and it says **Goes to Parks & Rec**. Under **Pick a look**, tap **Look 2** (hardwood) or **Look 3** (blue court).
+   Say: "Hosts don't upload a cover. Every event in a category gets that category's design, so the app always
+   looks consistent and nobody has to find a photo."
 3. **Approver** (Parks & Rec) → **Approve** with one tap. Switch to **Teen**: it's in Explore.
 4. Show **Decline** with a reason, and **Safety → Take down** an event.
 5. "Each organization only sees its own events: City, District, Community Ed, Library,
@@ -120,7 +123,7 @@ What they care about: **foot traffic from local teens, and their brand next to s
 
 **School Challenge** (great for the district)
 1. **Explore** → scroll past today's events → the **School Challenge** tile: "Prairie View · 3rd".
-2. Tap it → the full table. Say: "Schools are ranked by the **share** of their app users who got out this week, not
+2. Tap it → the full table. (It also opens from **Me → Progress**: tap **Prairie View Middle School** under Jordan's name.) Say: "Schools are ranked by the **share** of their app users who got out this week, not
    raw totals, so a small school can beat a big one. It starts over every Monday."
 3. Point at "School totals only. No student names, ever." (The numbers are samples.)
 
@@ -144,7 +147,7 @@ What they care about: **foot traffic from local teens, and their brand next to s
 **Winter Season** (great for sponsors)
 1. **Explore** → the **Winter Season** tile next to the School Challenge ("This season: 350" with a progress bar) →
    it jumps to the snowy season card on **Me → Progress**.
-2. Show the **reward track** (6 steps: avatar frame, avatar color, hot cocoa, stickers, arcade pass, beanie). The
+2. The card shows just the **next reward**; tap **See all 6** for the whole track (avatar frame, avatar color, hot cocoa, stickers, arcade pass, beanie). The
    **Winter badges** are on **Me → Rewards**. With 2 past weeks added, steps 1–2 are unlocked: the **Frost** frame and **Aurora** color appear
    in the avatar picker.
 3. **Demo: preview** → the **"Your Winter in Sun Prairie"** card: events, points, badges, hours out. Say: "Kids

@@ -2,7 +2,6 @@ import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { levels, rules } from '../rules'
 import { levelFor, stayMinutes } from '../points'
-import { openCredits } from '../components/PhotoCredits'
 import { addPastWeek, PAST_WEEK_POINTS } from '../progress'
 import { useProgress } from '../useProgress'
 import { StreakCard } from '../components/StreakCard'
@@ -24,6 +23,7 @@ import { SeasonBadges, SeasonCard } from '../components/SeasonCard'
 import { NudgeCard } from '../components/NudgeCard'
 import { LevelBadge, levelColors } from '../components/LevelBadge'
 import { Icon } from '../components/Icon'
+import { SchoolLink } from '../components/SchoolChallenge'
 
 
 export type MeTab = 'progress' | 'rewards' | 'settings'
@@ -83,6 +83,7 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
         </button>
         <div className="me-id">
         <h1>{name}</h1>
+        <SchoolLink />
         <p className="lvl-name" style={{ color }}>Level {lvl.number} · {lvl.name}</p>
         <p className="muted small">
           {lvl.next ? `${lvl.toNext.toLocaleString()} pts to ${lvl.next.name}` : 'Top level reached!'}
@@ -218,7 +219,6 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
         Demo: add a past week of activity (+{PAST_WEEK_POINTS} pts)
       </button>
       <p className="muted small">Demo helper: adds 3 sample visits in the week before your earliest activity, so you can show level-ups, the streak, badges and the Store. Max {rules.dailyMax} pts/day still applies to real check-ins.</p>
-      <button className="linkish credits-link" onClick={openCredits}><Icon name="image" size={16} /> Photo credits</button>
       </>)}
     </div>
   )

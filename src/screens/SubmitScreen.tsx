@@ -6,9 +6,8 @@ import { approverFor, suggestScene } from '../hostRules'
 import { updateDemo, useDemo } from '../demoState'
 import { defaultScene, scenes, categoryIcon, type SceneId } from '../scenes'
 import { EventImage } from '../components/EventCover'
-import { coverStyleFor, coverStyles, type CoverStyle } from '../covers'
+import { coverStyleFor, coverStyles } from '../covers'
 import { at } from '../dates'
-import { shrinkPhoto } from '../photoUpload'
 import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
 
@@ -26,10 +25,7 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
   const [title, setTitle] = useState('')
   const [category, setCategory] = useState<CategoryId>('open-gym')
   const [picked, setPicked] = useState<SceneId | null>(null)
-  const [cover, setCover] = useState<CoverStyle | null>(null)
-  const [photo, setPhoto] = useState<string | null>(null)
-  const [noFaces, setNoFaces] = useState(false)
-  const [photoError, setPhotoError] = useState('')
+  const [look, setLook] = useState(0) // which of the category cover's 3 variants
   const [placeId, setPlaceId] = useState('east-high')
   const [day, setDay] = useState(3)
   const [start, setStart] = useState('18:00')
@@ -45,26 +41,14 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
   const approver = approverFor(currentCommunity, category)
   const previewEvent = {
     id: 'preview-' + title, title: title.trim() || 'Your event title', category, scene, placeId,
-    start: at(day, start), end: at(day, end), cover: cover ?? undefined, photo: photo ?? undefined,
+    start: at(day, start), end: at(day, end), coverVariant: look,
   }
-  const autoStyle = coverStyles.find((c) => c.id === coverStyleFor({ category }))!
-
-  async function onPhoto(file: File | undefined) {
-    setPhotoError('')
-    if (!file) return
-    try {
-      setPhoto(await shrinkPhoto(file))
-      setNoFaces(false)
-    } catch {
-      setPhotoError('That file couldn’t be read as a photo. Try a JPG or PNG.')
-    }
-  }
+  const styleName = coverStyles.find((c) => c.id === coverStyleFor({ category }))!.label
   const problems = [
     title.trim().length < 4 && 'Give it a title (at least 4 letters).',
     end <= start && 'The end time must be after the start time.',
     blurb.trim().length < 10 && 'Add a short description.',
     !ok.every(Boolean) && 'Tick all three promises.',
-    photo && !noFaces && 'Confirm the cover photo shows no faces.',
   ].filter(Boolean) as string[]
 
   const days = Array.from({ length: 14 }, (_, i) => {
@@ -81,7 +65,7 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
       ...s,
       submissions: [...s.submissions, {
         id: `sub-${Date.now()}`, hostId: HOST_ID, title: title.trim(), category, scene, placeId, day, start, end, grades,
-        cover: cover ?? undefined, photo: photo ?? undefined,
+        coverVariant: look,
         blurb: blurb.trim(), approverId: approver.id, status: 'pending', at: Date.now(),
       }],
     }))
@@ -97,7 +81,7 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
       <p className="muted">They’ll approve or decline it. Once approved, it shows up for teens in Explore and on the map.</p>
       <div className="preview"><div className="pv-art"><EventImage event={previewEvent} /></div><strong>{title}</strong></div>
       <button className="btn primary big wide" onClick={onDone}>See My events</button>
-      <button className="btn ghost wide" onClick={() => { setSent(null); setTitle(''); setBlurb(''); setPicked(null); setPhoto(null); setCover(null); setNoFaces(false); setOk(promises.map(() => false)); setTried(false) }}>Submit another</button>
+      <button className="btn ghost wide" onClick={() => { setSent(null); setTitle(''); setBlurb(''); setPicked(null); setLook(0); setOk(promises.map(() => false)); setTried(false) }}>Submit another</button>
     </div>
   )
 
@@ -123,29 +107,15 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
 
       <div className="field"><span>Cover</span>
         <div className="cover-preview"><EventImage event={previewEvent} /></div>
-        <p className="muted small">This is how it looks in Explore. Without a photo, a poster cover is made from your title, time and place.</p>
-
-        <div className="cover-photo">
-          <label className="btn ghost sm upload-btn">
-            <Icon name="upload" size={16} /> {photo ? 'Change photo' : 'Upload a cover photo'}
-            <input type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0])} />
-          </label>
-          {photo && <button type="button" className="btn ghost sm" onClick={() => setPhoto(null)}>Use a poster instead</button>}
+        <p className="muted small">Every {categories.find((c) => c.id === category)?.label.toLowerCase()} event gets the {styleName} cover, made from your title, time and place. Pick a look:</p>
+        <div className="look-pick" role="radiogroup" aria-label="Cover look">
+          {[0, 1, 2].map((i) => (
+            <button type="button" key={i} role="radio" aria-checked={look === i} className={'look-opt' + (look === i ? ' on' : '')} onClick={() => setLook(i)}>
+              <span className="look-tile"><EventImage event={{ ...previewEvent, coverVariant: i }} /></span>
+              <small>Look {i + 1}</small>
+            </button>
+          ))}
         </div>
-        {photoError && <p className="problems-inline">{photoError}</p>}
-        {photo ? (
-          <label className={'ps-opt' + (noFaces ? ' on' : '')}>
-            <input type="checkbox" checked={noFaces} onChange={() => setNoFaces(!noFaces)} />
-            <span><strong>No one’s face can be recognized</strong><small>Show the place or the activity. Shoot wide. No names. Stays on this phone in the demo.</small></span>
-          </label>
-        ) : (
-          <div className="chips wrap" role="group" aria-label="Poster style">
-            <button type="button" className={'chip' + (cover === null ? ' on' : '')} onClick={() => setCover(null)}>Auto · {autoStyle.label}</button>
-            {coverStyles.filter((c) => c.id !== 'scoreboard' && c.id !== autoStyle.id).map((c) => (
-              <button type="button" key={c.id} className={'chip' + (cover === c.id ? ' on' : '')} onClick={() => setCover(c.id)}>{c.label}</button>
-            ))}
-          </div>
-        )}
         <label className="field inline"><span>Activity</span>
           <select value={scene} onChange={(e) => setPicked(e.target.value as SceneId)}>
             {(Object.keys(scenes) as SceneId[]).map((id) => <option key={id} value={id}>{scenes[id].label}{!picked && id === suggested && title ? ' (from your title)' : ''}</option>)}

@@ -82,6 +82,14 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   ok(/This season: [\d,]+ \S/.test(await p.$eval('.sc-progress', el => el.innerText.replace(/\n/g, ' '))) && !!(await p.$('.sc-progress [role=progressbar]')), 'season progress line has spacing: ' + await p.$eval('.sc-progress', el => el.innerText.replace(/\n/g, ' | ')));
   const bar = await p.$eval('.sc-progress .bar', el => el.getBoundingClientRect().height);
   ok(bar >= 6, 'season progress bar is visible (' + bar + 'px tall)');
+  // School name under the teen's name; tap opens the School Challenge table
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(150);
+  ok((await p.textContent('.me-head .me-school')).trim() === 'Prairie View Middle School', 'Me shows the school name');
+  await p.screenshot({ path: out + 'p2-me-school.png', fullPage: false });
+  await p.click('.me-head .me-school'); await p.waitForTimeout(300);
+  ok(await p.isVisible('.ch-sheet') && /your school/.test(await p.textContent('.ch-sheet')), 'tapping the school opens the School Challenge');
+  await p.click('.overlay.sheet-wrap', { position: { x: 20, y: 40 } }); await p.waitForTimeout(250);
+  ok(!(await p.isVisible('.ch-sheet')), 'challenge sheet closes');
   // Compact: only the next reward shows; "See all 6" expands the track
   const steps = await p.$$eval('.sc-track li', l => l.map(x => x.querySelector('strong').textContent));
   ok(steps.length === 1, 'reward track collapsed to the next reward: ' + steps.join(', '));

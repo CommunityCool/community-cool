@@ -27,9 +27,13 @@
   .cv-frame { inset: 18cqi 8cqi auto; height: 90cqi; }
 }
 
-/* Photos (when an event has one) */
-.cv-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.cv-photo::after { opacity: 0.25; }
+/* Category icon: corner badge on the big posters (tiles show it large instead) */
+.cv-badge-wrap { position: absolute; z-index: 3; top: 5cqi; right: 5cqi; }
+.cv-badge { display: grid; place-items: center; width: 9cqi; height: 9cqi; min-width: 18px; min-height: 18px; border-radius: 50%;
+  background: var(--cat-ink, #fff); color: var(--cat-bg, #111); }
+.cv-badge svg { width: 62%; height: 62%; stroke-width: 2.2; }
+@container cover (max-width: 160px) { .cv-badge-wrap { display: none; } }
+.cv-mini > .cv-badge { position: absolute; top: 7cqi; left: 7cqi; width: 20cqi; height: 20cqi; min-width: 0; min-height: 0; }
 
 /* ---------- Scoreboard: school games ---------- */
 .cv-scoreboard { background: #0c0c0f; font-stretch: 70%; }
@@ -48,32 +52,35 @@
 .sb-clock small { font-size: 5cqi; font-weight: 800; }
 .sb-bottom { font-size: 4cqi; font-weight: 700; letter-spacing: 0.1em; opacity: 0.85; }
 .cv-scoreboard .cv-mini { background: linear-gradient(var(--team) 0 30%, #0c0c0f 30%); gap: 4cqi; justify-content: flex-start; padding-top: 7cqi; }
-.sb-mini-team { font-size: 15cqi; font-weight: 900; letter-spacing: 0.06em; }
+.sb-mini-team { display: flex; align-items: center; gap: 2cqi; font-size: calc(var(--fit) * 1cqi); font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; }
+.sb-mini-team svg { width: 14cqi; height: 14cqi; flex: none; }
 .sb-mini-clock { margin-top: 8cqi; font-size: 30cqi; color: #ffb02e; text-shadow: 0 0 4cqi #ff8a0099; font-variant-numeric: tabular-nums; }
 .sb-mini-vs { font-size: 12cqi; font-weight: 700; opacity: 0.8; }
 
 /* ---------- Drop-in: open gym ---------- */
 .cv-dropin { background: radial-gradient(120% 90% at 20% 0%, #3a3a40, #17171b 70%); color: #fff; }
-.cv-dropin.v1 { background: radial-gradient(120% 90% at 80% 0%, #3d3328, #17141a 70%); }
-.cv-dropin.v2 { background: radial-gradient(120% 90% at 50% 0%, #26343a, #121619 70%); }
+.cv-dropin.v1 { background: repeating-linear-gradient(90deg, #0000 0 9cqi, #00000026 9cqi 9.4cqi), radial-gradient(120% 90% at 80% 0%, #8a4b1c, #3a1d0b 75%); }
+.cv-dropin.v2 { background: radial-gradient(120% 90% at 50% 0%, #1c4f80, #0b1d33 72%); }
 .cv-dropin .court { color: #ffffff1f; }
 .di-tape { align-self: flex-start; white-space: nowrap; transform: rotate(-3deg); background: #ff9f2e; color: #141414; font-weight: 800; font-stretch: 80%;
   font-size: 4.2cqi; letter-spacing: 0.06em; padding: 1.2cqi 2.4cqi; box-shadow: 0 0.6cqi 0 #0005; }
-.v1 .di-tape { background: #c6ff3d; }
-.v2 .di-tape { background: #3dd6ff; }
+.v1 .di-tape { background: #ffb347; }
+.v2 .di-tape { background: #ff7a1a; }
+.cv-dropin { --cat-ink: #ff9f2e; --cat-bg: #141414; }
 .di-big { margin-top: auto; font-size: 22cqi; font-stretch: 62%; line-height: 0.82; letter-spacing: -0.01em; }
 .di-foot { display: flex; justify-content: space-between; gap: 2cqi; margin-top: 3cqi; font-size: 4.4cqi; font-weight: 700; letter-spacing: 0.06em; opacity: 0.85; }
 .cv-dropin .cv-mini .di-big { margin: 0; font-size: 38cqi; text-align: center; }
 .di-strip { position: absolute; left: -10%; right: -10%; bottom: 9%; padding: 2.5cqi 0; background: #ff9f2e; color: #111; transform: rotate(-6deg);
-  text-align: center; font-weight: 900; font-stretch: 75%; letter-spacing: 0.02em; font-size: calc(var(--fit) * 1cqi); line-height: 1; }
+  display: flex; align-items: center; justify-content: center; gap: 1.5cqi; text-align: center; font-weight: 900; font-stretch: 75%; letter-spacing: 0.02em; font-size: calc(var(--fit) * 1cqi); line-height: 1; }
 .cv-dropin .cv-mini { justify-content: flex-start; padding-top: 12cqi; }
-.v1 .di-strip { background: #c6ff3d; }
-.v2 .di-strip { background: #3dd6ff; }
+.v1 .di-strip { background: #ffb347; }
+.v2 .di-strip { background: #ff7a1a; }
 
 /* ---------- League: other sports & fitness ---------- */
-.cv-league { background: #e8336f; }
-.cv-league.v1 { background: #1f6feb; }
-.cv-league.v2 { background: #16a36a; }
+.cv-league { background: #e8336f; --cat-ink: #fff; --cat-bg: #e8336f; }
+.cv-league.v1 { background: #a3124a; --cat-bg: #a3124a; }
+.cv-league.v2 { background: #1a0a12; --cat-ink: #ff3d8b; --cat-bg: #1a0a12; }
+.cv-league.v2 .lg-stripes { filter: brightness(0) saturate(100%) invert(39%) sepia(92%) saturate(3000%) hue-rotate(310deg); }
 .lg-stripes { background: linear-gradient(90deg, transparent 76%, #fff 76% 80%, transparent 80% 84%, #fff 84% 88%, transparent 88%); opacity: 0.9; }
 .cv-league .cv-frame { justify-content: space-between; }
 .lg-num { font-size: 30cqi; font-weight: 900; font-stretch: 62%; line-height: 0.8; color: transparent; -webkit-text-stroke: 0.7cqi #fff; }
@@ -84,10 +91,9 @@
 .cv-league .cv-mini .lg-num { font-size: 60cqi; -webkit-text-stroke-width: 1.4cqi; }
 
 /* ---------- Blueprint: workshops & classes ---------- */
-.cv-blueprint { background: #0f3a8a; font-family: 'Archivo Variable', sans-serif; }
-.cv-blueprint.v1 { background: #24573f; } /* cutting mat */
-.cv-blueprint.v1 .bp-grid { filter: sepia(1) saturate(3) hue-rotate(10deg); opacity: 0.8; }
-.cv-blueprint.v2 { background: #f4f2ea; color: #14213d; } /* graph paper */
+.cv-blueprint { background: #0f3a8a; font-family: 'Archivo Variable', sans-serif; --cat-ink: #fff; --cat-bg: #0f3a8a; }
+.cv-blueprint.v1 { background: #0b6a9e; --cat-bg: #0b6a9e; } /* cyan blueprint */
+.cv-blueprint.v2 { background: #eaf2fb; color: #0f3a8a; --cat-ink: #0f3a8a; --cat-bg: #eaf2fb; } /* graph paper, blue ink */
 .cv-blueprint.v2 .bp-grid { filter: invert(1) sepia(1) saturate(5) hue-rotate(180deg); opacity: 0.5; }
 .cv-blueprint.v2 .cv-frame { border-color: #14213d; }
 .cv-blueprint.v2 .bp-dim i, .cv-blueprint.v2 .bp-dim i::before { border-color: #14213d; background-color: #14213d; }
@@ -113,11 +119,10 @@
 .cv-riso { background: #f1ece2; color: #141414; }
 .rs-blob { mix-blend-mode: multiply; }
 .rs-blob.a { inset: -10% 30% 25% -20% !important; width: auto !important; height: auto !important; border-radius: 50%; background: #ff4f9a; }
-.rs-blob.b { inset: 30% -15% -25% 35% !important; width: auto !important; height: auto !important; border-radius: 46% 54% 40% 60%; background: #2f6bff; }
-.cv-riso.v1 .rs-blob.a { background: #ff7a1a; }
-.cv-riso.v1 .rs-blob.b { background: #00a37a; }
-.cv-riso.v2 .rs-blob.a { background: #ffd21f; }
-.cv-riso.v2 .rs-blob.b { background: #e8336f; }
+.rs-blob.b { inset: 30% -15% -25% 35% !important; width: auto !important; height: auto !important; border-radius: 46% 54% 40% 60%; background: #8a5cff; }
+.cv-riso.v1 .rs-blob.a { background: #ffd21f; }
+.cv-riso.v2 .rs-blob.a { background: #ff7a1a; }
+.cv-riso { --cat-ink: #141414; --cat-bg: #f1ece2; }
 .rs-dots { background: radial-gradient(#f1ece2 30%, transparent 32%) 0 0 / 2.2cqi 2.2cqi; opacity: 0.35; }
 .rs-label { font-size: 4cqi; font-weight: 800; letter-spacing: 0.1em; }
 .rs-title { position: relative; margin-top: auto; font-size: calc(var(--fit) * 1cqi); font-stretch: 125%; font-weight: 900; letter-spacing: -0.02em; }
@@ -126,21 +131,28 @@
 .rs-letter { position: relative; font-size: 70cqi; font-stretch: 125%; color: #141414; }
 
 /* ---------- Editorial: library (book cover) ---------- */
-.cv-editorial { background: #f1e9d8; color: #1b2a22; font-family: 'Fraunces Variable', Georgia, serif; }
-.cv-editorial.v1 { background: #1f3b2f; color: #f1e9d8; }
-.cv-editorial.v2 { background: #5a1f2a; color: #f4e6d4; }
+.cv-editorial { background: #f1e9d8; color: #0f4c45; font-family: 'Fraunces Variable', Georgia, serif; --spine: #0f8a7c; --cat-ink: #0f4c45; --cat-bg: #f1e9d8; }
+.cv-editorial.v1 { background: #0f4c45; color: #f1e9d8; --spine: #2ee6c5; --cat-ink: #f1e9d8; --cat-bg: #0f4c45; }
+.cv-editorial.v2 { background: #1a1a1a; color: #e8c46a; --spine: #0f8a7c; --cat-ink: #e8c46a; --cat-bg: #1a1a1a; } /* black cloth, gold type */
+.ed-cloth { background: repeating-linear-gradient(45deg, #0000 0 1.2cqi, #0000000d 1.2cqi 1.6cqi), repeating-linear-gradient(-45deg, #0000 0 1.2cqi, #ffffff0a 1.2cqi 1.6cqi); }
+.ed-spine { width: 9cqi !important; background: linear-gradient(90deg, var(--spine) 0 70%, #0000 70%),
+  linear-gradient(#0000 14%, #fff6 14% 15.5%, #0000 15.5% 84.5%, #fff6 84.5% 86%, #0000 86%) !important; }
+.cv-editorial .cv-frame { left: 14cqi; }
+.cv-editorial .cv-mini { padding: 0 8cqi 0 16cqi; }
 .ed-top { font-family: 'Archivo Variable', sans-serif; font-size: 3.6cqi; font-weight: 700; letter-spacing: 0.22em; }
 .ed-rule { display: block; position: static !important; height: 0.5cqi !important; width: 100% !important; background: currentColor; margin: 3cqi 0; opacity: 0.85; }
 .ed-title { margin-top: auto; font-size: calc(var(--fit) * 1cqi); font-weight: 600; font-style: italic; line-height: 0.95; letter-spacing: -0.02em; font-variation-settings: 'opsz' 144, 'SOFT' 50; }
 .ed-foot { display: flex; justify-content: space-between; margin-top: 4cqi; padding-top: 2.4cqi; border-top: 0.3cqi solid currentColor; font-family: 'Archivo Variable', sans-serif; font-size: 3.6cqi; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
-.cv-editorial .cv-mini { padding: 0 14cqi; }
 .ed-letter { font-size: 66cqi; font-style: italic; font-weight: 600; line-height: 0.9; }
 
 /* ---------- Topo: parks (trail map) ---------- */
-.cv-topo { background: #12291f; color: #e8f2d8; }
-.cv-topo.v1 { background: #233019; }
-.cv-topo.v2 { background: #10282b; }
+.cv-topo { background: #12291f; color: #e8f2d8; --cat-ink: #9be37a; --cat-bg: #12291f; }
 .cv-topo .topo { color: #9be37a40; }
+/* Look 2: printed paper trail map. Look 3: night map with orange trail lines. */
+.cv-topo.v1 { background: #ebe5c9; color: #1d3a24; --cat-ink: #1d3a24; --cat-bg: #ebe5c9; }
+.cv-topo.v1 .topo { color: #2f6b3a59; }
+.cv-topo.v2 { background: #0f2418; color: #ffe2a8; --cat-ink: #ffb02e; --cat-bg: #0f2418; }
+.cv-topo.v2 .topo { color: #ffb02e4d; }
 .tp-coords { font-family: ui-monospace, Menlo, monospace; font-size: 3.6cqi; letter-spacing: 0.06em; opacity: 0.85; }
 .tp-title { margin-top: auto; font-size: calc(var(--fit) * 1cqi); font-stretch: 115%; font-weight: 800; }
 .tp-foot { display: flex; align-items: center; gap: 2cqi; margin-top: 3cqi; font-size: 4cqi; font-weight: 700; letter-spacing: 0.08em; }
@@ -149,9 +161,13 @@
 .cv-topo .cv-mini { gap: 6cqi; }
 
 /* ---------- Gig poster: parades & festivals ---------- */
-.cv-gig { background: #ffcc1f; color: #1a0f0a; }
-.cv-gig.v1 { background: #ff6a3d; }
-.cv-gig.v2 { background: #ffb4d0; }
+.cv-gig { background: #ffcc1f; color: #1a0f0a; --cat-ink: #1a0f0a; --cat-bg: #ffcc1f; }
+.cv-gig.v1 { background: #ff5a1f; --cat-bg: #ff5a1f; }
+.cv-gig.v1 .gg-rays { background: repeating-conic-gradient(from 0deg at 50% 115%, #0000 0 5deg, #ffcc1f66 5deg 10deg); }
+/* Look 3: night parade, yellow on navy */
+.cv-gig.v2 { background: #17153a; color: #ffcc1f; --cat-ink: #ffcc1f; --cat-bg: #17153a; }
+.cv-gig.v2 .gg-rays { background: repeating-conic-gradient(from 0deg at 50% 115%, #0000 0 5deg, #ffcc1f2e 5deg 10deg); }
+.cv-gig.v2 .gg-strip { background: #ffcc1f; color: #17153a; }
 .gg-rays { background: repeating-conic-gradient(from 0deg at 50% 115%, #0000 0 5deg, #ffffff55 5deg 10deg); }
 .cv-gig .cv-frame { justify-content: space-between; }
 .gg-title { font-size: calc(var(--fit) * 1cqi); font-stretch: 62%; line-height: 0.82; letter-spacing: -0.01em; }
@@ -159,18 +175,23 @@
 .gg-mini { font-size: 30cqi; font-stretch: 62%; }
 
 /* ---------- Modern: museum (Swiss poster) ---------- */
-.cv-modern { background: #f2f0eb; color: #111; }
+.cv-modern { background: #f2f0eb; color: #111; --cat-ink: #111; --cat-bg: #f2f0eb; }
+.cv-modern .md-shape.c { background: #ff6b5e; }
+.cv-modern.v2 { background: #ff6b5e; --cat-bg: #ff6b5e; }
+.cv-modern.v2 .md-shape.c { background: #111; }
 .md-shape { width: auto !important; height: auto !important; }
 .md-shape.c { inset: 8% 6% auto auto !important; width: 46cqi !important; height: 46cqi !important; border-radius: 50%; background: #e63a2e; }
 .md-shape.s { inset: auto auto 10% 48% !important; width: 26cqi !important; height: 26cqi !important; background: #1f4fd6; }
 .md-shape.q { inset: auto 6% 10% auto !important; width: 26cqi !important; height: 26cqi !important; border-radius: 100% 0 0 0; background: #ffc21a; }
-.cv-modern.v1 .md-shape.c { background: #1f4fd6; }
-.cv-modern.v1 .md-shape.s { background: #ffc21a; }
-.cv-modern.v1 .md-shape.q { background: #e63a2e; }
+.cv-modern.v1 { background: #1a1a1a; color: #f2f0eb; --cat-ink: #ff6b5e; --cat-bg: #1a1a1a; }
+.cv-modern.v1 .md-shape.c { background: #ff6b5e; }
 .md-top { font-size: 3.6cqi; font-weight: 700; letter-spacing: 0.14em; max-width: 50%; line-height: 1.2; }
 .md-title { margin-top: auto; max-width: 62%; font-size: calc(var(--fit) * 1cqi); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
 .md-letter { position: absolute; left: 10cqi; bottom: 6cqi; font-size: 44cqi; font-weight: 800; letter-spacing: -0.04em; }
 .md-foot { margin-top: 3cqi; font-size: 3.8cqi; font-weight: 700; letter-spacing: 0.08em; }
+
+.cv-league .cv-mini.act { padding: 0 26cqi 0 6cqi; }
+.di-strip svg { width: calc(var(--fit) * 1.1cqi); height: calc(var(--fit) * 1.1cqi); flex: none; }
 
 /* Small tiles for every poster style except scoreboard/drop-in: activity icon + word */
 .cv-mini.act { gap: 5cqi; padding: 0 6cqi; }
@@ -178,5 +199,10 @@
 .act-icon svg { width: 100%; height: 100%; stroke-width: 1.6; }
 .act-word { font-size: calc(var(--fit) * 1cqi); font-weight: 900; font-stretch: 72%; text-align: center; line-height: 0.9; letter-spacing: 0.01em; }
 .cv-riso .act-icon { color: #141414; } .cv-riso .act-word { color: #141414; }
-.cv-editorial .act-word { max-width: 88cqi; transform: scale(0.9); font-family: 'Fraunces Variable', serif; font-style: italic; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
-.cv-blueprint.v2 .cv-mini.act { color: #14213d; }
+.cv-editorial .act-word { max-width: 76cqi; font-family: 'Fraunces Variable', serif; font-style: italic; font-weight: 600; font-stretch: 100%; letter-spacing: 0; }
+.cv-blueprint.v2 .cv-mini.act { color: #0f3a8a; }
+/* The corner icon would sit under the LIVE tag (Happening now) and the 1/28 counter (Discover);
+   both already name the category in words. */
+.now-card .cv-badge-wrap, .discover .cv-badge-wrap { display: none; }
+.ed-top { padding-right: 12cqi; }
+.cv-blueprint .cv-badge-wrap { top: 9cqi; right: 9cqi; }

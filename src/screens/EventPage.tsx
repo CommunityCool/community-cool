@@ -7,7 +7,6 @@ import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { updateDemo, useDemo } from '../demoState'
 import { EventImage } from '../components/EventCover'
-import { PhotoCredit } from '../components/PhotoCredits'
 import { EventExtras, useSpots } from '../components/EventExtras'
 import { PhotoArt } from '../components/PhotoArt'
 import { Icon } from '../components/Icon'
@@ -86,7 +85,6 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
       </div>
 
       <div className="ep-body">
-        <PhotoCredit photo={e.photo} />
         <p className="ep-when">{live ? 'Happening now' : dayLabel(e.start, now)} · {timeRange(e)}</p>
         <h1 className="ep-title">{e.title}</h1>
 
