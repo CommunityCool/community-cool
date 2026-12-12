@@ -26,7 +26,10 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
   await checkOut();
   const again = await btn('Check in again');
   ok(!!again, '"Check in again" shows after check-out while live');
-  ok(!!(await btn('Checked in · see points')), 'the other buttons stay as they were');
+  ok(!!(await btn('Checked out · see points')), 'second button says "Checked out · see points"');
+  await (await btn('Checked out · see points')).click(); await p.waitForTimeout(400);
+  ok(/Check in again while it’s on to keep earning stay bonus\./.test(await p.textContent('.ci-sheet')), 'checked-out summary: keep earning stay bonus');
+  await p.click('.ci-sheet .stay-actions .btn.primary'); await p.waitForTimeout(400);
   await p.screenshot({ path: out + 'checkin-again.png' });
   // 2) Locked case: back in by location → points stay, no second check-in points
   await again.click(); await p.waitForTimeout(400);
@@ -53,6 +56,10 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
   await fresh('#event-family-build');
   await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(400);
   await p.click('.ci-primer .btn.primary'); await quiet();
+  const row = await p.textContent('.ci-sheet .receipt li');
+  ok(/^Check-in\+50 · locks in at 10 min$/.test(row.trim()), 'receipt row: ' + row);
+  await p.screenshot({ path: out + 'receipt-locks-in.png' });
+  ok(await p.$eval('.ci-sheet .receipt', (el) => el.scrollWidth <= el.clientWidth), 'receipt fits the phone width');
   await checkOut();
   ok(await wallet() === 0, 'out before 10 min: no points');
   await (await btn('Check in again')).click();

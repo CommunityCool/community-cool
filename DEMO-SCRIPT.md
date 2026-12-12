@@ -44,7 +44,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "Staying longer earns more." | Tap **Demo: skip ahead 15 min** → the **+50 locks in** (plus the first stay bonus). Tap it twice more → **+30** stay bonus in all. |
 | "Hosts can reward the first arrivals." | After the points lock in: **You're #24! The first 25 get a free sports drink** and its code. |
 | "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25 locked in** (before 10 min it says **+25 added · locks in at 10 min**). |
-| "Checked out by accident? Just check in again." | Tap **Check out** → **Done** → **Check in again** on the event page. Points already locked in stay; nothing is given twice. |
+| "Checked out by accident? Just check in again." | Tap **Check out** → **Done**: the button now says **Checked out · see points**; tap **Check in again** on the event page. Points already locked in stay; nothing is given twice. |
 | "Feels like a real iPhone app." | Swipe any bottom sheet down by its gray handle to close it. |
 | "Nobody has to remember to check out." | Tap **Demo: pretend the event just ended** (or **Check out**) → checked out, the **here now** count drops by 1, and the parent's sample alert drops in: **"Jordan checked out of Open Gym: Hoops Night at 4:45 PM"**. In real life this happens by itself when the event ends. |
 | "One points number to spend, and a level that never goes down." | Tap the lime points chip → **Me → Rewards** (your points + the **First check-in** badge), then the **Progress** tab (level + **1-week streak**). |

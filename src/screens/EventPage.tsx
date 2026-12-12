@@ -106,7 +106,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
               <button className="btn primary big" onClick={() => onCheckIn(true)}><Icon name="check" /> Check in again</button>
             )}
             {demo.checkins[e.id] && (
-              <button className="btn big going-on" onClick={() => onCheckIn()}><Icon name="check" /> Checked in · see points</button>
+              <button className="btn big going-on" onClick={() => onCheckIn()}><Icon name="check" /> {demo.checkins[e.id].endedAt != null ? 'Checked out' : 'Checked in'} · see points</button>
             )}
             <button className={'btn big ' + (imGoing ? 'going-on' : live || spots.full ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}
               disabled={spots.full && !imGoing}>
