@@ -25,7 +25,7 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
 type Result = ReturnType<typeof checkIn<DemoState>>
 
 // Apply a check-in. Points (and any first-arrival prize) lock in after rules.lockInMinutes.
-function finishCheckIn(make: (s: DemoState) => Result, extra?: (s: DemoState) => DemoState): Result | null {
+function finishCheckIn(id: string, make: (s: DemoState) => Result, extra?: (s: DemoState) => DemoState): Result | null {
   let result: Result | null = null
   updateDemo((s) => {
     const r = make(s)
@@ -35,13 +35,17 @@ function finishCheckIn(make: (s: DemoState) => Result, extra?: (s: DemoState) =>
     return withExtra
   })
   const r = result as Result | null
-  if (r?.ok) celebrate(0, `Stay ${rules.lockInMinutes} min to lock in your points`, 'Checked in!')
+  if (!r?.ok) return r
+  // Back in after the points locked in: nothing to wait for (and nothing is given twice).
+  if (isLocked(r.state.checkins[id])) celebrate(r.got, r.got > 0 ? 'Host code · locked in' : 'Your points are still locked in', 'Checked in!')
+  else celebrate(0, `Stay ${rules.lockInMinutes} min to lock in your points`, 'Checked in!')
   return r
 }
 
-export function CheckInSheet({ event: e, onClose }: { event: DemoEvent; onClose: () => void }) {
+// `again`: checking back in after a check-out (event still live): runs the normal check-in again.
+export function CheckInSheet({ event: e, again = false, onClose }: { event: DemoEvent; again?: boolean; onClose: () => void }) {
   const demo = useDemo()
-  const already = !!demo.checkins[e.id]
+  const already = !!demo.checkins[e.id] && !(again && demo.checkins[e.id].endedAt !== null)
   const [phase, setPhase] = useState<Phase>(already ? { kind: 'in' } : demo.locationPrimed ? { kind: 'locating' } : { kind: 'primer' })
   const place = placeById[e.placeId]
   const going = demo.going.includes(e.id)
@@ -71,7 +75,7 @@ export function CheckInSheet({ event: e, onClose }: { event: DemoEvent; onClose:
         await new Promise((r) => setTimeout(r, 900)) // short "checking…" moment for the demo
       }
       if (cancelled) return
-      const r = finishCheckIn((s) => checkIn(s, e, Date.now(), { going: s.going.includes(e.id) }),
+      const r = finishCheckIn(e.id, (s) => checkIn(s, e, Date.now(), { going: s.going.includes(e.id) }),
         gps ? (s) => ({ ...s, checkins: { ...s.checkins, [e.id]: { ...s.checkins[e.id], gps: true } } }) : undefined)
       if (!r || !r.ok) return setPhase({ kind: 'error', msg: r && !r.ok ? r.reason : 'Something went wrong.' })
       setPhase({ kind: 'in' })
@@ -136,7 +140,7 @@ function CodeCheckIn({ e, why, going, onDone }: { e: DemoEvent; why: string; goi
   const codeId = useId()
   function submit(ev: FormEvent) {
     ev.preventDefault()
-    const r = finishCheckIn((s) => checkInWithCode(s, e, code.trim(), Date.now(), { going }))
+    const r = finishCheckIn(e.id, (s) => checkInWithCode(s, e, code.trim(), Date.now(), { going }))
     if (r?.ok) onDone()
     else setMsg(r && !r.ok ? r.reason : 'Try again.')
   }
@@ -204,8 +208,13 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
     if (r?.ok) {
       setCodeMsg(null)
       setCode('')
-      if (r.got > 0) celebrate(r.got, 'Host code bonus')
-      else celebrate(0, `Locks in at ${rules.lockInMinutes} min`, `+${rules.hostCodeBonus} saved`)
+      // Same words as check-in: "added · locks in at 10 min" before the 10 minutes, "locked in" after.
+      const lockedNow = (r as { lockedNow?: number }).lockedNow ?? 0
+      const nowLocked = isLocked(r.state.checkins[e.id])
+      if (lockedNow > 0) celebrate(r.got, 'Points locked in!')
+      else if (r.got > 0) celebrate(r.got, 'locked in')
+      else if (nowLocked) celebrate(0, 'Daily max reached')
+      else celebrate(rules.hostCodeBonus, `added · locks in at ${rules.lockInMinutes} min`)
     } else setCodeMsg(r?.reason ?? 'Try again.')
   }
 

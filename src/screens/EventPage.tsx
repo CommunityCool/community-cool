@@ -49,7 +49,7 @@ function Reactions({ id, options }: { id: string; options: typeof eventReactions
   )
 }
 
-export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; onBack: () => void; onCheckIn: () => void }) {
+export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; onBack: () => void; onCheckIn: (again?: boolean) => void }) {
   const demo = useDemo()
   const top = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -100,10 +100,13 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         {isTeen ? (
         <div className="ep-actions">
             {live && !demo.checkins[e.id] && (
-              <button className="btn primary big" onClick={onCheckIn}><Icon name="check" /> Check in</button>
+              <button className="btn primary big" onClick={() => onCheckIn()}><Icon name="check" /> Check in</button>
+            )}
+            {live && demo.checkins[e.id]?.endedAt != null && (
+              <button className="btn primary big" onClick={() => onCheckIn(true)}><Icon name="check" /> Check in again</button>
             )}
             {demo.checkins[e.id] && (
-              <button className="btn big going-on" onClick={onCheckIn}><Icon name="check" /> Checked in · see points</button>
+              <button className="btn big going-on" onClick={() => onCheckIn()}><Icon name="check" /> Checked in · see points</button>
             )}
             <button className={'btn big ' + (imGoing ? 'going-on' : live || spots.full ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}
               disabled={spots.full && !imGoing}>

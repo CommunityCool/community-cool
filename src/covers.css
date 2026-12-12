@@ -40,7 +40,7 @@
 .sb-dots { background: radial-gradient(#ffffff14 1px, transparent 1.4px) 0 0 / 2.4cqi 2.4cqi; }
 .sb-band { background: linear-gradient(105deg, var(--team) 0 34%, transparent 34.2%), linear-gradient(105deg, transparent 33%, var(--team2) 33.2% 36%, transparent 36.2%); opacity: 0.95; }
 .cv-scoreboard .cv-frame { justify-content: space-between; }
-.sb-top { display: flex; justify-content: space-between; font-size: 4.4cqi; font-weight: 800; letter-spacing: 0.12em; }
+.sb-top { display: flex; justify-content: flex-start; gap: 3cqi; align-items: center; margin-bottom: 1.2cqi; font-size: 4.4cqi; font-weight: 800; letter-spacing: 0.12em; }
 .sb-home { background: #fff; color: #0c0c0f; padding: 0.6cqi 1.6cqi; }
 .sb-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2cqi; }
 .sb-team { font-weight: 900; font-size: calc(var(--fit) * 1cqi); letter-spacing: 0.01em; }
@@ -63,7 +63,7 @@
 .cv-dropin.v2 { background: radial-gradient(120% 90% at 50% 0%, #1c4f80, #0b1d33 72%); }
 .cv-dropin .court { color: #ffffff1f; }
 .di-tape { align-self: flex-start; white-space: nowrap; transform: rotate(-3deg); background: #ff9f2e; color: #141414; font-weight: 800; font-stretch: 80%;
-  font-size: 4.2cqi; letter-spacing: 0.06em; padding: 1.2cqi 2.4cqi; box-shadow: 0 0.6cqi 0 #0005; }
+  font-size: calc(var(--fit, 4.2) * 1cqi); letter-spacing: 0.06em; padding: 1.2cqi 2.4cqi; box-shadow: 0 0.6cqi 0 #0005; }
 .v1 .di-tape { background: #ffb347; }
 .v2 .di-tape { background: #ff7a1a; }
 .cv-dropin { --cat-ink: #ff9f2e; --cat-bg: #141414; }
@@ -205,4 +205,9 @@
    both already name the category in words. */
 .now-card .cv-badge-wrap, .discover .cv-badge-wrap { display: none; }
 .ed-top { padding-right: 12cqi; }
+/* LIVE corner (owner, Dec 2026): on Happening now cards the LIVE badge sits in the top-right corner
+   (10px in, about 59x20px). Top-row words stay out of that corner + a little padding; pattern under it is fine.
+   Checked for every event and every look by tests/e2e/livecorner.cjs. */
+.cover { --lz-w: 74px; }
+.ed-top { padding-right: max(12cqi, calc(var(--lz-w) - 7cqi)); }
 .cv-blueprint .cv-badge-wrap { top: 9cqi; right: 9cqi; }

@@ -238,3 +238,81 @@ test('"while you were away": only check-ins whose end passed before the app coul
   assert.equal(got, 80, '50 check-in points lock in + 30 stay bonus: the popup shows the real total')
   assert.equal(endedWhileAway({ ...c, endedAt: T0 + min(45) }, e, T0 + min(90)), false, 'already checked out')
 })
+
+// ---- Checking back in after a check-out, while the event is still on ----
+const code = (e: { id: string }, at: number) => hostCodeFor(e.id, currentMinute(at))
+const pts = (s: PointsState, id: string, kind?: string) =>
+  s.ledger.filter((l) => l.eventId === id && (!kind || l.kind === kind)).reduce((t, l) => t + l.got, 0)
+
+test('check in again before points locked: the 10-minute timer starts over from 0', () => {
+  const e = ev('again1')
+  let s = checkIn(fresh(), e, T0).state as PointsState
+  s = checkOut(s, e, T0 + min(6))[0] // left at 6 min by accident: nothing yet
+  assert.equal(s.walletPoints, 0)
+  const r = checkIn(s, e, T0 + min(8))
+  assert.ok(r.ok, 'can check in again while the event is live')
+  s = r.state
+  assert.equal(lockInLeft(s.checkins.again1, e, T0 + min(8)), rules.lockInMinutes, 'timer back at 0')
+  assert.equal(lockIn(s, e, T0 + min(17))[1], 0, '9 min after re-check-in: still waiting')
+  ;[s] = lockIn(s, e, T0 + min(18))
+  assert.equal(pts(s, 'again1', 'base'), rules.basePoints, 'locks in 10 min after the new check-in')
+})
+
+test('check in again after points locked: they stay, and are never given twice', () => {
+  const e = ev('again2')
+  let s = checkInWithCode(fresh(), e, code(e, T0), T0).state as PointsState // host-code path: base + code
+  ;[s] = settleStay(s, e, T0 + min(20)) // locked + one stay step
+  const before = s.walletPoints
+  assert.equal(before, rules.basePoints + rules.hostCodeBonus + rules.bonusPer15Min)
+  s = checkOut(s, e, T0 + min(20))[0]
+  // back in by location, then by code: nothing new for check-in or the code
+  s = (checkIn(s, e, T0 + min(25)) as { state: PointsState }).state
+  assert.equal(s.walletPoints, before)
+  assert.equal(enterHostCode(s, e, code(e, T0 + min(25)), T0 + min(25)).ok, false, 'code bonus already used')
+  s = checkOut(s, e, T0 + min(26))[0]
+  const r = checkInWithCode(s, e, code(e, T0 + min(27)), T0 + min(27))
+  assert.ok(r.ok)
+  assert.equal(r.got, 0)
+  s = r.state
+  assert.equal(pts(s, 'again2', 'base'), rules.basePoints)
+  assert.equal(pts(s, 'again2', 'code'), rules.hostCodeBonus)
+  // stay bonus continues: 20 + 1 min before, so +10 more after 9 more minutes here
+  assert.equal(settleStay(s, e, T0 + min(35))[1], 0)
+  ;[s] = settleStay(s, e, T0 + min(37))
+  assert.equal(pts(s, 'again2', 'stay'), 2 * rules.bonusPer15Min)
+})
+
+test('repeated check-out / check-in never earns more than once; stay bonus still caps at +60', () => {
+  const e = ev('again3', -30, 300)
+  let s = mustCheckIn(fresh(), e)
+  for (let i = 0; i < 12; i++) {
+    const t = T0 + min(10 + i * 20)
+    ;[s] = settleStay(s, e, t + min(15))
+    s = checkOut(s, e, t + min(15))[0]
+    const r = checkIn(s, e, t + min(20), { going: true })
+    assert.ok(r.ok)
+    s = r.state
+  }
+  ;[s] = settleStay(s, e, T0 + min(290))
+  assert.equal(pts(s, 'again3', 'base'), rules.basePoints, 'check-in points once')
+  assert.equal(pts(s, 'again3', 'follow'), 0, 'no follow-through added later')
+  assert.equal(pts(s, 'again3', 'stay'), rules.maxStayBonus, 'stay bonus capped')
+})
+
+test('check in again before 10 min with a code: the code still pays only once', () => {
+  const e = ev('again4')
+  let s = checkInWithCode(fresh(), e, code(e, T0), T0).state as PointsState
+  s = checkOut(s, e, T0 + min(3))[0] // code was pending, dropped
+  s = (checkInWithCode(s, e, code(e, T0 + min(4)), T0 + min(4)) as { state: PointsState }).state
+  ;[s] = lockIn(s, e, T0 + min(14))
+  assert.equal(pts(s, 'again4', 'code'), rules.hostCodeBonus)
+  assert.equal(pts(s, 'again4', 'base'), rules.basePoints)
+  assert.equal(checkIn(s, e, T0 + min(15)).ok, false, 'still checked in: no second check-in')
+})
+
+test('no check in again once the event is over', () => {
+  const e = ev('again5', -30, 20)
+  let s = mustCheckIn(fresh(), e)
+  s = checkOut(s, e, T0 + min(15))[0]
+  assert.equal(checkIn(s, e, T0 + min(21)).ok, false)
+})

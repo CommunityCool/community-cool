@@ -909,12 +909,15 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .disc-art { position: absolute; inset: 0; }
 
 /* Event page: a slim bar (back + labels) above the cover card, so nothing hides the poster text */
-.ep-hero { aspect-ratio: auto; height: calc(64px + (100vw - 32px) * 0.625); max-height: 330px; }
+/* iPhone notch / Dynamic Island: push the top row (← back, LIVE, category) below the status bar.
+   env() is 0 on phones without a notch, so nothing moves there. */
+.event-page { --sat: env(safe-area-inset-top, 0px); }
+.ep-hero { aspect-ratio: auto; height: calc(64px + var(--sat) + (100vw - 32px) * 0.625); max-height: calc(330px + var(--sat)); }
 .ep-hero::after { display: none; }
-.ep-hero > .cover { position: absolute; top: 64px; left: 16px; right: 16px; bottom: 0; width: auto; height: auto; border-radius: var(--r-lg); box-shadow: 0 0 0 1px #ffffff14; }
-.ep-hero .back { top: 12px; left: 16px; z-index: 7; background: var(--surface2); }
-.ep-hero .pill { top: 22px; bottom: auto; left: auto; right: 16px; z-index: 7; border-radius: 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-.ep-hero .pill.live { right: auto; left: 72px; top: 22px; }
+.ep-hero > .cover { position: absolute; top: calc(64px + var(--sat)); left: 16px; right: 16px; bottom: 0; width: auto; height: auto; border-radius: var(--r-lg); box-shadow: 0 0 0 1px #ffffff14; }
+.ep-hero .back { top: calc(12px + var(--sat)); left: 16px; z-index: 7; background: var(--surface2); }
+.ep-hero .pill { top: calc(22px + var(--sat)); bottom: auto; left: auto; right: 16px; z-index: 7; border-radius: 6px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.ep-hero .pill.live { right: auto; left: 72px; top: calc(22px + var(--sat)); }
 .disc-art .cv-frame { right: 96px; }
 .ep-body { padding-top: 14px; }
 
@@ -1243,3 +1246,14 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .ch-league { display: inline-flex; flex: none; padding: 2px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); }
 .ch-league button { border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px; min-height: 28px; cursor: pointer; }
 .ch-league button.on { background: var(--ink); color: #111; }
+
+/* Points popup (owner, Dec 2026): about 65% of the old size, on its own solid card with a soft glow and a light
+   dim behind it, so it clearly sits on top of the sheet. Same animation and confetti. */
+.burst { background: #00000059; }
+.burst-core { background: var(--surface); border: 1px solid #ffffff1f; border-radius: 18px; padding: 12px 18px 14px;
+  box-shadow: 0 12px 32px #000c, 0 0 28px #c6ff3d2e; max-width: min(300px, 84vw); }
+.burst-core strong { font-size: 54px; text-shadow: 0 0 18px #c6ff3d55; }
+.burst-core strong.word { font-size: 36px; }
+.burst-core strong.word.long { font-size: 20px; text-shadow: none; }
+.burst-core strong.word.long + span { max-width: 240px; }
+.burst-core span { font-size: 14px; padding: 3px 10px; text-align: center; }

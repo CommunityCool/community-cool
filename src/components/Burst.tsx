@@ -3,11 +3,13 @@ import { onCelebrate, type Burst as B } from '../celebrate'
 
 // Big "+50" pop with confetti when points are earned.
 export function Burst() {
-  const [b, setB] = useState<B | null>(null)
-  useEffect(() => onCelebrate(setB), [])
+  // Popups take turns (e.g. "Points locked in!" then "Stay bonus"), so one never hides another.
+  const [queue, setQueue] = useState<B[]>([])
+  const b = queue[0] ?? null
+  useEffect(() => onCelebrate((x) => setQueue((q) => [...q, x])), [])
   useEffect(() => {
     if (!b) return
-    const t = setTimeout(() => setB(null), b.label.length > 24 ? 3200 : 1900) // longer text stays up longer
+    const t = setTimeout(() => setQueue((q) => q.slice(1)), b.label.length > 24 ? 3200 : 1900) // longer text stays up longer
     return () => clearTimeout(t)
   }, [b])
   if (!b) return null
