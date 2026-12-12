@@ -70,11 +70,13 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   banner, Me tabs (Progress / Rewards / Settings), one points number
 - [x] Compact-mode pass (owner): season line fix, live events only in the carousel, no headline, Filter button + days in
   one row, compact Me header, level ladder shows current + next
+- [x] Polish (owner, Dec 12 2026): "While you were away: +N from [event]" popup when the app reopens after a check-in
+  ended; Winter reward track collapsed to the next reward with "See all 6"
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
-- Nothing is half-built. The **compact-mode pass** (commit b9a345c, live since Dec 10 2026) is **waiting for the
-  owner to test it** on their phone. Next session: ask how it went and fix anything they found before starting new work.
+- Nothing is half-built. The **compact-mode pass** (live since Dec 10 2026) and the **Dec 12 polish** (away popup,
+  collapsed reward track) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
   expect the same pattern: fix, re-check every screen against compact mode, publish, send phone screenshots.
 
@@ -483,6 +485,18 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   Logo never wraps.
 - **Me header:** small 76 px avatar ring with name, level, "N pts to next" and lifetime beside it (not a big centered block).
 - **Level ladder:** shows only the current and next level; **See all 8 levels** expands it (Show less collapses).
+
+### Polish: away popup + collapsed reward track (owner, Dec 12 2026)
+- **"While you were away"**: when the app opens (or comes back from the background) and settles points for a check-in
+  whose saved end time had already passed, the popup says **"While you were away"** with **"+N from [event]"** under it
+  (one popup per event) instead of a bare "+30 Stay bonus". N is everything that check-in paid at that moment (waiting
+  check-in points that lock in + stay bonus), so it can be more than the stay bonus alone. Rule: `endedWhileAway` in
+  points.ts (tested): the end passed more than 15 s ago (`AWAY_MS`; the app checks every 5 s, so an end it saw live is
+  never "away"). `autoCheckOut` now also returns the points per event. Longer popup text stays up 3.2 s instead of 1.9 s.
+- **Reward track (compact)**: the Winter Season card on Me → Progress shows only the **next reward** (the last one once
+  the track is done) and "2 of 6"; **See all 6** expands it, **Show less** collapses it (same pattern as Levels).
+  Decision: a pickup reward that's reached but **not claimed yet** also stays visible when collapsed, so its Claim button
+  is never hidden.
 
 ### Store (src/data/prizes.ts, src/store.ts, screens/StoreScreen.tsx, components/Ticket.tsx)
 - 13 sample prizes from the schools, Library, Community Ed, Parks & Rec and 6 **made-up** sponsors

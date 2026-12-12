@@ -17,6 +17,12 @@ export function SeasonCard() {
   const demo = useDemo()
   const { season, window: w, points, track, daysLeft, recapOpen, recap } = useSeason()
   const [recapShown, setRecapShown] = useState(false)
+  const [allSteps, setAllSteps] = useState(false)
+  // Compact: collapsed, only the next reward shows (the last one once the track is done), plus any reward
+  // reached but not claimed yet, so its Claim button is never hidden.
+  const last = season.track[season.track.length - 1]
+  const shownCollapsed = (r: typeof last) =>
+    r.step === (track.next ?? last).step || (points >= r.points && r.kind === 'pickup' && !claimed(r.step))
   const claimed = (step: number) => demo.seasonClaims.find((c) => c.season === season.id && c.step === step)
   const recapDate = short(w.end - RECAP_OPENS_DAYS_BEFORE_END * 86400000)
   return (
@@ -37,9 +43,9 @@ export function SeasonCard() {
         <small>{track.next ? <>{(track.next.points - points).toLocaleString()} more to <b>{track.next.name}</b></> : 'Reward track complete!'}</small>
       </div>
 
-      <h3 className="sc-label">Reward track</h3>
+      <h3 className="sc-label">Reward track <small>{season.track.filter((r) => points >= r.points).length} of {season.track.length}</small></h3>
       <ol className="sc-track">
-        {season.track.map((r) => {
+        {season.track.filter((r) => allSteps || shownCollapsed(r)).map((r) => {
           const got = points >= r.points
           return (
             <li key={r.step} className={got ? 'got' : track.next?.step === r.step ? 'next' : ''}>
@@ -56,6 +62,9 @@ export function SeasonCard() {
           )
         })}
       </ol>
+      <button className="linkish see-steps" onClick={() => setAllSteps((v) => !v)} aria-expanded={allSteps}>
+        {allSteps ? 'Show less' : `See all ${season.track.length}`}
+      </button>
       <div className="sc-recap">
         <div>
           <strong>{recap.title}</strong>

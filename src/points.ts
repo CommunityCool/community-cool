@@ -188,10 +188,12 @@ export function checkOut<S extends PointsState>(s: S, e: Ev, now: number, reason
 // Automatic check-out at each check-in's saved end time (also run when the app opens, so nothing
 // keeps running while the app was closed). Works even if the event moved or is gone from the list.
 // Returns the ids that were just checked out.
-export function autoCheckOut<S extends PointsState>(s: S, events: Ev[], now: number): [S, string[], number] {
+// The 4th value is the points each check-out earned, by event id.
+export function autoCheckOut<S extends PointsState>(s: S, events: Ev[], now: number): [S, string[], number, Record<string, number>] {
   let next = s
   let got = 0
   const ended: string[] = []
+  const byEvent: Record<string, number> = {}
   for (const c0 of Object.values(s.checkins)) {
     const listed = events.find((x) => x.id === c0.eventId)
     const e: Ev = listed ?? { id: c0.eventId, start: new Date(c0.at), end: new Date(c0.endsAt ?? c0.at) }
@@ -200,10 +202,18 @@ export function autoCheckOut<S extends PointsState>(s: S, events: Ev[], now: num
       const [n, g] = checkOut(next, e, now, 'ended')
       next = n
       got += g
+      byEvent[e.id] = g
       ended.push(e.id)
     }
   }
-  return [next, ended, got]
+  return [next, ended, got, byEvent]
+}
+
+// "While you were away": a check-in whose saved end time passed a while before the app could notice
+// (app closed or in the background). The app checks every 5 s, so anything older than this was missed.
+export const AWAY_MS = 15_000
+export function endedWhileAway(c: CheckIn, e: Ev, now: number) {
+  return c.endedAt === null && now - endOf(c, e) > AWAY_MS
 }
 
 // Demo only: pretend 15 more minutes have passed.

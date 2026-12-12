@@ -7,7 +7,7 @@ export function Burst() {
   useEffect(() => onCelebrate(setB), [])
   useEffect(() => {
     if (!b) return
-    const t = setTimeout(() => setB(null), 1900)
+    const t = setTimeout(() => setB(null), b.label.length > 24 ? 3200 : 1900) // longer text stays up longer
     return () => clearTimeout(t)
   }, [b])
   if (!b) return null
@@ -15,7 +15,7 @@ export function Burst() {
   return (
     <div className="burst" key={b.key} role="status" aria-live="polite">
       <div className="burst-core">
-        <strong className={b.big ? 'word' : ''}>{b.big ?? (b.amount > 0 ? `+${b.amount}` : '+0')}</strong>
+        <strong className={b.big ? (b.big.length > 14 ? 'word long' : 'word') : ''}>{b.big ?? (b.amount > 0 ? `+${b.amount}` : '+0')}</strong>
         <span>{b.label}</span>
       </div>
       {Array.from({ length: 18 }, (_, i) => (

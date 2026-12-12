@@ -3,7 +3,7 @@
 // The "here now" counts update by themselves, and if the parent turned on alerts, they get one.
 // Also: the 10-minute lock-in of check-in points and first-arrival prizes.
 import { updateDemo } from './demoState'
-import { autoCheckOut, checkOut, isLocked, lockIn, settleStay, type EndReason } from './points'
+import { autoCheckOut, checkOut, endedWhileAway, isLocked, lockIn, settleStay, type EndReason } from './points'
 import { claimFirstPrize } from './eventExtras'
 import { makeCode } from './store'
 import type { DemoState } from './demoState'
@@ -44,14 +44,21 @@ export function endCheckIn(e: DemoEvent, reason: EndReason, events: DemoEvent[] 
 }
 
 // Runs every few seconds: checks the teen (and Mia) out of events that have ended.
-export function autoEnd(events: DemoEvent[]) {
+// `away` = points tick() already settled for check-ins that ended while the app was closed.
+export function autoEnd(events: DemoEvent[], away: Record<string, number> = {}) {
   const alerts: ParentAlert[] = []
   let gained = 0
+  const awayGot: Record<string, number> = { ...away }
   updateDemo((s) => {
     const now = Date.now()
-    const [n, ended, got] = autoCheckOut(s, events, now)
+    for (const c of Object.values(s.checkins)) {
+      const e = events.find((x) => x.id === c.eventId) ?? { id: c.eventId, start: new Date(c.at), end: new Date(c.endsAt ?? c.at) }
+      if (endedWhileAway(c, e, now)) awayGot[c.eventId] ??= 0
+    }
+    const [n, ended, got, byEvent] = autoCheckOut(s, events, now)
     const [mia, miaEnded] = autoCheckOut(n.mia, events, now)
     gained = got
+    for (const [id, g] of Object.entries(byEvent)) if (id in awayGot) { awayGot[id] += g; gained -= g }
     if (!ended.length && !miaEnded.length) return s
     let next = { ...n, mia }
     for (const id of ended) {
@@ -67,8 +74,17 @@ export function autoEnd(events: DemoEvent[]) {
     return claimLocked(next, events)
   })
   if (gained > 0) celebrate(gained, 'Stay bonus')
+  celebrateAway(awayGot, events)
   sendAlerts(alerts, events)
 }
+
+// One popup per event that ended while the app was closed: "While you were away: +30 from Hoops Night".
+function celebrateAway(got: Record<string, number>, events: DemoEvent[]) {
+  for (const [id, n] of Object.entries(got)) {
+    if (n > 0) celebrate(n, awayLabel(n, events.find((e) => e.id === id)?.title ?? 'your last event'), 'While you were away')
+  }
+}
+export const awayLabel = (n: number, title: string) => `+${n} from ${title}`
 
 // First-arrival prizes are handed out at lock-in (no drive-by prize codes either).
 function claimLocked(s: DemoState, events: DemoEvent[]): DemoState {
@@ -101,17 +117,19 @@ export function tick(events: DemoEvent[]) {
   let locked = 0
   let stay = 0
   let miaGot = 0
+  const away: Record<string, number> = {}
   updateDemo((s) => {
     let next = s
     const now = Date.now()
     for (const e of events) {
       const c = next.checkins[e.id]
       if (c && c.endedAt === null) {
+        const wasAway = endedWhileAway(c, e, now)
         const [l, lg] = lockIn(next, e, now)
         const [n, sg] = settleStay(l, e, now)
         next = n
-        locked += lg
-        stay += sg
+        if (wasAway) away[e.id] = lg + sg
+        else { locked += lg; stay += sg }
       }
       const m = next.mia.checkins[e.id]
       if (m && m.endedAt === null) {
@@ -125,5 +143,5 @@ export function tick(events: DemoEvent[]) {
   if (locked > 0) celebrate(locked, 'Points locked in!')
   if (stay > 0) celebrate(stay, 'Stay bonus')
   if (miaGot > 0) celebrate(miaGot, 'Mia’s points')
-  autoEnd(events)
+  autoEnd(events, away)
 }
