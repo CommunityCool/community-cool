@@ -253,7 +253,7 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
           <span>Stay bonus <strong>+{c.stay}</strong> / +{rules.maxStayBonus}</span>
         </div>
         <p className="muted small">
-          {!active ? (now < endOf(c, e) ? 'Check in again while it’s on to keep earning stay bonus.' : 'Your stay bonus is final.') : maxed ? 'Max stay bonus reached. Nice!' : `Next +${rules.bonusPer15Min} in ${fmt(nextIn)}`}
+          {!active ? (c.endReason === 'ended' || now >= endOf(c, e) ? 'Your stay bonus is final.' : maxed ? 'Max stay bonus reached. Nice!' : 'Check in again while it’s on to keep earning stay bonus.') : maxed ? 'Max stay bonus reached. Nice!' : `Next +${rules.bonusPer15Min} in ${fmt(nextIn)}`}
         </p>
         {active && !maxed && (
           <button className="btn demo-btn" onClick={() => {

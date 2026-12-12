@@ -68,5 +68,18 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
   ok(/^(10:00|9:5\d)$/.test(left.trim()), 'timer starts over from 0: ' + left);
   await p.click('.ci-sheet .demo-btn:has-text("skip ahead")'); await quiet();
   ok(await wallet() > 0, 'points lock in after the new 10 minutes: ' + await wallet());
+  // 4) Summary after check-out: event ended (demo button) → final; stay bonus maxed → max line
+  const summary = () => p.textContent('.ci-sheet .stay-meter .muted.small');
+  await fresh('#event-hoops-night');
+  await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(400);
+  await p.click('.ci-primer .btn.primary'); await quiet();
+  await p.click('.ci-sheet .demo-btn:has-text("pretend the event just ended")'); await quiet();
+  ok((await summary()).trim() === 'Your stay bonus is final.', 'demo "event just ended": ' + await summary());
+  await fresh('#event-family-build');
+  await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(400);
+  await p.click('.ci-primer .btn.primary'); await quiet();
+  for (let i = 0; i < 6; i++) { await p.click('.ci-sheet .demo-btn:has-text("skip ahead")'); await p.waitForTimeout(150); }
+  await quiet(); await p.click('.ci-sheet .stay-actions .btn.ghost'); await quiet();
+  ok((await summary()).trim() === 'Max stay bonus reached. Nice!', 'checked out at +60: ' + await summary());
   console.log('errors:', errs); if (fails) console.log(fails + ' FAIL'); await b.close();
 })();
