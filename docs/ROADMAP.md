@@ -597,7 +597,9 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   (`popup.cjs`). Receipt rows say "+50 · locks in at 10 min" (owner, Dec 12 2026).
 - **Wording after a check-out** (owner, Dec 12 2026): the event page's second button says "Checked out · see
   points"; the checked-out summary says "Check in again while it's on to keep earning stay bonus." and only says
-  "Your stay bonus is final." once the event has ended. "· FREE" stays off the Open Gym strip (the page says Free).
+  "Your stay bonus is final." once the event has ended (real clock or the demo "event just ended" button).
+  Checked out with the stay bonus already at +60: "Max stay bonus reached. Nice!". "(+50 waiting)" on the total line
+  stays as it is (owner). "· FREE" stays off the Open Gym strip (the page says Free).
 - **Swipe down to close** any bottom sheet (`src/sheetDrag.ts`, installed once in App): drag the handle or top 44 px
   (or content that's scrolled to the top); closes past 1/3 of its height or on a quick flick, else snaps back.
   Tap outside still closes. `swipe.cjs`.
