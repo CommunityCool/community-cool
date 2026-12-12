@@ -10,7 +10,6 @@ import { Placeholder } from './screens/Placeholder'
 import { Explore } from './screens/Explore'
 import { EventPage } from './screens/EventPage'
 import { tick } from './checkout'
-import { PhotoCredits } from './components/PhotoCredits'
 import { MapScreen } from './screens/MapScreen'
 import { CheckInScreen } from './screens/CheckInScreen'
 import { CheckInSheet } from './components/CheckInSheet'
@@ -68,15 +67,9 @@ export default function App() {
     else history.replaceState(null, '', location.pathname + location.search)
     setOpenId(null)
   }
-  const [creditsOpen, setCreditsOpen] = useState(false)
   useEffect(() => {
-    const show = () => { setSheetOpen(false); setCreditsOpen(true) }
-    window.addEventListener('cc:credits', show)
-    return () => window.removeEventListener('cc:credits', show)
-  }, [])
-  useEffect(() => {
-    document.body.style.overflow = openEvent || creditsOpen ? 'hidden' : ''
-  }, [openEvent, creditsOpen])
+    document.body.style.overflow = openEvent ? 'hidden' : ''
+  }, [openEvent])
 
   // Each tab starts at the top
   useEffect(() => {
@@ -222,7 +215,6 @@ export default function App() {
         <EventPage event={openEvent} onBack={close} onCheckIn={() => tryCheckIn(openEvent.id)} />
       )}
 
-      {creditsOpen && <PhotoCredits onClose={() => setCreditsOpen(false)} />}
 
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}
       {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} />}

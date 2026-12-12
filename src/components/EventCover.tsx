@@ -3,10 +3,9 @@ import type { CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { teams } from '../community/sun-prairie'
 import { clock, coverStyleFor, fitSize, shortTitle, tileWord, variant, type CoverStyle, type Game } from '../covers'
-import { scenes, defaultScene } from '../scenes'
+import { categoryIcon } from '../scenes'
 import { Icon } from './Icon'
 import type { SceneId } from '../scenes'
-import { photoById } from '../data/photoLibrary'
 
 // What a cover needs to know about an event (sample events, submissions and previews all fit).
 export type CoverEvent = {
@@ -19,20 +18,12 @@ export type CoverEvent = {
   end: Date
   game?: Game
   cover?: CoverStyle
-  photo?: string // id in the photo library, or an uploaded image (data: URL)
+  coverVariant?: number // 0–2: which of the category's color/pattern variants (hosts pick one); otherwise from the id
 }
 
-// The picture for an event: its photo if it has one, otherwise a poster-style cover.
+// The picture for an event: always a designed cover (no stock photos; owner, Dec 2026).
 // Size comes from the parent box; the cover adapts (thumbnail, wide card, full screen).
 export function EventImage({ event, className }: { event: CoverEvent; className?: string }) {
-  const src = event.photo?.startsWith('data:') ? event.photo : event.photo ? photoById[event.photo]?.src : undefined
-  if (src) {
-    return (
-      <div className={'cover cv-photo ' + (className ?? '')}>
-        <img src={src} alt="" loading="lazy" decoding="async" />
-      </div>
-    )
-  }
   return <EventCover event={event} className={className} />
 }
 
@@ -75,7 +66,7 @@ function contours(seed: number) {
 
 export function EventCover({ event: e, className }: { event: CoverEvent; className?: string }) {
   const style = coverStyleFor(e)
-  const v = variant(e.id, 3)
+  const v = e.coverVariant ?? variant(e.id, 3)
   const short = shortTitle(e.title)
   const place = placeById[e.placeId]
   const { time, ampm } = clock(e.start)
@@ -83,13 +74,18 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
   const minutes = Math.round((e.end.getTime() - e.start.getTime()) / 60000)
   const fit = (text: string, opts: Parameters<typeof fitSize>[1]) => ({ '--fit': fitSize(text, opts) }) as CSSProperties
 
-  // Small square tile: an icon of the activity + a word saying what it is (no single letters)
+  // Small square tile: the CATEGORY's icon (with its color and pattern, so kinds are easy to tell apart)
+  // + a word saying what the event is (no single letters). Owner, Dec 2026.
   const word = tileWord(e)
-  const actIcon = scenes[e.scene ?? defaultScene[e.category]].icon
-  const wordFit = fit(word, { width: 84, charWidth: 0.6, maxHeight: 26, lineHeight: 0.9, max: 22 })
+  const catIcon = categoryIcon[e.category]
+  // Room for the word: the library spine and the sports stripes take part of the tile
+  const wordRoom = style === 'editorial' ? 66 : style === 'league' ? 64 : 84
+  const wordFit = fit(word, { width: wordRoom, charWidth: style === 'editorial' ? 0.66 : 0.6, maxHeight: 26, lineHeight: 0.9, max: 22 })
   const activityTile = (
-    <div className="cv-mini act"><span className="act-icon"><Icon name={actIcon} size={64} /></span><b className="act-word" style={wordFit}>{word}</b></div>
+    <div className="cv-mini act"><span className="act-icon"><Icon name={catIcon} size={64} /></span><b className="act-word" style={wordFit}>{word}</b></div>
   )
+  // The category icon in the corner of the big posters (and of tiles that have no icon of their own)
+  const badge = <span className="cv-badge"><Icon name={catIcon} size={24} /></span>
 
   let frame: ReactNode
   let mini: ReactNode = activityTile
@@ -113,9 +109,10 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <div className="sb-bottom">{dayWord(e.start)} · {upper(place.name.replace(/^Sun Prairie /, ''))}</div>
         </div>
       )
+      // Tile says the sport (not a team code like "SPE"), the start time and the opponent
       mini = (
         <div className="cv-mini" style={sbVars}>
-          <span className="sb-mini-team">{upper(t.short)}</span>
+          <span className="sb-mini-team" style={fit(g.sport, { width: 70, charWidth: 0.62, maxHeight: 13, max: 13 })}><Icon name={catIcon} size={12} />{upper(g.sport)}</span>
           <b className="sb-mini-clock">{time}</b>
           <span className="sb-mini-vs">vs {upper(g.vs.split(' ').pop()!.slice(0, 3))}</span>
         </div>
@@ -138,7 +135,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <div className="di-foot"><span>{upper(short)}</span><span>{timeSpan(e)}</span></div>
         </div>
       )
-      mini = <div className="cv-mini"><b className="di-big">DROP<br />IN</b><span className="di-strip" style={fit(word, { width: 90, charWidth: 0.62, maxHeight: 12, max: 13 })}>{word}</span></div>
+      mini = <div className="cv-mini"><b className="di-big">DROP<br />IN</b><span className="di-strip" style={fit(word, { width: 72, charWidth: 0.62, maxHeight: 12, max: 13 })}><Icon name={catIcon} size={14} />{word}</span></div>
       break
     case 'league': {
       const num = (e.title.match(/\b(\d+K)\b/i)?.[1] ?? no).toUpperCase()
@@ -177,11 +174,12 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       )
       break
     case 'editorial':
+      decor = <><i className="ed-cloth" /><i className="ed-spine" /></>
       frame = (
         <div className="cv-frame">
           <span className="ed-top">{upper(place.name)}</span>
           <i className="ed-rule" />
-          <b className="ed-title" style={fit(short, { charWidth: 0.62, maxHeight: 32, lineHeight: 1 })}>{short}</b>
+          <b className="ed-title" style={fit(short, { width: 72, charWidth: 0.62, maxHeight: 32, lineHeight: 1 })}>{short}</b>
           <span className="ed-foot"><span>No. {no}</span><span>{dayWord(e.start)} · {time} {ampm}</span></span>
         </div>
       )
@@ -225,6 +223,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
     <div className={`cover cv-${style} v${v} ${className ?? ''}`} aria-hidden="true">
       {decor}
       {frame}
+      {style !== 'scoreboard' && <span className="cv-badge-wrap">{badge}</span>}
       {mini}
     </div>
   )

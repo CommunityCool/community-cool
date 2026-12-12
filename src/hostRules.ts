@@ -53,8 +53,8 @@ export type Submission = {
   title: string
   category: CategoryId
   scene: string // activity (see src/scenes.ts)
-  cover?: CoverStyle // poster style chosen by the host (default: the category's)
-  photo?: string // cover photo the host uploaded (a small JPEG, kept on this device only)
+  cover?: CoverStyle // older submissions only (hosts now always get their category's cover)
+  coverVariant?: number // 0–2: which of the category cover's color/pattern variants the host picked
   game?: Game // school games get a scoreboard cover
   placeId: string
   day: number // days from the day it was sent

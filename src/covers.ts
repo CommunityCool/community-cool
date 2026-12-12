@@ -1,4 +1,4 @@
-// Poster-style covers for events without a photo. Each kind of event gets its own
+// Designed event covers (no photos). Each kind of event gets its own
 // design language (not just a different color). Pure functions, tested in tests/covers.test.ts.
 
 import type { CategoryId } from './data/categories'

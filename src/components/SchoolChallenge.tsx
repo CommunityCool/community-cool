@@ -47,6 +47,22 @@ export function ChallengeMini() {
   )
 }
 
+// Me → Progress: the teen's school under their name. Tap for the School Challenge table
+// (no separate school page yet; owner, Dec 2026).
+export function SchoolLink() {
+  const [open, setOpen] = useState(false)
+  const school = schools.find((s) => s.id === mySchool)
+  if (!school) return null
+  return (
+    <>
+      <button className="me-school" onClick={() => setOpen(true)} aria-label={`${school.name} School: see the School Challenge`}>
+        <Icon name="school" size={13} /><span>{school.name} School</span><Icon name="chevron" size={13} />
+      </button>
+      {open && <ChallengeSheet onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
 function Row({ r, top }: { r: SchoolRow; top: number }) {
   return (
     <li className={'ch-row' + (r.mine ? ' ch-me' : '')}>

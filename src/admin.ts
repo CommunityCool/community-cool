@@ -28,7 +28,7 @@ export function toSeed(sub: Submission, now: number): EventSeed {
   return {
     id: sub.id, title: sub.title, category: sub.category, scene: sub.scene as EventSeed['scene'], placeId: sub.placeId,
     hostId: sub.hostId, approverId: sub.approverId, grades: sub.grades, blurb: sub.blurb, going: 0, checkedIn: 0,
-    cover: sub.cover, photo: sub.photo, game: sub.game,
+    cover: sub.cover, coverVariant: sub.coverVariant, game: sub.game,
     when: { day: sub.day - (dayNumber(now) - dayNumber(sub.at)), start: sub.start, end: sub.end },
   }
 }

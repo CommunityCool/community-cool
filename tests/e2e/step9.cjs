@@ -52,8 +52,10 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('suggested activity:', await p.$eval('.field.inline select', s => s.selectedOptions[0].textContent), '| cover:', await p.textContent('.cover-preview'), '| route:', await p.textContent('.route'));
   await p.click('.chip:has-text("Library")'); console.log('library route:', await p.textContent('.route'));
   await p.click('.chip:has-text("Open gym")');
-  await p.click('.chip:has-text("Gig poster")'); await p.waitForTimeout(200);
-  console.log('picked poster style:', await p.getAttribute('.cover-preview .cover', 'class'));
+  // no photo upload: the host picks one of the category cover's 3 looks
+  console.log('upload input gone:', (await p.$$('.submit input[type=file]')).length === 0, '| looks:', await p.$$eval('.look-opt', x => x.length));
+  await p.click('.look-opt >> nth=1'); await p.waitForTimeout(200);
+  console.log('picked look:', await p.getAttribute('.look-opt >> nth=1', 'aria-checked'), await p.getAttribute('.cover-preview .cover', 'class'));
   await p.screenshot({ path: out + 'step9-submit-pics.png' });
   await p.fill('.field textarea', 'Bump, set, spike. All skill levels, teams mixed every game.');
   for (let i = 0; i < 3; i++) await p.click(`.submit .ps-opt >> nth=${i}`);

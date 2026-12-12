@@ -12,6 +12,9 @@ what's in progress and what's next. Build only what the owner asks for now.
   behalf. **Parents must feel comfortable** with anything a kid under 18 can see or do.
 - **Friends only see a count** of kids checked in, never names. **No big chat features** (no chat, comments or DMs).
 - **Compact mode**: dense, small, side-by-side layouts. **Flag anything that drifts from compact.**
+- **No stock photos.** Event covers are always designed (each category: its own color family, pattern and Lucide
+  icon, plus a word saying what the event is). Hosts pick 1 of 3 looks, never upload a cover. Real photos appear only
+  in "Photos from the host" (faces blurred).
 - **Web app first**, later wrapped for the App Store.
 - **Fake sample data only.** No real children's information, ever. Keep the roadmap's Safety rules everywhere.
 
@@ -28,7 +31,7 @@ what's in progress and what's next. Build only what the owner asks for now.
 ## 5. Always test before finishing
 - **Test at iPhone size** with `tests/e2e/phone.cjs` (Playwright iPhone 13: 390 wide, touch on, mid-afternoon time zone).
   Nothing may hide under the bottom tab bar. A check passes only with `errors: []` and no `FAIL` / `TimeoutError`
-  (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete).
+  (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
 
 ## 6. Ship to main

@@ -72,19 +72,23 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   one row, compact Me header, level ladder shows current + next
 - [x] Polish (owner, Dec 12 2026): "While you were away: +N from [event]" popup when the app reopens after a check-in
   ended; Winter reward track collapsed to the next reward with "See all 6"
+- [x] Designed covers, no stock photos (owner, Dec 12 2026): every Wikimedia photo, the Photo credits screen and the
+  host cover upload removed; each category has its own color family, pattern and Lucide icon on every tile and
+  poster; hosts pick 1 of 3 looks; school name on Me → Progress opens the School Challenge
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
-- Nothing is half-built. The **compact-mode pass** (live since Dec 10 2026) and the **Dec 12 polish** (away popup,
-  collapsed reward track) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
+- Nothing is half-built. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
+  collapsed reward track) and the **designed covers + school name** round (Dec 12 2026) are **waiting for the owner to
+  test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
   expect the same pattern: fix, re-check every screen against compact mode, publish, send phone screenshots.
 
 ### Next (only when the owner asks)
 - Keep doing owner test → fix passes, checking every screen against **compact mode**.
-- **Maybe: Unsplash photos.** The owner said (Dec 2026, after seeing the Commons photos): "Wikimedia photos are good
-  for now. Skip Unsplash." Only revisit if they ask. Would be used if the owner finds the Commons photos too amateur (needs an Unsplash API key, entered by
-  the owner through the secure credential form). Could also replace the drawn host photos.
+- Maybe later: a separate **school hub** screen (owner, Dec 12 2026: "Don't build a separate school hub screen yet").
+- **No stock photos** (owner, Dec 12 2026): Wikimedia and Unsplash are both off the table for event covers. Real
+  photos belong only in "Photos from the host" (faces blurred).
 - More elementary schools could be added: Eastside, Westside, C.H. Bird, Horizon, Meadow View, Token Springs.
 - Next season after Winter: copy `src/seasons/winter.ts`, point `currentSeason` in `src/season.ts` at it.
 
@@ -117,7 +121,8 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - React + TypeScript + Vite. Run locally with `npm run dev`; build with `npm run build` (output in `dist/`).
 - `npm test` runs the automatic points, store, family, host and admin tests (`tests/*.test.ts`, Node's built-in test runner).
   The publish workflow runs them before every build, so broken points math never goes live.
-- `tests/e2e/photos.cjs`: photos load, credit line + credits screen, no single-letter tiles.
+- `tests/e2e/covers.cjs`: no photos in any cover, every small tile has its category icon + a word (never one letter),
+  the big cover shows the category icon, no Photo credits anywhere.
 - `tests/e2e/phase2.cjs`: Phase 2 click-through (Explore compact row + banner dismiss, School Challenge, I'm bored,
   Me tabs, one points number, avatars, season card + recap, nudges incl. automatic delivery on a fake clock, and a
   check-in reopened 3 hours later that must end at its saved end time; plus the compact-mode checks). `tests/phase2.test.ts`: the Phase 2 rules.
@@ -141,7 +146,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   `passPrimer(page)` taps through the location screen. Screenshots for the owner use `deviceScaleFactor: 2`.
 - **Run every check, and read the result properly.** A check counts as passing only if its output has `errors: []`
   and contains **no `FAIL` and no `TimeoutError`**. (Lesson: `phase1.cjs` printed FAIL for a while unnoticed because
-  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `photos`, `phase15`, `phase2`.
+  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `covers`, `phase15`, `phase2`.
   `step0.cjs` is obsolete (it tests a "+50 test points" button removed long ago); skip it.
 - **Test the built copy too:** `npm run build`, then `npx vite preview --port 4173 --base /community-cool/` and run
   `node tests/e2e/phase2.cjs http://localhost:4173/community-cool/` (the cloud workspace can't open the live site
@@ -153,9 +158,9 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 
 ### Working rules from the owner (outside the app)
 - **Check facts on the web and cite them** before answering factual or rules questions (e.g. school names, bell times,
-  photo licences, place addresses). Don't present unverified details as fact.
+  place addresses). Don't present unverified details as fact.
 - **Privacy:** never send the owner's name, email or other personal details to outside services. The only approved
-  identifier is the project's public GitHub page (used in the Wikimedia User-Agent).
+  identifier is the project's public GitHub page (it was used in the old Wikimedia User-Agent; no longer needed).
 
 ### Demo decisions (from the owner)
 - Shown with a web link opened on phones.
@@ -171,19 +176,9 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   of `src/index.css` ("Design pass").
 - A "SAMPLE DATA — DEMO ONLY" tag is always visible (pinned in the sticky header). Real orgs are named only as
   approvers (no logos). Sponsors are made-up businesses.
-- Event pictures: a **real photo of the place or activity (no faces)** when the event has one, otherwise a
-  **poster-style cover** (see Event covers). In the real app hosts upload the cover photo.
-  **Demo photos (owner chose Wikimedia Commons, Dec 2026):** 14 events have a free-licensed photo
-  (`src/data/photoLibrary.ts`, files in `public/photos/`, resized to 1000 px). Real Sun Prairie places where
-  Commons had them: the library (Book Club), Angell Park building (Fun Run), downtown Main St (Parade),
-  Sheehan Park pond (Scavenger Hunt). Others show the activity (empty basketball gym for Hoops Night, volleyball, basketball in hand,
-  code, paint, clay pots, bricks, cookies, carrots, bookshelves). Every photo was checked by eye: no
-  recognizable faces (a science photo with blurry goggles was left out to be safe). The rest keep poster covers.
-  Credits follow Creative Commons' TASL practice (title, author, source, license, all linked; changes noted):
-  a short "Photo: author · license · All photo credits" line under the photo on the event page, and a full
-  **Photo credits** screen (`components/PhotoCredits.tsx`) opened from there, the "Viewing as" menu and Me → Settings.
-  The script asks Commons' API with a User-Agent naming the project's public GitHub page (owner OK'd this).
-  Owner's later decision: "Wikimedia photos are good for now. Skip Unsplash." (Unsplash would need an API key.)
+- Event pictures: **always a designed cover, never a stock photo** (owner, Dec 12 2026: "Real photos clash with the
+  app's bold poster style"). See Event covers. The Wikimedia Commons photos (Dec 2026), their Photo credits screen and
+  credit lines were all removed. The only real photos in the app are hosts' photos *from* the event (faces blurred).
 
 - **Standing design rule: compact mode** (owner, Dec 2026: "I prefer compact layouts like social apps' compact
   mode"). Default to dense, small, side-by-side layouts: no big page headlines (the header already says where you
@@ -235,17 +230,28 @@ Detailed decisions behind every screen. Keep these current when behaviour change
     Games set `game: { team, vs, home, sport }`; team names/colors in `community/sun-prairie.ts` `teams`
     (East Cardinals red/black, West Wolves navy/sky blue, from Wikipedia + WIBA; opponents are Big Eight schools).
   - Open gym → **Drop-in**: court lines, tape strip naming the sport ("FUTSAL · ALL LEVELS · FREE"), big "DROP IN".
-  - Sports → **Athletic** (varsity stripes, big number) · Workshops → **Blueprint** (blue / cutting mat /
-    graph paper) · Art → **Print** (risograph blobs, misprinted title) · Library → **Book cover** (serif) ·
+  - Sports → **Athletic** (varsity stripes, big number) · Workshops → **Blueprint** (blue grid) · Art → **Print** (risograph blobs, misprinted title) · Library → **Book cover** (serif) ·
     Parks → **Trail map** (contour lines, real coordinates) · Parades → **Gig poster** · Museum → **Modern**.
-  - 3 variants per style, picked from the event id, so neighbors differ. Text auto-sizes (`fitSize`, tested).
+  - **Each category = one color family + one pattern + one Lucide icon** (Dec 12 2026, so categories are easy to tell
+    apart at thumbnail size, not just by color). Icons from `categoryIcon` in `src/scenes.ts` (trophy, basketball,
+    wrench, palette, library, trees, party popper, landmark). The 3 looks stay in the family:
+    Open gym charcoal / hardwood / blue court + orange tape · Sports pink / crimson / black + stripes ·
+    Workshops blue / cyan / white graph paper · Art pink / yellow / orange + violet blobs ·
+    Library cream / teal / black-and-gold book cloth with a spine · Parks forest / paper map / night map + contours ·
+    Parades yellow / orange / night navy + rays · Museum cream / black / coral + shapes.
+  - Big posters show the category icon in a round badge (top right). Hidden on Happening now cards and in Discover,
+    where it would sit under the LIVE tag / counter and the category is already named.
+  - The look is `coverVariant` (0–2) when the host picked one, otherwise picked from the event id so neighbors differ.
+    Text auto-sizes (`fitSize`, tested).
   - The same cover works at every size (CSS container queries): wide cards show the full poster, Discover shows
-    it tall. Small square tiles say **what the event is** (owner asked: no single letters): an icon of the
-    activity + a word (`tileWord` in covers.ts, tested: STICKERS, GAMING, ROBOTICS, FUTSAL, SCIENCE...).
-    Game tiles show the LED clock; open gym tiles show "DROP IN" with the sport on the tape strip (the big
-    poster's tape also names it: "VOLLEYBALL · ALL LEVELS · FREE").
-  - Hosts can pick another poster style (`cover`) or upload a photo (`photo`); scoreboard stays for games.
-  - `scene` (activity, `src/scenes.ts`) now only picks the small icon; Submit suggests it from the title.
+    it tall. Small square tiles say **what the event is** (owner asked: no single letters): the category icon
+    + a word (`tileWord` in covers.ts, tested: STICKERS, GAMING, ROBOTICS, FUTSAL, SCIENCE...).
+    Game tiles show the sport with a trophy, the LED clock and "vs XXX"; open gym tiles show "DROP IN" with the
+    basketball icon + sport on the tape strip (the big poster's tape also names it: "VOLLEYBALL · ALL LEVELS · FREE").
+    The library tile's word and title leave room for the spine; sports tiles leave room for the stripes.
+  - **Hosts don't upload a cover** (owner, Dec 12 2026). On Submit they see their category's cover and **Pick a look**
+    (Look 1–3, saved as `coverVariant`). Older saved submissions may still carry a `cover` style; it's honored.
+  - `scene` (activity, `src/scenes.ts`) now only picks the tile word (e.g. HOOPS, STICKERS); Submit suggests it from the title.
 - **Explore list is compact** (owner asked): a 76 px square picture on the left, time / title / place /
   category + counts on the right, ~5–6 per phone screen. Big pictures only in **Happening now** (wide cards
   you swipe sideways, with a LIVE tag) and the **Discover** feed. The event page shows the cover as a card
@@ -253,8 +259,8 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - Store prizes are typographic gift-card covers (`components/PrizeArt.tsx`, e.g. "SLICE + DRINK").
   Badges are flat rings with a Lucide icon (`BadgeArt.tsx`). Avatars: see Phase 2 (style + color + frame, drawn in
   SVG by `Avatar.tsx`; Mia shows a plain "M" starter look).
-- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are still drawn wide shots of the venue (not yet
-  replaced by real photos; Commons didn't have enough no-face shots of these venues).
+- Host photos (`data/photos.ts`, `components/PhotoArt.tsx`) are drawn wide shots of the venue (the demo has no real
+  photos). In the real app this is the one place real photos appear (faces blurred).
   People are tiny shapes with no faces. 3 per event: "Posted today" if live, otherwise "From last time".
 - Explore filters (compact pass): **one row** = **Filter** button (opens a sheet with the categories; the button then
   shows the chosen one, e.g. "Library") + All / Weekend / each of the next 14 days.
@@ -287,8 +293,8 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - OSM's free tile server is fine for a demo. A real launch with heavy use needs its own or
   a paid tile provider (OSM tile usage policy).
 - Cloud workspace: a personal environment "community-cool" allows tile.openstreetmap.org and
-  nominatim.openstreetmap.org, so Claude can screenshot the map and look up places. It also allows
-  commons.wikimedia.org, upload.wikimedia.org and thumb.wikimedia.org (photos), unsplash.com, images.unsplash.com.
+  nominatim.openstreetmap.org, so Claude can screenshot the map and look up places. (It also still allows the
+  Wikimedia and Unsplash hosts from the old photo work; the app no longer uses them.)
 
 ### Check-in (src/points.ts, components/CheckInSheet.tsx, screens/CheckInScreen.tsx)
 - All points rules are plain functions in `src/points.ts` (checkIn, settleStay, enterHostCode,
@@ -318,7 +324,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   level, points to next and lifetime beside it; streak; counts (events, minutes out, host codes); season card; your
   plans; level ladder (current + next, "See all 8 levels"). **Rewards** = your points + Store button, event and season
   prizes, badges, recent points (shows "(daily max)" when capped). **Settings** = notifications, privacy notes
-  ("approved by your parent", "only you and your parent see this page"), demo helpers, photo credits.
+  ("approved by your parent", "only you and your parent see this page"), demo helpers.
 - Demo helper: "add a past week of activity (+350 pts)" (`addPastWeek` in `src/progress.ts`, tested): adds 3 sample
   visits (Hoops Night, Sticker Lab, Sheehan Park Trail Walk = 135+100+115) in the week before the earliest
   activity, marked "(sample)" in history. Never touches today's daily max. Pressing it twice after a real
@@ -385,8 +391,8 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   tab, or on the event page when viewing as Parent) → hidden for everyone at once; saying why is optional afterwards
   (`NO_REASON`, `addRemovalReason`, tested). Parent photo settings stay as an extra layer.
   Demo honesty: the sample shots are drawings with no faces, so the blur step is shown, not real. A real app must
-  run face detection + blurring on the photo before upload (on the phone or the server) and also on host cover
-  photos (the Submit cover upload still relies on the host's "no faces" tick).
+  run face detection + blurring on the photo before upload (on the phone or the server). (Host cover photos no
+  longer exist: since Dec 12 2026 covers are always designed.)
 - **Spots & first-arrival prizes** (`src/eventExtras.ts`, tested; `components/EventExtras.tsx`): optional per event.
   `capacity` → "12 spots left" / "1 spot left" / "Full", counted from "I'm going"; when full, new "I'm going" taps
   are refused (button greyed out: "Full · no spots left"); people already going keep their spot; check-in itself is
@@ -465,7 +471,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - **Me has 3 tabs at the top** (`MeTab`, the choice lives in App so other screens can open a tab):
   **Progress** (avatar + level card, streak, events/minutes/codes, season card with track + recap, your plans, levels),
   **Rewards** (your points + Store, event prizes, claimed season prize codes, badges + winter badges, recent points +
-  full history), **Settings** (notifications, privacy, demo helpers, photo credits). Points chip → Rewards, Badge pop-up
+  full history), **Settings** (notifications, privacy, demo helpers). Points chip → Rewards, Badge pop-up
   "See" → Rewards, season tile → Progress.
 - **One points number for teens:** "points" everywhere (chip, Rewards "Your points", Store "Your points"). The season is a
   progress bar ("This season: 110"), not its own kind of points. "Lifetime" appears only inside the level card
@@ -531,14 +537,23 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - Parent's Events tab reuses Explore. On the event page, parents don't get Check in / I'm going;
   they see "Check in with Mia" (when allowed) and whether Jordan tapped "I'm going".
 
+### Designed covers + school name (owner, Dec 12 2026)
+- Event covers: see "Event covers" under Sample data (no stock photos, category color + pattern + icon, Pick a look).
+  Removed: `src/data/photoLibrary.ts`, `public/photos/`, `components/PhotoCredits.tsx`, `src/photoUpload.ts`, the
+  `photo` field on events/submissions, the Photo credits links (event page, Viewing as menu, Me → Settings).
+- **School name on Me → Progress**: under the teen's name, "Prairie View Middle School" (school icon, sky blue, `›`).
+  Name checked on the web (school directory listings, Dec 2026: Prairie View Middle School, grades 6–8, Sun Prairie
+  Area School District). Shown as the School Challenge name + " School" (`SchoolLink` in
+  `components/SchoolChallenge.tsx`). Tapping it opens the existing **School Challenge** table; no separate school
+  hub yet (owner).
+
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.
 - **My events:** her upcoming events with counts only (checked in, going, photos posted). Live ones
   get "Live code" and "Post photo". Below: "Sent for approval" with status (Waiting for <org>).
 - **Submit:** title, kind (routes to that kind's approver, shown live: "Goes to Parks & Rec"),
-  **Cover**: live preview; "Upload a cover photo" (shrunk on the phone to a ~1000 px JPEG, stored only on
-  this phone; a required "No one's face can be recognized" tick) or a poster style ("Auto" or pick one),
-  plus an Activity (suggested from title, sets the small icon), place, day (next 14), start/end,
+  **Cover**: live preview of the category's designed cover + **Pick a look** (3 square tiles, Look 1–3; no photo
+  upload since Dec 12 2026), plus an Activity (suggested from title, sets the tile word), place, day (next 14), start/end,
   who it's for, description, 3 promises (free & public, public place, photo rules). Errors listed
   if anything's missing. Saved to `demo.submissions` (status `pending`).
   Approved submissions become normal events everywhere (see Approver view).
