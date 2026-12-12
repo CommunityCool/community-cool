@@ -2,8 +2,10 @@
 // Fair to small schools: ranked by the SHARE of each school's app users who checked in at least
 // once this week, not by raw totals. Weeks run Monday to Sunday and reset every Monday.
 // Counts only: no names of students anywhere.
+// Leagues: each school only competes within its league (middle / high; more can be added in the community file).
+// Every table here is for ONE league: pass schoolsIn(schools, league).
 
-import type { School } from './community/sun-prairie.ts'
+import type { League, School } from './community/sun-prairie.ts'
 import { mondayOf } from './progress.ts'
 
 const WEEK = 7 * 24 * 3600 * 1000
@@ -19,6 +21,14 @@ export type SchoolRow = {
   mine: boolean
 }
 
+// The league a school plays in (the user's own league is the default everywhere).
+export function leagueOf(schools: School[], schoolId: string | undefined): string | undefined {
+  return schools.find((s) => s.id === schoolId)?.league
+}
+export const schoolsIn = (schools: School[], league: string | undefined) => schools.filter((s) => s.league === league)
+// Leagues that have at least one school (so the toggle never offers an empty table).
+export const activeLeagues = (leagues: League[], schools: School[]) => leagues.filter((l) => schools.some((s) => s.league === l.id))
+
 // How far through this week we are (0 on Monday 12:00 AM, 1 at the end of Sunday).
 export function weekFraction(now: number) {
   return Math.min(1, Math.max(0, (now - mondayOf(now).getTime()) / WEEK))
@@ -26,9 +36,11 @@ export function weekFraction(now: number) {
 
 // Sample numbers that change from week to week (so different schools can win), the same for everyone
 // in a given week. Real numbers would come from the server.
-function rateFor(s: School, i: number, monday: number) {
+// (Seeded by the school's id, so a school's numbers don't depend on which table it's in.)
+function rateFor(s: School, monday: number) {
   const w = Math.round(monday / WEEK)
-  return s.weeklyRate * (1 + 0.12 * Math.sin(w * 1.7 + i * 2.3))
+  const seed = [...s.id].reduce((n, c) => n + c.charCodeAt(0), 0)
+  return s.weeklyRate * (1 + 0.12 * Math.sin(w * 1.7 + seed * 2.3))
 }
 
 export function challengeTable(
@@ -38,10 +50,10 @@ export function challengeTable(
   fraction = weekFraction(now),
 ): SchoolRow[] {
   const monday = mondayOf(now).getTime()
-  const rows = schools.map((s, i) => {
+  const rows = schools.map((s) => {
     const mine = s.id === me.school
     // the demo teen is one of the school's users: count them only when they really checked in
-    const others = Math.floor(s.appUsers * rateFor(s, i, monday) * fraction)
+    const others = Math.floor(s.appUsers * rateFor(s, monday) * fraction)
     const checkedIn = Math.min(s.appUsers, others + (mine && me.checkedInThisWeek ? 1 : 0))
     return { id: s.id, name: s.name, short: s.short, users: s.appUsers, checkedIn, share: checkedIn / s.appUsers, rank: 0, mine }
   })

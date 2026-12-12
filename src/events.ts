@@ -2,13 +2,15 @@
 
 import { eventSeeds, type EventSeed } from './data/events'
 import { liveWindow } from './liveTimes'
-import { at } from './dates'
+import { at, ordinaryDay } from './dates'
 export { at }
 
 export type DemoEvent = EventSeed & { start: Date; end: Date }
 
 export function buildEvents(now = new Date(), extra: EventSeed[] = []): DemoEvent[] {
-  return [...eventSeeds, ...extra]
+  // sample events skip holidays (dates.ts); a host's own approved event keeps the day they picked
+  const samples = eventSeeds.map((e) => ('day' in e.when ? { ...e, when: { ...e.when, day: ordinaryDay(e.when.day, now) } } : e))
+  return [...samples, ...extra]
     .map((e) => {
       if ('live' in e.when) {
         // placed around now, but only within realistic hours (see liveTimes.ts)

@@ -39,10 +39,24 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   await p.click('.challenge-mini'); await p.waitForTimeout(400);
   const rows = await p.$$eval('.ch-row', l => l.map(r => r.innerText.replace(/\n/g, ' ')));
   console.log('challenge table:\n  ' + rows.join('\n  '));
-  ok(rows.length === 5, '5 schools in the table');
+  // Leagues: Jordan sees the Middle School league by default; the toggle shows High School
+  ok(rows.length === 3 && rows.every(r => /Prairie View|Central Heights|Patrick Marsh/.test(r)), 'Middle School league by default: 3 middle schools');
+  ok(await p.getAttribute('.ch-league button:has-text("Middle")', 'aria-checked') === 'true', 'toggle starts on Middle');
   const shares = await p.$$eval('.ch-pct', l => l.map(x => parseInt(x.textContent)));
   ok(shares.every((s, i) => i === 0 || s <= shares[i - 1]), 'sorted by share');
+  const tile = (await p.textContent('.challenge-mini')).replace(/\s+/g, ' ');
+  const myRank = rows.findIndex(r => /your school/.test(r)) + 1;
+  ok(tile.includes('Prairie View · ' + ['', '1st', '2nd', '3rd'][myRank]), 'Explore tile uses the middle school rank: ' + tile);
+  const lastMid = await p.textContent('.ch-note >> nth=0');
+  ok(/Prairie View|Central Heights|Patrick Marsh/.test(lastMid), 'last week line names a middle school: ' + lastMid.trim());
   await p.screenshot({ path: out + 'p2-challenge.png' });
+  await p.click('.ch-league button:has-text("High")'); await p.waitForTimeout(200);
+  const high = await p.$$eval('.ch-row', l => l.map(r => r.innerText.replace(/\n/g, ' ')));
+  console.log('high school league:\n  ' + high.join('\n  '));
+  ok(high.length === 2 && high.every(r => /East High|West High/.test(r)) && !high.some(r => /your school/.test(r)), 'High toggle: East and West only');
+  ok(/East High|West High/.test(await p.textContent('.ch-note >> nth=0')), 'last week line follows the league shown');
+  ok(!(await p.isVisible('.ch-you')), 'no "count for your school" line in another league');
+  await p.screenshot({ path: out + 'p2-challenge-high.png' });
   await p.click('.ch-sheet .btn.primary'); await p.waitForTimeout(200);
 
   await p.click('.bored-btn'); await p.waitForTimeout(400);

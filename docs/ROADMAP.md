@@ -75,12 +75,14 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
 - [x] Designed covers, no stock photos (owner, Dec 12 2026): every Wikimedia photo, the Photo credits screen and the
   host cover upload removed; each category has its own color family, pattern and Lucide icon on every tile and
   poster; hosts pick 1 of 3 looks; school name on Me → Progress opens the School Challenge
+- [x] Owner fixes (Dec 12 2026): solid header on every tab, sample events skip Dec 24/25/31 + Jan 1, School Challenge
+  split into Middle School and High School leagues with a Middle / High toggle
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
 - Nothing is half-built. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
-  collapsed reward track) and the **designed covers + school name** round (Dec 12 2026) are **waiting for the owner to
-  test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
+  collapsed reward track) and the **designed covers + school name** round (Dec 12 2026; owner tested it: all good) and
+  the **header / holidays / leagues** fixes (Dec 12 2026) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
   expect the same pattern: fix, re-check every screen against compact mode, publish, send phone screenshots.
 
@@ -103,6 +105,11 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
 - Monthly attendance bonus · real sponsors · more communities (multi-city ready: `src/community/<city>.ts`).
 - **App Store release** via Capacitor (`webDir` = `dist`), after the web app is proven.
 - Real accounts with real kids (see Pre-launch list).
+- **Elementary league** (owner, Dec 12 2026, not built yet): elementary schools will be a 3rd separate league.
+  Elementary accounts will likely be run by parents on behalf of their kids. When a kid moves up to middle or high
+  school, a parent can grant them their own access. The age at which parent permission is no longer needed is still
+  undecided and goes to the **privacy/legal review**. Code is ready: add `{ id: 'elementary', ... }` to `leagues` in
+  `community/sun-prairie.ts` and give those schools `league: 'elementary'`; the toggle then shows 3 options.
 
 ### Pre-launch list (must be done before real kids use it)
 - **Confirm bell times + school holidays with the district** (school-hours quiet time is a 7:30–3:30 weekday
@@ -123,6 +130,8 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   The publish workflow runs them before every build, so broken points math never goes live.
 - `tests/e2e/covers.cjs`: no photos in any cover, every small tile has its category icon + a word (never one letter),
   the big cover shows the category icon, no Photo credits anywhere.
+- `tests/e2e/header.cjs`: the top header is solid and the same height on every tab for all four roles after scrolling
+  (nothing behind it can be seen).
 - `tests/e2e/phase2.cjs`: Phase 2 click-through (Explore compact row + banner dismiss, School Challenge, I'm bored,
   Me tabs, one points number, avatars, season card + recap, nudges incl. automatic delivery on a fake clock, and a
   check-in reopened 3 hours later that must end at its saved end time; plus the compact-mode checks). `tests/phase2.test.ts`: the Phase 2 rules.
@@ -146,7 +155,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   `passPrimer(page)` taps through the location screen. Screenshots for the owner use `deviceScaleFactor: 2`.
 - **Run every check, and read the result properly.** A check counts as passing only if its output has `errors: []`
   and contains **no `FAIL` and no `TimeoutError`**. (Lesson: `phase1.cjs` printed FAIL for a while unnoticed because
-  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `covers`, `phase15`, `phase2`.
+  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `covers`, `header`, `phase15`, `phase2`.
   `step0.cjs` is obsolete (it tests a "+50 test points" button removed long ago); skip it.
 - **Test the built copy too:** `npm run build`, then `npx vite preview --port 4173 --base /community-cool/` and run
   `node tests/e2e/phase2.cjs http://localhost:4173/community-cool/` (the cloud workspace can't open the live site
@@ -417,7 +426,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   Weeks run Monday–Sunday and reset Monday 12 AM. App-user counts and weekly rates are **made-up samples** that grow
   through the week and vary week to week (so different schools win); a real app gets them from the server. The demo
   teen (Jordan, sample school Prairie View, `data/family.ts`) adds 1 to their own school once points lock in at an
-  event this week. Small tile on Explore (school · rank, mini bar chart, "17% in · resets Mon") → full table
+  event this week. Small tile on Explore (own league: school · rank, mini bar chart, "17% in · resets Mon") → full table
   (rank, bar, "68 of 410 app users checked in", %, "your school", last week's winner). School totals only, no names.
 - **I'm bored** (`src/bored.ts`, tested; `components/BoredSheet.tsx`): button next to Discover on Explore (teens).
   Events on now or starting in the next 2 hours, **closest first**; if none, the next 3 upcoming events.
@@ -546,6 +555,25 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   Area School District). Shown as the School Challenge name + " School" (`SchoolLink` in
   `components/SchoolChallenge.tsx`). Tapping it opens the existing **School Challenge** table; no separate school
   hub yet (owner).
+
+### Owner fixes: header, holidays, leagues (owner, Dec 12 2026)
+- **Solid header**: the top header (logo, points pill, Viewing as) has a solid background (`--bg`, no see-through
+  blur), so scrolled content never shows through. Same height for every role: a page rule for the Host screen
+  (`.host`) was also matching the "Viewing as" chip (class `viewing host`) and made the Host header 12 px taller; it's
+  now `.host:not(.viewing)`. Checked by `tests/e2e/header.cjs` on all 13 tabs.
+- **No sample events on holidays**: Dec 24, Dec 25, Dec 31, Jan 1 (`HOLIDAYS` in `src/dates.ts`). Because sample
+  dates are "days from today", any sample event (and sample approval request) that lands on one moves to the nearest
+  ordinary day (`ordinaryDay`, tested for every day of a year): Dec 24 → Dec 23, Dec 25 → Dec 26, Dec 31 → Dec 30,
+  Jan 1 → Jan 2; never to today or earlier. Seen Dec 12 2026: Wetmore Park Kickball (Thu Dec 24) → Wed Dec 23, Art
+  Camp Day: Comics & Zines (Fri Dec 25) → Sat Dec 26. A host's own submitted event keeps the day they picked.
+- **School Challenge leagues**: Middle School (Prairie View, Central Heights, Patrick Marsh) and High School (East
+  High, West High), still ranked by share. `leagues` + each school's `league` in `community/sun-prairie.ts`;
+  `leagueOf`, `schoolsIn`, `activeLeagues` in `src/schoolChallenge.ts` (tested, including a pretend 3rd league).
+  Each user sees their own league by default (Jordan: Middle). The sheet has a small **Middle / High** toggle beside
+  the heading (only leagues that have schools are offered); the table, "N League" line and "Last week: … won" line
+  follow the league shown; the "count for your school" line only shows in your own league. The Explore tile
+  ("Prairie View · 1st") and the Me school link use the user's own league. Sample numbers are now seeded by the
+  school's id, so a school's numbers don't depend on which table it's in.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

@@ -2,10 +2,11 @@
 // something to show at a meeting. Hosts are the made-up ones in hosts.ts.
 import type { Submission } from '../hostRules'
 import type { Removal } from '../family'
+import { ordinaryDay } from '../dates.ts'
 
 export function samplePending(now: number): Submission[] {
   const s = (id: string, x: Omit<Submission, 'id' | 'status' | 'at'>, minsAgo: number): Submission =>
-    ({ id: `sample-${id}`, status: 'pending', at: now - minsAgo * 60000, ...x })
+    ({ id: `sample-${id}`, status: 'pending', at: now - minsAgo * 60000, ...x, day: ordinaryDay(x.day, now - minsAgo * 60000) })
   return [
     s('chalk', { hostId: 'marcus', title: 'Sidewalk Chalk Art Day', category: 'park', scene: 'paint', placeId: 'sheehan', day: 4, start: '13:00', end: '15:00',
       grades: 'Grades 6–12', blurb: 'Huge chalk murals on the park paths. Chalk provided; wear clothes that can get dusty.', approverId: 'parks' }, 40),
