@@ -78,12 +78,15 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
 - [x] Sample tweak (Dec 12 2026): Prairie View a close 2nd in its league, another school won last week
 - [x] Owner fixes (Dec 12 2026): solid header on every tab, sample events skip Dec 24/25/31 + Jan 1, School Challenge
   split into Middle School and High School leagues with a Middle / High toggle
+- [x] Subtle fixes (owner, Dec 12 2026): LIVE badge corner kept clear on every cover, smaller points popup on a solid
+  card with clearer wording, swipe down to close any bottom sheet, Check in again after checking out, iPhone notch
+  space at the top of the event page
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
 - Nothing is half-built. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
   collapsed reward track) and the **designed covers + school name** round (Dec 12 2026; owner tested it: all good) and
-  the **header / holidays / leagues** fixes (Dec 12 2026) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
+  the **header / holidays / leagues** fixes and the **subtle fixes** round (Dec 12 2026) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
   expect the same pattern: fix, re-check every screen against compact mode, publish, send phone screenshots.
 
@@ -156,7 +159,8 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   `passPrimer(page)` taps through the location screen. Screenshots for the owner use `deviceScaleFactor: 2`.
 - **Run every check, and read the result properly.** A check counts as passing only if its output has `errors: []`
   and contains **no `FAIL` and no `TimeoutError`**. (Lesson: `phase1.cjs` printed FAIL for a while unnoticed because
-  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `covers`, `header`, `phase15`, `phase2`.
+  only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `covers`, `header`, `phase15`, `phase2`, `livecorner`, `popup`, `swipe`,
+  `checkinagain`, `safearea`.
   `step0.cjs` is obsolete (it tests a "+50 test points" button removed long ago); skip it.
 - **Test the built copy too:** `npm run build`, then `npx vite preview --port 4173 --base /community-cool/` and run
   `node tests/e2e/phase2.cjs http://localhost:4173/community-cool/` (the cloud workspace can't open the live site
@@ -578,6 +582,29 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   2 points behind the leader, and another middle school wins "last week", so the demo shows Jordan's school chasing
   the lead. Done with `sampleTrail: 0.02` on the school (sample data only; tested over 20 weeks). Sample numbers are now seeded by the
   school's id, so a school's numbers don't depend on which table it's in.
+
+### Subtle fixes (owner, Dec 12 2026; standing rule: subtle changes only)
+- **Standing rule** (top of CLAUDE.md design rules): subtle changes only; keep the existing look, layout and wording
+  unless the owner asks for a big change. When in doubt, do less and ask.
+- **LIVE corner**: every cover template keeps a text-free zone in its top-right corner the size of the LIVE badge plus
+  padding (`--lz-w` in `covers.css`); pattern under it is fine. Text only moved/shortened where it collided: Open Gym
+  tape now reads "BASKETBALL · ALL LEVELS" (dropped "· FREE"), scoreboard HOME tag sits next to the sport name,
+  editorial top row and gig title keep clear. `livecorner.cjs` checks every event × 3 looks at Happening-now size.
+- **Points popup**: about 65% of the old size, on its own solid card with a soft shadow/glow and a light dim behind.
+  Popups take turns (queue in `Burst.tsx`). Wording: before 10 min "+25 added · locks in at 10 min"; at lock-in
+  "Points locked in! +N" (real total); a host code after 10 min "+25 locked in" (one popup, `enterHostCode` locks
+  first). Nothing says "saved" any more. Points lock at 10 min with or without a code, on both check-in paths
+  (`popup.cjs`). Receipt rows still say "(waiting)" (unchanged).
+- **Swipe down to close** any bottom sheet (`src/sheetDrag.ts`, installed once in App): drag the handle or top 44 px
+  (or content that's scrolled to the top); closes past 1/3 of its height or on a quick flick, else snaps back.
+  Tap outside still closes. `swipe.cjs`.
+- **Check in again**: after a check-out, while the event is live, the event page shows **Check in again** (normal
+  check-in: location or host code). Not locked yet → the 10-minute timer starts from 0. Already locked → points stay;
+  check-in points, follow-through and host-code bonus are never given twice per event; the stay bonus continues
+  (`priorMin` on the check-in) and still caps at +60. Unit tests in `tests/points.test.ts`, `checkinagain.cjs`.
+- **iPhone notch**: the event page top row (back, LIVE, category) and cover move down by
+  `env(safe-area-inset-top)` (0 on phones without a notch). Other top rows already used `max(12px, env(...))`.
+  `safearea.cjs` emulates a Dynamic Island (59 px), a notch in Home Screen mode (47 px) and no notch.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

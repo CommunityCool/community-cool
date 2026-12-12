@@ -101,9 +101,9 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
         <div className="cv-frame" style={sbVars}>
           <div className="sb-top"><span>{upper(g.sport)}</span><span className="sb-home">{g.home ? 'HOME' : 'AWAY'}</span></div>
           <div className="sb-row">
-            <span className="sb-team us" style={fit(t.name, { width: 36, charWidth: 0.62, maxHeight: 12, max: 11 })}>{upper(t.name)}</span>
+            <span className="sb-team us" style={fit(t.name, { width: 36, charWidth: 0.62, maxHeight: 12, max: 10 })}>{upper(t.name)}</span>
             <span className="sb-vs">VS</span>
-            <span className="sb-team" style={fit(g.vs, { width: 36, charWidth: 0.62, maxHeight: 12, max: 11 })}>{upper(g.vs)}</span>
+            <span className="sb-team" style={fit(g.vs, { width: 36, charWidth: 0.62, maxHeight: 12, max: 10 })}>{upper(g.vs)}</span>
           </div>
           <div className="sb-clock"><b>{time}</b><small>{ampm}</small></div>
           <div className="sb-bottom">{dayWord(e.start)} · {upper(place.name.replace(/^Sun Prairie /, ''))}</div>
@@ -130,7 +130,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       )
       frame = (
         <div className="cv-frame">
-          <span className="di-tape">{word} · ALL LEVELS · FREE</span>
+          <span className="di-tape" style={fit(word + ' · ALL LEVELS', { width: 56, charWidth: 0.62, maxHeight: 4.2, max: 4.2 })}>{word} · ALL LEVELS</span>
           <b className="di-big">DROP<br />IN</b>
           <div className="di-foot"><span>{upper(short)}</span><span>{timeSpan(e)}</span></div>
         </div>
@@ -202,7 +202,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       decor = <i className="gg-rays" />
       frame = (
         <div className="cv-frame">
-          <b className="gg-title" style={fit(short, { charWidth: 0.5, maxHeight: 36, lineHeight: 0.85 })}>{upper(short)}</b>
+          <b className="gg-title" style={fit(short, { width: 62, charWidth: 0.5, maxHeight: 36, lineHeight: 0.85 })}>{upper(short)}</b>
           <span className="gg-strip">{dayWord(e.start)} · {time} {ampm} · {upper(place.name)}</span>
         </div>
       )

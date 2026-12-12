@@ -7,6 +7,8 @@ Read **[docs/ROADMAP.md](docs/ROADMAP.md)** before changing anything. It holds w
 what's in progress and what's next. Build only what the owner asks for now.
 
 ## 2. Follow the standing rules (full wording in the roadmap)
+- **Subtle changes only.** Unless the owner explicitly asks for a big change, keep every change small and keep the
+  existing look, layout and wording wherever they aren't the thing being changed. When in doubt, do less and ask.
 - **Sun Prairie, WI first**, built mainly for the **school district**. Every event comes from, or is approved by, a **pre-approved organisation** (Library, schools, Parks & Rec, Community Ed…).
 - **Middle and high school kids** use it **with parent approval**; **parents of younger kids** use it on their child's
   behalf. **Parents must feel comfortable** with anything a kid under 18 can see or do.
@@ -36,7 +38,10 @@ what's in progress and what's next. Build only what the owner asks for now.
 - **Test at iPhone size** with `tests/e2e/phone.cjs` (Playwright iPhone 13: 390 wide, touch on, mid-afternoon time zone).
   Nothing may hide under the bottom tab bar. A check passes only with `errors: []` and no `FAIL` / `TimeoutError`
   (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
-  `header.cjs` checks the solid header on every tab for all four roles).
+  `header.cjs` checks the solid header on every tab for all four roles; `livecorner`, `popup`, `swipe`,
+  `checkinagain`, `safearea` check the Dec 12 subtle fixes).
+- Covers keep the top-right LIVE-badge corner free of text; full-screen top rows add `env(safe-area-inset-top)`;
+  bottom sheets close by swiping down (`src/sheetDrag.ts`); points never pay twice for one event (check in again).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
 
 ## 6. Ship to main

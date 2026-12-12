@@ -115,6 +115,15 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
   }, [key])
 
   const selected = placeId ? placeById[placeId] : null
+  // swipe the place card down to close it (sheetDrag.ts)
+  const placeSheet = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = placeSheet.current
+    if (!el) return
+    const close = () => setPlaceId(null)
+    el.addEventListener('sheetclose', close)
+    return () => el.removeEventListener('sheetclose', close)
+  }, [selected])
   const selectedEvents = placeId ? byPlace.get(placeId) ?? [] : []
 
   return (
@@ -140,7 +149,7 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
       {shown.length === 0 && <div className="map-empty">No events match. Try another filter.</div>}
 
       {selected && (
-        <div className="place-sheet" role="dialog" aria-label={selected.name}>
+        <div className="place-sheet" role="dialog" aria-label={selected.name} ref={placeSheet}>
           <div className="grabber" />
           <h2>{selected.name}</h2>
           <p className="muted">{selected.address} · {selectedEvents.length} event{selectedEvents.length === 1 ? '' : 's'}</p>

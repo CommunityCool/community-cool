@@ -1,5 +1,6 @@
 import { useEvents } from './useEvents'
 import { useEffect, useRef, useState } from 'react'
+import { installSheetDrag } from './sheetDrag'
 import { currentCommunity } from './community/sun-prairie'
 import { updateDemo, useDemo } from './demoState'
 import { roles, tabsByRole, type Role, type TabId } from './roles'
@@ -51,6 +52,7 @@ export default function App() {
   const events = useEvents()
   const readHash = () => (location.hash.startsWith('#event-') ? location.hash.slice(7) : null)
   const [openId, setOpenId] = useState<string | null>(readHash)
+  useEffect(() => installSheetDrag(), []) // swipe down to close any bottom sheet
   useEffect(() => {
     const onHash = () => setOpenId(readHash())
     window.addEventListener('hashchange', onHash)
@@ -116,9 +118,10 @@ export default function App() {
   // Check-in panel
   const [checkInId, setCheckInId] = useState<string | null>(null)
   const checkInEvent = events.find((e) => e.id === checkInId)
-  function tryCheckIn(id: string) {
-    if (demo.suspended.includes('jordan') && !demo.checkins[id]) setToast('Your account is paused, so check-ins are off.')
-    else setCheckInId(id)
+  const [checkInAgain, setCheckInAgain] = useState(false) // checking back in after a check-out
+  function tryCheckIn(id: string, again = false) {
+    if (demo.suspended.includes('jordan') && (again || !demo.checkins[id])) setToast('Your account is paused, so check-ins are off.')
+    else { setCheckInAgain(again); setCheckInId(id) }
   }
 
   // Every few seconds: lock in check-in points after 10 min, count stay bonus,
@@ -212,11 +215,11 @@ export default function App() {
       <TabBar tabs={tabs} active={tab.id} onPick={setTabId} />
 
       {openEvent && (
-        <EventPage event={openEvent} onBack={close} onCheckIn={() => tryCheckIn(openEvent.id)} />
+        <EventPage event={openEvent} onBack={close} onCheckIn={(again) => tryCheckIn(openEvent.id, again)} />
       )}
 
 
-      {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} onClose={() => setCheckInId(null)} />}
+      {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} again={checkInAgain} onClose={() => setCheckInId(null)} />}
       {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} />}
       <PhoneNotice onOpen={open} />
       {newBadge && <BadgePop id={newBadge} onClose={() => setNewBadge(null)} onSee={() => { setNewBadge(null); openMe('rewards') }} />}

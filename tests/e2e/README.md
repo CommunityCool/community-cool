@@ -7,7 +7,7 @@ tests in `tests/points.test.ts` are.
 
 `step0.cjs` checked an early stand-in (a "+50 test points" button) that was removed on
 purpose, so it no longer passes; it's kept as a record. Every other check (`step1`–`step11`,
-`fixes`, `phase1`, `covers`, `header`, `phase15`, `phase2`) should pass on the current app. A check
+`fixes`, `phase1`, `covers`, `header`, `phase15`, `phase2`, `livecorner`, `popup`, `swipe`, `checkinagain`, `safearea`) should pass on the current app. A check
 passes only if it prints `errors: []` and no `FAIL` or `TimeoutError`.
 
 `step11.cjs` follows DEMO-SCRIPT.md. Run it against the live site with
