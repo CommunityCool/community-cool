@@ -122,9 +122,10 @@ What they care about: **foot traffic from local teens, and their brand next to s
 ## Phase 2 add-ons: the social energy (about 1 minute each, any audience)
 
 **School Challenge** (great for the district)
-1. **Explore** → scroll past today's events → the **School Challenge** tile: "Prairie View · 3rd".
+1. **Explore** → scroll past today's events → the **School Challenge** tile, e.g. "Prairie View · 1st" (sample numbers change through the week).
 2. Tap it → the full table. (It also opens from **Me → Progress**: tap **Prairie View Middle School** under Jordan's name.) Say: "Schools are ranked by the **share** of their app users who got out this week, not
-   raw totals, so a small school can beat a big one. It starts over every Monday."
+   raw totals, so a small school can beat a big one. It starts over every Monday. Middle schools and high schools
+   are separate leagues." Tap **High** (top right of the sheet) to show East vs West, then **Middle** again.
 3. Point at "School totals only. No student names, ever." (The numbers are samples.)
 
 **I'm bored**

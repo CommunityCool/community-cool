@@ -12,6 +12,10 @@ what's in progress and what's next. Build only what the owner asks for now.
   behalf. **Parents must feel comfortable** with anything a kid under 18 can see or do.
 - **Friends only see a count** of kids checked in, never names. **No big chat features** (no chat, comments or DMs).
 - **Compact mode**: dense, small, side-by-side layouts. **Flag anything that drifts from compact.**
+- Header is always solid; scrolled content never shows through.
+- **Sample dates avoid holidays**: no sample event on Dec 24, Dec 25, Dec 31 or Jan 1 (`ordinaryDay` in `src/dates.ts`).
+- **School Challenge leagues**: schools only compete within their league (Middle School, High School); each user sees
+  their own league by default. Leagues are data in the community file, so more can be added.
 - **No stock photos.** Event covers are always designed (each category: its own color family, pattern and Lucide
   icon, plus a word saying what the event is). Hosts pick 1 of 3 looks, never upload a cover. Real photos appear only
   in "Photos from the host" (faces blurred).
@@ -31,7 +35,8 @@ what's in progress and what's next. Build only what the owner asks for now.
 ## 5. Always test before finishing
 - **Test at iPhone size** with `tests/e2e/phone.cjs` (Playwright iPhone 13: 390 wide, touch on, mid-afternoon time zone).
   Nothing may hide under the bottom tab bar. A check passes only with `errors: []` and no `FAIL` / `TimeoutError`
-  (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers).
+  (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
+  `header.cjs` checks the solid header on every tab for all four roles).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
 
 ## 6. Ship to main
@@ -47,3 +52,9 @@ and refresh "In progress" and "Next".
 - what changed, as the owner will see it in the app
 - what was tested, and that it's live on the demo link
 - anything that didn't work, anything that drifted from compact mode, and anything the owner must do (exact taps)
+
+## 9. Future plans (don't build yet)
+- Elementary schools will be a 3rd separate league. Elementary accounts will likely be run by parents on behalf of their
+  kids. When a kid moves up to middle or high school, a parent can grant them their own access. The age at which parent
+  permission is no longer needed is still undecided and goes to the privacy/legal review.
+  (The league code is ready for it: add an `elementary` entry to `leagues` and give those schools `league: 'elementary'`.)

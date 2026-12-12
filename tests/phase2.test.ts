@@ -1,12 +1,12 @@
 // Phase 2: school challenge, I'm bored, unlockable avatars, nudges, seasons.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { challengeTable, lastWeekTable, weekFraction, resetsAt } from '../src/schoolChallenge.ts'
+import { activeLeagues, challengeTable, lastWeekTable, leagueOf, schoolsIn, weekFraction, resetsAt } from '../src/schoolChallenge.ts'
 import { boredPicks } from '../src/bored.ts'
 import { colors, frames, isUnlocked, styles, unlocksAtLevel, usableLook, lookFromNumber } from '../src/avatars.ts'
 import { canSend, nextAllowed, pickNudge, popularText, quietReason, roundupText, allOn, type SentNudge } from '../src/nudges.ts'
 import { currentSeason, daysLeft, minutesOut, recapFor, recapOpen, seasonBadges, seasonPoints, seasonVisits, seasonWindow, trackStatus } from '../src/season.ts'
-import { schools, quietHours } from '../src/community/sun-prairie.ts'
+import { leagues, schools, quietHours } from '../src/community/sun-prairie.ts'
 import type { LedgerEntry } from '../src/points.ts'
 
 const at = (y: number, mo: number, d: number, h = 12, mi = 0) => new Date(y, mo - 1, d, h, mi).getTime()
@@ -15,8 +15,8 @@ const THU = at(2026, 12, 10, 17)
 
 // ---------- School challenge ----------
 test('school challenge: ranked by share of app users, not by raw totals', () => {
-  const big = { id: 'big', name: 'Big', short: 'Big', placeId: 'x', appUsers: 2000, weeklyRate: 0.2 }
-  const small = { id: 'small', name: 'Small', short: 'Small', placeId: 'y', appUsers: 200, weeklyRate: 0.4 }
+  const big = { id: 'big', name: 'Big', short: 'Big', placeId: 'x', league: 'high', appUsers: 2000, weeklyRate: 0.2 }
+  const small = { id: 'small', name: 'Small', short: 'Small', placeId: 'y', league: 'high', appUsers: 200, weeklyRate: 0.4 }
   const rows = challengeTable([big, small], THU, { checkedInThisWeek: false }, 1)
   const b = rows.find((r) => r.id === 'big')!
   const s = rows.find((r) => r.id === 'small')!
@@ -39,6 +39,30 @@ test('school challenge: resets every Monday, and the teen counts only for their 
   // only school names and numbers: nothing about students
   assert.deepEqual(Object.keys(fresh[0]).sort(), ['checkedIn', 'id', 'mine', 'name', 'rank', 'share', 'short', 'users'])
   assert.equal(lastWeekTable(schools, THU).length, schools.length)
+})
+
+test('school challenge: separate Middle School and High School leagues', () => {
+  assert.equal(leagueOf(schools, 'prairie-view'), 'middle', 'Jordan plays in the middle school league')
+  assert.deepEqual(schoolsIn(schools, 'middle').map((s) => s.short).sort(), ['Central Heights', 'Patrick Marsh', 'Prairie View'])
+  assert.deepEqual(schoolsIn(schools, 'high').map((s) => s.short).sort(), ['East High', 'West High'])
+  assert.equal(schools.every((s) => leagues.some((l) => l.id === s.league)), true, 'every school is in a known league')
+  // a league's table only holds its own schools; ranks start at 1 in each league
+  for (const l of leagues) {
+    const rows = challengeTable(schoolsIn(schools, l.id), THU, { school: 'prairie-view', checkedInThisWeek: true })
+    assert.equal(rows[0].rank, 1)
+    assert.equal(rows.some((r) => r.mine), l.id === 'middle')
+    assert.ok(lastWeekTable(schoolsIn(schools, l.id), THU)[0], 'each league has a last-week winner')
+  }
+  // a school's numbers are the same whichever table it's in
+  const all = challengeTable(schools, THU).find((r) => r.id === 'east')!
+  const high = challengeTable(schoolsIn(schools, 'high'), THU).find((r) => r.id === 'east')!
+  assert.equal(all.checkedIn, high.checkedIn)
+  // a 3rd league is just data: add it and its schools, and the toggle offers it
+  const elem = [...leagues, { id: 'elementary', label: 'Elem', name: 'Elementary' }]
+  assert.equal(activeLeagues(elem, schools).length, 2, 'no toggle option until the league has schools')
+  const withElem = [...schools, { id: 'royal-oaks', name: 'Royal Oaks Elementary', short: 'Royal Oaks', placeId: 'royal-oaks', league: 'elementary', appUsers: 120, weeklyRate: 0.3 }]
+  assert.equal(activeLeagues(elem, withElem).length, 3)
+  assert.equal(challengeTable(schoolsIn(withElem, 'elementary'), THU).length, 1)
 })
 
 // ---------- I'm bored ----------
