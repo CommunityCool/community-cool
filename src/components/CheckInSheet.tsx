@@ -3,7 +3,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react'
 import { rules } from '../rules'
 import { placeById } from '../data/places'
 import { distanceMeters, friendlyDistance, getPosition, LocationError } from '../geo'
-import { checkIn, checkInWithCode, currentMinute, earnedToday, enterHostCode, hostCodeFor, isActive, isLocked, lockInLeft, pendingPoints, stayMinutes } from '../points'
+import { checkIn, checkInWithCode, endOf, currentMinute, earnedToday, enterHostCode, hostCodeFor, isActive, isLocked, lockInLeft, pendingPoints, stayMinutes } from '../points'
 import { updateDemo, useDemo, type DemoState } from '../demoState'
 import type { DemoEvent } from '../events'
 import { celebrate } from '../celebrate'
@@ -189,7 +189,7 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
   const locked = isLocked(c)
   const lockLeft = lockInLeft(c, e, now)
   const waiting = (k: string) => !locked && (c.pending ?? []).some((p) => p.kind === k)
-  const pts = (k: string) => (waiting(k) ? `+${(c.pending ?? []).filter((p) => p.kind === k).reduce((t, p) => t + p.asked, 0)} (waiting)` : `+${got(k)}`)
+  const pts = (k: string) => (waiting(k) ? `+${(c.pending ?? []).filter((p) => p.kind === k).reduce((t, p) => t + p.asked, 0)} · locks in at ${rules.lockInMinutes} min` : `+${got(k)}`)
   const prizeWaiting = !!e.firstPrize && (prizesLeft(e.firstPrize, demo.eventRewards, e.id) ?? 0) > 0
   const capped = earnedToday(demo, now) >= rules.dailyMax
   const secsLeftOnCode = 60 - Math.floor((now / 1000) % 60)
@@ -253,7 +253,7 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
           <span>Stay bonus <strong>+{c.stay}</strong> / +{rules.maxStayBonus}</span>
         </div>
         <p className="muted small">
-          {!active ? 'Your stay bonus is final.' : maxed ? 'Max stay bonus reached. Nice!' : `Next +${rules.bonusPer15Min} in ${fmt(nextIn)}`}
+          {!active ? (now < endOf(c, e) ? 'Check in again while it’s on to keep earning stay bonus.' : 'Your stay bonus is final.') : maxed ? 'Max stay bonus reached. Nice!' : `Next +${rules.bonusPer15Min} in ${fmt(nextIn)}`}
         </p>
         {active && !maxed && (
           <button className="btn demo-btn" onClick={() => {

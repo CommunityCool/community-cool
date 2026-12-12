@@ -594,7 +594,10 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   Popups take turns (queue in `Burst.tsx`). Wording: before 10 min "+25 added · locks in at 10 min"; at lock-in
   "Points locked in! +N" (real total); a host code after 10 min "+25 locked in" (one popup, `enterHostCode` locks
   first). Nothing says "saved" any more. Points lock at 10 min with or without a code, on both check-in paths
-  (`popup.cjs`). Receipt rows still say "(waiting)" (unchanged).
+  (`popup.cjs`). Receipt rows say "+50 · locks in at 10 min" (owner, Dec 12 2026).
+- **Wording after a check-out** (owner, Dec 12 2026): the event page's second button says "Checked out · see
+  points"; the checked-out summary says "Check in again while it's on to keep earning stay bonus." and only says
+  "Your stay bonus is final." once the event has ended. "· FREE" stays off the Open Gym strip (the page says Free).
 - **Swipe down to close** any bottom sheet (`src/sheetDrag.ts`, installed once in App): drag the handle or top 44 px
   (or content that's scrolled to the top); closes past 1/3 of its height or on a quick flick, else snaps back.
   Tap outside still closes. `swipe.cjs`.
