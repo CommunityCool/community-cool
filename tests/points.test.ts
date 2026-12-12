@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   award, checkIn, checkOut, earnedToday, enterHostCode, hostCodeFor, currentMinute,
-  settleStay, skipAhead, autoCheckOut, checkInWithCode, lockIn, lockInLeft, isActive, stayBonusFor, levelFor, demoBoost, type PointsState,
+  settleStay, skipAhead, autoCheckOut, checkInWithCode, lockIn, lockInLeft, isActive, stayBonusFor, levelFor, demoBoost, endedWhileAway, AWAY_MS, type PointsState,
 } from '../src/points.ts'
 import { levels, rules } from '../src/rules.ts'
 
@@ -221,4 +221,20 @@ test('stale check-ins: the saved end time wins, even when sample event times shi
   assert.equal(isActive(c, shifted, back), false)
   // closed even if the event is no longer in the list at all
   assert.deepEqual(autoCheckOut(r.state, [], back)[1], ['s'])
+})
+
+test('"while you were away": only check-ins whose end passed before the app could notice', () => {
+  const e = ev('w', -30, 45)
+  const r = checkIn(fresh(), e, T0)
+  assert.ok(r.ok)
+  const c = r.state.checkins.w
+  assert.equal(endedWhileAway(c, e, T0 + min(30)), false, 'still running')
+  assert.equal(endedWhileAway(c, e, T0 + min(45) + 5000), false, 'just ended while the app was open (checked every 5 s)')
+  assert.equal(endedWhileAway(c, e, T0 + min(45) + AWAY_MS + 1), true, 'ended while the app was closed')
+  // the points earned at that check-out are reported per event, so the popup can name it
+  const [, ended, got, byEvent] = autoCheckOut(r.state, [e], T0 + min(90))
+  assert.deepEqual(ended, ['w'])
+  assert.equal(byEvent.w, got)
+  assert.equal(got, 80, '50 check-in points lock in + 30 stay bonus: the popup shows the real total')
+  assert.equal(endedWhileAway({ ...c, endedAt: T0 + min(45) }, e, T0 + min(90)), false, 'already checked out')
 })
