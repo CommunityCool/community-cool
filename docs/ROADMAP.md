@@ -81,6 +81,8 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
 - [x] Subtle fixes (owner, Dec 12 2026): LIVE badge corner kept clear on every cover, smaller points popup on a solid
   card with clearer wording, swipe down to close any bottom sheet, Check in again after checking out, iPhone notch
   space at the top of the event page
+- [x] Branding pass (owner, Dec 16 2026): new app icon (lime pin + bolt on the gradient tile, full-bleed), opening
+  pop, header gap fix, solid lime "Cool" in the computer side panel, link preview card, Brand section in CLAUDE.md
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
@@ -160,7 +162,7 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - **Run every check, and read the result properly.** A check counts as passing only if its output has `errors: []`
   and contains **no `FAIL` and no `TimeoutError`**. (Lesson: `phase1.cjs` printed FAIL for a while unnoticed because
   only errors/timeouts were looked at.) Sweep: `step1`–`step11`, `fixes`, `phase1`, `covers`, `header`, `phase15`, `phase2`, `livecorner`, `popup`, `swipe`,
-  `checkinagain`, `safearea`.
+  `checkinagain`, `safearea`, `brand`.
   `step0.cjs` is obsolete (it tests a "+50 test points" button removed long ago); skip it.
 - **Test the built copy too:** `npm run build`, then `npx vite preview --port 4173 --base /community-cool/` and run
   `node tests/e2e/phase2.cjs http://localhost:4173/community-cool/` (the cloud workspace can't open the live site
@@ -610,6 +612,18 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - **iPhone notch**: the event page top row (back, LIVE, category) and cover move down by
   `env(safe-area-inset-top)` (0 on phones without a notch). Other top rows already used `max(12px, env(...))`.
   `safearea.cjs` emulates a Dynamic Island (59 px), a notch in Home Screen mode (47 px) and no notch.
+
+### Branding pass (owner, Dec 16 2026; rules in CLAUDE.md "Brand")
+- **App icon**: lime map pin with a near-black bolt on the purple→pink tile, full-bleed (the old icon had a black
+  frame that showed as a black box on the home screen). All icons come from `scripts/make-icons.cjs`. The favicon's
+  pin is drawn 20% bigger than the app icon's so the bolt still reads at 16px. Icon links carry `?v=2` so phones
+  fetch the new one (iOS may still need the home-screen icon removed and added again).
+- **Opening pop** (`index.html`, inline so it shows before the app loads; the app loads behind it): see CLAUDE.md.
+- **Header gap**: on phones up to 420px wide the wordmark is 16.5px (was 18px); the points pill is slightly narrower
+  (padding 9px, 15px text). At 375px with 1,200 pts there are ~9px between "Cool" and the pill; same header height.
+  (A 5-digit total like 12,000 would still be tight at 375px.)
+- **Computer side panel**: "Cool" is solid lime like the header (was a yellow→pink gradient).
+- **Link preview**: Open Graph + Twitter tags in `index.html`, image `public/og-image.png` (absolute URL).
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.
