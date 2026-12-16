@@ -106,13 +106,15 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   ok(!(await p.isVisible('.ch-sheet')), 'challenge sheet closes');
   // Compact: only the next reward shows; "See all 6" expands the track
   const steps = await p.$$eval('.sc-track li', l => l.map(x => x.querySelector('strong').textContent));
-  ok(steps.length === 1, 'reward track collapsed to the next reward: ' + steps.join(', '));
+  // (collapsed = the next reward plus any reward ready to pick up; how many are ready depends on the date)
+  const collapsed = steps.length;
+  ok(collapsed < 6 && !!(await p.$('.sc-track li.next')), 'reward track collapsed to the next reward (+ ready pickups): ' + steps.join(', '));
   await p.screenshot({ path: out + 'p2-season.png', fullPage: false });
   await p.click('.see-steps'); await p.waitForTimeout(150);
   ok(await p.$$eval('.sc-track li', l => l.length) === 6 && /Show less/.test(await p.textContent('.see-steps')), '"See all 6" shows the whole track');
   await p.screenshot({ path: out + 'p2-season-all.png', fullPage: false });
   await p.click('.see-steps'); await p.waitForTimeout(150);
-  ok(await p.$$eval('.sc-track li', l => l.length) === 1, '"Show less" collapses it again');
+  ok(await p.$$eval('.sc-track li', l => l.length) === collapsed, '"Show less" collapses it again');
   await p.click('.sc-recap .btn'); await p.waitForTimeout(500);
   console.log('recap:', (await p.textContent('.recap')).replace(/\s+/g, ' '));
   await p.locator('.recap').screenshot({ path: out + 'p2-recap-card.png' });

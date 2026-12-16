@@ -2,19 +2,70 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0b0b12" />
     <meta name="description" content="Community Cool demo: Sun Prairie teens find local events, check in, earn points and prizes. Sample data only." />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=2" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Community Cool" />
+    <!-- Link preview card (texts, social apps). The image must be a full absolute URL. -->
+    <meta property="og:title" content="Community Cool" />
+    <meta property="og:description" content="Find events. Check in. Earn prizes." />
+    <meta property="og:url" content="https://communitycool.github.io/community-cool/" />
+    <meta property="og:image" content="https://communitycool.github.io/community-cool/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Community Cool" />
+    <meta name="twitter:description" content="Find events. Check in. Earn prizes." />
+    <meta name="twitter:image" content="https://communitycool.github.io/community-cool/og-image.png" />
     <title>Community Cool</title>
+    <style>
+      /* Opening pop (see "Brand" in CLAUDE.md): the icon on near-black, centered, then it zooms out of the way. */
+      #splash { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: #0b0b12;
+        animation: splash-out 0.8s linear forwards; }
+      #splash[hidden] { display: none; }
+      #splash svg { width: 96px; height: 96px; border-radius: 22px; transform-origin: center;
+        animation: splash-pop 0.8s forwards; }
+      @keyframes splash-pop {
+        0%, 37.5% { transform: scale(1); animation-timing-function: ease-in-out; }
+        56.25% { transform: scale(0.85); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+        100% { transform: scale(15); }
+      }
+      @keyframes splash-out { 0%, 56.25% { opacity: 1; } 100% { opacity: 0; } }
+      #splash.skip, #splash.skip svg { animation: splash-fade 0.15s linear forwards; }
+      @keyframes splash-fade { to { opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash, #splash svg { animation: splash-fade 0.15s linear forwards; }
+      }
+    </style>
   </head>
   <body>
+    <div id="splash" aria-hidden="true" hidden><svg viewBox="0 0 100 100"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cff"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient></defs><rect width="100" height="100" fill="url(#sg)"/><path d="M50 13C34.5 13 23 24.8 23 40.2C23 58.5 50 86 50 86S77 58.5 77 40.2C77 24.8 65.5 13 50 13Z" fill="#c6ff3d" stroke="#0b0b12" stroke-width="4" stroke-linejoin="round"/><path d="M54.5 22.5L38.5 46.5H49L45 64L62.5 37.5H52Z" fill="#0b0b12" stroke="#0b0b12" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+    <script>
+      // Plays once per fresh open of the app (not on tab or role changes: those never reload the page).
+      // Phone view only: wide screens show the QR side panel and skip it. Test browsers skip it unless
+      // localStorage cc-splash = on. Never allowed to break the app.
+      (function () {
+        var el = document.getElementById('splash')
+        try {
+          var forced = localStorage.getItem('cc-splash') === 'on'
+          if (sessionStorage.getItem('cc-splash-seen')) return el.remove()
+          sessionStorage.setItem('cc-splash-seen', '1')
+          if ((navigator.webdriver && !forced) || matchMedia('(min-width: 1000px)').matches) return el.remove()
+        } catch (e) { return el.remove() }
+        el.hidden = false
+        var done = function () { if (el.parentNode) el.remove() }
+        el.addEventListener('animationend', function (ev) { if (ev.target === el) done() })
+        setTimeout(done, 1000) // safety net: never longer than 1 s
+        el.addEventListener('pointerdown', function () { el.classList.add('skip'); setTimeout(done, 160) }) // tap to skip
+      })()
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

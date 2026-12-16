@@ -1257,3 +1257,10 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .burst-core strong.word.long { font-size: 20px; text-shadow: none; }
 .burst-core strong.word.long + span { max-width: 240px; }
 .burst-core span { font-size: 14px; padding: 3px 10px; text-align: center; }
+
+/* Branding pass (owner, Dec 2026): keep at least 8px between "Cool" and the points pill on every iPhone width,
+   even with a 4-digit total (1,200 at 375px). Slightly smaller wordmark + slightly narrower pill; same header height. */
+@media (max-width: 420px) { .logo { font-size: 16.5px; } }
+.pts-chip { padding: 0 9px; gap: 3px; font-size: 15px; }
+/* Computer side panel: "Cool" is the same solid lime as the header, never a gradient. */
+.dn-title .accent { background: none; color: var(--lime); -webkit-background-clip: initial; background-clip: initial; }
