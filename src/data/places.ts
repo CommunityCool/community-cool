@@ -2,7 +2,8 @@
 // listings, and map positions taken from OpenStreetMap (Dec 2026).
 // Parks use the park's center point (Wetmore: its east shelter).
 
-export type Place = { id: string; name: string; address: string; lat: number; lng: number }
+// approved: false = a new place a host typed in, waiting for an approver to add it to the approved list
+export type Place = { id: string; name: string; address: string; lat: number; lng: number; approved?: boolean }
 
 export const places: Place[] = [
   { id: 'library', name: 'Sun Prairie Public Library', address: '1350 Linnerud Dr', lat: 43.17577, lng: -89.23545 },
@@ -25,3 +26,22 @@ export const places: Place[] = [
 ]
 
 export const placeById = Object.fromEntries(places.map((p) => [p.id, p])) as Record<string, Place>
+
+// The approved list hosts can pick from. Grows when an approver adds a host's new place (owner, Dec 17 2026).
+export const approvedPlaces = () => places.filter((p) => p.approved !== false)
+
+// New places hosts typed in during the demo (kept in demo state) join the lists here.
+export function registerPlaces(extra: Place[]) {
+  for (const p of extra) {
+    const i = places.findIndex((x) => x.id === p.id)
+    if (i >= 0) places[i] = p
+    else places.push(p)
+    placeById[p.id] = p
+  }
+}
+
+// Search the approved list by name or address.
+export const searchPlaces = (q: string) => {
+  const t = q.trim().toLowerCase()
+  return approvedPlaces().filter((p) => !t || p.name.toLowerCase().includes(t) || p.address.toLowerCase().includes(t))
+}

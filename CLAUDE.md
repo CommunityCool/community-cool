@@ -84,6 +84,42 @@ what's in progress and what's next. Build only what the owner asks for now.
   cards and the event page. "Who it's for" filter row (Elementary, Middle, High, All ages): a teen's feed defaults to
   their own level + all ages (K–5-only hidden); a chaperone parent (Mia, 4th grade) defaults to elementary + all ages.
 
+## Host, approver & sponsor rules (owner, Dec 17 2026)
+- **Roles in the real app**: people only see the roles they actually have, never grayed-out ones. Several roles show
+  together, like "Parent · Host"; someone with one role gets no role menu at all. (The demo's "Viewing as" menu can
+  switch to every role, including **Sponsor**, only because it's a demo.)
+- **Sponsor view** (made-up shop **Prairie Scoops**, ice cream; `screens/SponsorScreen.tsx`, numbers in
+  `src/sponsor.ts`): one compact screen with a month picker; kids reached (change vs last month), came into your shop
+  (prizes redeemed at the counter) and how many with a parent, free items given (average per event), events
+  sponsored (and how many upcoming), "Your logo was seen X times", middle vs high school split, prize stock left with
+  a "lasts about X" estimate. Buttons: **Scan prize code** (simulated) and **Add prize stock**. Footer "Totals only ·
+  no kid names or photos"; **any number under 5 shows as "Under 5"**. Future ideas (don't build yet): busiest
+  days/times at the counter, which events brought the most visits, a printable monthly summary, comparing prizes.
+- **Host prize option**: "Offering a prize" checkbox, then "What's the prize?", "How many?" and "Provided by" (Our
+  organization, or a sponsor such as Prairie Scoops). The form now has a **Spot limit** field. The count must cover
+  the full limit (warning in the same style as "Add a short description"); with no limit it explains that prizes
+  need a set limit. Never "first X"; shows as "Prize for everyone who checks in: [item] (from [sponsor])".
+- **Age dropdown** on the submit form: Grades 6–12, 6–8, 9–12, **K–5**, All ages.
+- **Approval goes to the host's own organization's approver**, whatever kind of event it is (`hosts.ts orgId`,
+  `hostRules.approverFor`). "Community Ed" is now **"Community Schools"** everywhere.
+- **Growing lists**: kinds of events include **Other** (host types a short name); activities are a search box filtered
+  by kind, plus "Other" (`src/activities.ts`); places are a searchable approved list plus **Add a new place** (name +
+  address). Events at new places are flagged for the approver, who can add the place to the approved list.
+- **Covers**: activity choices match the kind (open gym: basketball, volleyball, futsal, pickleball, Other). A kind +
+  activity that doesn't fit, or "Other", gets the **plain cover** (category color, title, time). Decorative numbers
+  only when they mean something (a race distance like 5K, a format like 3-on-3); no "No. 69".
+- **Editing and canceling** (`src/hostChanges.ts`, `components/EditEventSheet.tsx`): pending events open on tap to
+  edit or withdraw, and the approver sees the latest version ("updated by host"). Approved events before the start:
+  edits go live right away; date, time or place changes notify everyone going and their parents ("Time changed: now
+  6:30 PM") and give the approver a heads-up with **Undo**. Cancel: pick a reason; everyone going gets "Canceled —
+  sorry!" with the reason; the event shows "Canceled" for the rest of that day, then disappears. After the start, only
+  the description can be edited.
+- **Reported photos**: reports go first to the approver of the organization the host belongs to ("Reported photos" on
+  To approve: Keep / Remove). The owner (**Community Cool team**, the Safety tab) is the backstop: anything not
+  handled within **48 hours**, and reports about an organization's own staff (photos the organization posted itself).
+  Kids and parents only ever see "Reviewed by the Community Cool team". Hosts see a "from behind only" count, never a
+  "no photos" line (that option is gone).
+
 ## 3. Working with the owner
 - The owner has never coded and tests on their iPhone. Explain things in plain words.
 - Check facts on the web and cite them before stating them; never send the owner's personal details to outside services.
@@ -100,7 +136,7 @@ what's in progress and what's next. Build only what the owner asks for now.
   (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
   `header.cjs` checks the solid header on every tab for all four roles; `livecorner`, `popup`, `swipe`,
   `checkinagain`, `safearea` check the Dec 12 subtle fixes; `brand` checks the branding pass; `kidparent` checks the
-  kid & parent batch).
+  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch).
 - Covers keep the top-right LIVE-badge corner free of text; full-screen top rows add `env(safe-area-inset-top)`;
   bottom sheets close by swiping down (`src/sheetDrag.ts`); points never pay twice for one event (check in again).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
@@ -124,6 +160,7 @@ and refresh "In progress" and "Next".
 - Real texts/links for parent approval requests
 - Real prize-code scanning at sponsor shops (ties into server-checked prize codes)
 - Real face blurring (detect and blur or emoji-cover every face before a photo posts)
+- Real maps positions for new places hosts add (the demo puts them at the city center until approved)
 
 ## 9. Future plans (don't build yet)
 - Elementary schools will be a 3rd separate league. Elementary accounts will likely be run by parents on behalf of their

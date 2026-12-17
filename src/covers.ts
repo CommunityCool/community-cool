@@ -2,6 +2,7 @@
 // design language (not just a different color). Pure functions, tested in tests/covers.test.ts.
 
 import type { CategoryId } from './data/categories'
+import { fitsKind } from './activities.ts'
 
 export type CoverStyle =
   | 'scoreboard' // school games: "CARDINALS vs VERONA · 7:15 · HOME"
@@ -13,6 +14,7 @@ export type CoverStyle =
   | 'topo' // parks: trail-map contour lines
   | 'gig' // parades & festivals: gig poster
   | 'modern' // museum: Swiss modernist shapes
+  | 'plain' // kind + activity that don't fit (or "Other"): the category color, the title and the time
 
 export type Game = { team: 'east' | 'west'; vs: string; home: boolean; sport: string }
 
@@ -26,16 +28,20 @@ export const coverStyles: { id: CoverStyle; label: string }[] = [
   { id: 'topo', label: 'Trail map' },
   { id: 'gig', label: 'Gig poster' },
   { id: 'modern', label: 'Modern' },
+  { id: 'plain', label: 'Plain' },
 ]
 
 const byCategory: Record<CategoryId, CoverStyle> = {
   sports: 'league', 'open-gym': 'dropin', workshop: 'blueprint', art: 'riso',
-  library: 'editorial', park: 'topo', parade: 'gig', museum: 'modern',
+  library: 'editorial', park: 'topo', parade: 'gig', museum: 'modern', other: 'plain',
 }
 
-export function coverStyleFor(e: { category: CategoryId; game?: Game; cover?: CoverStyle }): CoverStyle {
+// The kind of event picks the poster style, as long as the activity fits that kind; if it doesn't
+// (e.g. open gym + clay, or a typed "Other"), the plain cover (owner, Dec 17 2026).
+export function coverStyleFor(e: { category: CategoryId; scene?: string; game?: Game; cover?: CoverStyle }): CoverStyle {
   if (e.cover) return e.cover
   if (e.game) return 'scoreboard'
+  if (!fitsKind(e.category, e.scene)) return 'plain'
   return byCategory[e.category]
 }
 
@@ -86,7 +92,7 @@ export function clock(d: Date): { time: string; ampm: string } {
 // One or two words saying what the event actually is, for small square tiles (owner asked: no
 // single letters). Comes from the event's activity; a few title words are more exact.
 const tileWords: Record<string, string> = {
-  basketball: 'BASKETBALL', volleyball: 'VOLLEYBALL', soccer: 'SOCCER', kickball: 'KICKBALL',
+  basketball: 'BASKETBALL', volleyball: 'VOLLEYBALL', soccer: 'SOCCER', futsal: 'FUTSAL', pickleball: 'PICKLEBALL', kickball: 'KICKBALL',
   stickers: 'STICKERS', controller: 'GAMING', books: 'READING', 'books-pizza': 'BOOK CLUB',
   code: 'CODING', robot: 'ROBOTICS', trail: 'TRAILS', running: 'RUNNING', clay: 'CLAY',
   paint: 'PAINTING', comics: 'COMICS', 'first-aid': 'FIRST AID', cooking: 'COOKING',

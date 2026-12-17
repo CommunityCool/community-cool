@@ -12,6 +12,8 @@ export type EventSeed = {
   title: string
   category: CategoryId
   scene?: SceneId // the activity (icon + cover wording); if left out, the category's default is used
+  kindName?: string // category "other": the short name the host typed (e.g. "Chess")
+  activityName?: string // scene "other": the activity the host typed
   game?: Game // school games get a scoreboard cover
   cover?: CoverStyle // poster style, if not the usual one for the category
   coverVariant?: number // 0–2: the host's pick among the category cover's variants
@@ -25,6 +27,7 @@ export type EventSeed = {
   going: number // sample "planning to go" count
   checkedIn: number // sample "checked in" count (only for live events)
   capacity?: number // optional attendee limit: shows "12 spots left" / "Full"
+  canceled?: import('../hostChanges').Cancel // set when the host canceled it (see useEvents)
   prize?: EventPrize // optional: a prize for every kid who checks in (needs a limit; count covers it, see eventExtras)
 }
 
@@ -56,7 +59,7 @@ export const eventSeeds: EventSeed[] = [
   { id: 'teen-night-explore', scene: 'clay', title: 'Teen Night at Explore: Clay & Paint', category: 'art', placeId: 'museum', hostId: 'museum', approverId: 'museum',
     when: { day: 3, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 19, checkedIn: 0,
     blurb: 'The museum after hours, just for teens. Make a clay piece and paint it.' },
-  { id: 'art-night', scene: 'paint', title: 'Teen Art Night: Big Canvas Murals', category: 'art', placeId: 'library', hostId: 'marcus', approverId: 'museum',
+  { id: 'art-night', capacity: 30, prize: { item: 'free single scoop', count: 30, sponsor: 'Prairie Scoops' }, scene: 'paint', title: 'Teen Art Night: Big Canvas Murals', category: 'art', placeId: 'library', hostId: 'marcus', approverId: 'museum',
     when: { day: 4, start: '17:00', end: '19:00' }, grades: 'Grades 6–12', going: 24, checkedIn: 0,
     blurb: 'Work in small groups on giant canvas panels that get hung up around town.' },
   { id: 'parade', scene: 'parade', title: 'Downtown Community Parade', category: 'parade', placeId: 'downtown', hostId: 'city', approverId: 'city',
@@ -71,7 +74,7 @@ export const eventSeeds: EventSeed[] = [
   { id: 'book-pizza', capacity: 20, prize: { item: 'free slice of pizza', count: 20, sponsor: 'Prairie Slice Pizza' }, scene: 'books-pizza', title: 'Book Club + Pizza Night', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
     when: { day: 7, start: '17:30', end: '19:00' }, grades: 'Grades 6–12', going: 14, checkedIn: 0,
     blurb: 'Talk about this month’s pick (or just come for pizza and pick next month’s book).' },
-  { id: 'futsal', scene: 'soccer', title: 'Open Gym: Futsal', category: 'open-gym', placeId: 'west-high', hostId: 'dana', approverId: 'parks',
+  { id: 'futsal', scene: 'futsal', title: 'Open Gym: Futsal', category: 'open-gym', placeId: 'west-high', hostId: 'dana', approverId: 'parks',
     when: { day: 8, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 29, checkedIn: 0,
     blurb: 'Indoor 5-on-5 soccer. Short games, lots of subs. Indoor shoes only.' },
   { id: 'jv-bball', scene: 'basketball', game: { team: 'west', vs: 'Memorial', home: true, sport: 'JV basketball' }, title: 'Wolves JV Basketball Doubleheader', category: 'sports', placeId: 'west-high', hostId: 'spasd-athletics', approverId: 'district',
@@ -118,7 +121,7 @@ export const eventSeeds: EventSeed[] = [
   { id: 'story-craft', scene: 'books', title: 'Kids’ Story Time & Craft', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
     when: { day: 1, start: '10:30', end: '11:30' }, grades: 'Grades K–5', going: 18, checkedIn: 0,
     blurb: 'Winter stories read aloud, then a snowflake craft to take home. Grown-ups stay nearby.' },
-  { id: 'k5-gym-games', scene: 'kickball', title: 'Elementary Gym Games', category: 'open-gym', placeId: 'royal-oaks', hostId: 'parks', approverId: 'parks',
+  { id: 'k5-gym-games', scene: 'kickball', title: 'Elementary Gym Games', category: 'sports', placeId: 'royal-oaks', hostId: 'parks', approverId: 'parks',
     when: { day: 4, start: '15:45', end: '16:45' }, grades: 'Grades K–5', going: 22, checkedIn: 0,
     blurb: 'Tag, relays and parachute games after school. Gym shoes please; a parent signs kids out.' },
   { id: 'lego-club', capacity: 24, scene: 'blocks', title: 'K–5 Lego Build Club', category: 'museum', placeId: 'museum', hostId: 'museum', approverId: 'museum',

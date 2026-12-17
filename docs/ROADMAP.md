@@ -87,13 +87,15 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   three kinds of notifications (simulated), reminder buttons only when notifications are off, reminder-wording bug
   fixed, photos rethought (Report, no parent Photos tab, no "no photos" option), phone back swipe, directions in
   your own map app, giveaways for everyone, longer logo hold, parent join-request lines, age tags + "Who it's for"
+- [x] Host, approver & sponsor batch (owner, Dec 17 2026): Sponsor role + Prairie Scoops monthly view, prize
+  option + spot limit on the submit form, K–5 on the age dropdown, approval by the host's own organization,
+  "Community Schools" rename, "Other" kinds and activities, place search + new places, plain cover fallback, no random
+  cover numbers, editing / withdrawing / canceling with notifications and approver undo, reported photos for approvers
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
-- **Host, approver & sponsor batch** (owner's "CC app changes 2", items 14–22): sponsor role + Prairie Scoops view,
-  prize option on the submit form, K–5 on the age dropdown, approval by the host's own organization, "Community
-  Schools" rename, growing lists, cover fixes, editing/canceling, reported photos for approvers.
-- Nothing else is half-built. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
+- Nothing is half-built. Both Dec 17 batches (**Kid & parent**, **Host, approver & sponsor**) are waiting for the
+  owner to test them on their phone. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
   collapsed reward track) and the **designed covers + school name** round (Dec 12 2026; owner tested it: all good) and
   the **header / holidays / leagues** fixes and the **subtle fixes** round (Dec 12 2026) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
@@ -647,6 +649,23 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - Back swipe: event pages live in the address (`#event-…`); other back-arrow pages use `src/useBackStep.ts`.
 - Directions: `src/directions.ts`. Ages: `src/ages.ts`; filter row in `screens/Explore.tsx`.
 - Checks: `tests/plans.test.ts`, `tests/ages.test.ts`, `tests/e2e/kidparent.cjs`.
+
+### Host, approver & sponsor batch (owner, Dec 17 2026; full rules in CLAUDE.md)
+- Roles: `src/roles.ts` adds `sponsor` (tab "My shop"). Sponsor numbers: `src/sponsor.ts` (seeded per month, under-5
+  rule); screen `screens/SponsorScreen.tsx`. Scans and added stock are demo state (`sponsorScans`, `sponsorStockAdded`).
+  The Store's own "Free single scoop" stock count is not linked to the sponsor's stock yet.
+- Hosts belong to an organization (`data/hosts.ts orgId`); `approverFor(community, host)`. Sample events and waiting
+  submissions follow that rule (checked in `tests/host.test.ts`). Marcus T. now belongs to the Children's Museum.
+- New kind `other` (`data/categories.ts`, `kindName`), new activities futsal, pickleball, other (`scenes.ts`,
+  `activityName`), `src/activities.ts` (`activitiesFor`, `fitsKind`), cover style `plain` (`covers.ts`, `covers.css`).
+  "Elementary Gym Games" moved to Sports (kickball isn't an open-gym activity).
+- Places: `registerPlaces` / `approvedPlaces` / `searchPlaces` in `data/places.ts`; new places live in demo state
+  (`addedPlaces`, `approved: false` until an approver adds them) and sit at the city center on the map.
+- Edits: `eventEdits`, `canceled`, `changeAlerts`, `inbox` in demo state (`VERSION` 4); `useEvents` applies edits and
+  hides canceled events after that day; the App shows inbox notes to the teen or parent when their view is open.
+- Photo reports: `admin.photoReviewer` (host's org first; Community Cool after 48 h or for an org's own posts).
+- Checks: `tests/hostChanges.test.ts`, `tests/sponsor.test.ts`, `tests/covers.test.ts` (activities fit),
+  `tests/e2e/hostsponsor.cjs`.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

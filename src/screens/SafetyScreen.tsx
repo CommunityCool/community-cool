@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { allPhotosFor } from '../data/photos'
 import { accounts } from '../data/samplePending'
 import { hostById } from '../data/hosts'
-import { adminRemovePhoto, reviewRemoval, toggle } from '../admin'
+import { adminRemovePhoto, photoReviewer, REVIEW_HOURS, reviewRemoval, toggle } from '../admin'
 import { isHidden } from '../family'
 import { isLive } from '../events'
 import { updateDemo, useDemo, type DemoState } from '../demoState'
@@ -26,7 +26,8 @@ export function SafetyScreen() {
     }
     return null
   }
-  const pending = demo.removals.filter((r) => r.status === 'pending')
+  // The Community Cool team (owner) is the backstop: reports not handled in 48 hours, or about an organization's own staff
+  const pending = demo.removals.filter((r) => r.status === 'pending' && photoReviewer(r, hostById[all.find((e) => e.id === r.eventId)?.hostId ?? ''], now.getTime()) === 'community-cool')
   const liveEvents = all.filter((e) => isLive(e, now))
   const recentPhotos = liveEvents.flatMap((e) => allPhotosFor(e, true, demo.hostPhotos).map((p) => ({ p, e }))).filter(({ p }) => !isHidden(demo, p.id))
   const upcoming = all.filter((e) => e.end > now).slice(0, 8)
@@ -36,14 +37,15 @@ export function SafetyScreen() {
       <h1 className="page-title">Safety</h1>
       <p className="muted small">Shared by all approving organizations. Every action is logged.</p>
 
-      <h2 className="ep-h2">Photo removal requests <span className="muted">({pending.length})</span></h2>
+      <h2 className="ep-h2">Reported photos for the Community Cool team <span className="muted">({pending.length})</span></h2>
+      <p className="muted small">Reports go first to the organization that approved the host. These came here because nobody handled them in {REVIEW_HOURS} hours, or they’re about an organization’s own staff.</p>
       {pending.length === 0 && <p className="muted small">None waiting.</p>}
       {pending.map((r) => {
         const info = photoInfo(r.photoId)
         return (
           <section key={r.photoId} className="sf-card">
             <div className="sf-photo">{info && <PhotoArt s={info.p.scene} v={info.p.variant} />}<span className="hid-tag"><Icon name="lock" size={14} /> Hidden now</span></div>
-            <p><strong>{info?.e.title ?? 'Event photo'}</strong><br /><span className="muted small">Asked by a parent · {time(r.at)}</span></p>
+            <p><strong>{info?.e.title ?? 'Event photo'}</strong><br /><span className="muted small">Reported · {time(r.at)}</span></p>
             <p className="sf-reason">“{r.reason}”</p>
             <div className="row">
               <button className="btn ghost" onClick={() => updateDemo((s) => log(reviewRemoval(s, r.photoId, false), `Put back a photo from “${info?.e.title}”`))}>Put it back</button>

@@ -33,9 +33,9 @@ export function suggestScene(title: string, fallback: string) {
   return fallback
 }
 
-// Every category is approved by exactly one organization in the city.
-export function approverFor(c: Community, category: CategoryId) {
-  return c.approvers.find((a) => a.approves.includes(category))
+// Approval goes to the host's own organization, whatever kind of event it is (owner, Dec 17 2026).
+export function approverFor(c: Community, host: { orgId: string }) {
+  return c.approvers.find((a) => a.id === host.orgId)
 }
 
 // How many people checked in here asked hosts not to photograph them (counts only, no names).
@@ -62,7 +62,12 @@ export type Submission = {
   grades: import('./ages').AgeTag
   blurb: string
   approverId: string
-  status: 'pending' | 'approved' | 'rejected'
+  status: 'pending' | 'approved' | 'rejected' | 'withdrawn'
+  edited?: number // when the host last changed it while pending (the approver sees the latest version)
+  capacity?: number // spot limit (needed for a prize)
+  prize?: import('./eventExtras').EventPrize // a prize for everyone who checks in (count covers the limit)
+  kindName?: string // "Other" kind: the short name the host typed
+  activityName?: string // "Other" activity: what the host typed
   at: number
   note?: string // reason, when declined
 }

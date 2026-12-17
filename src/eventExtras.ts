@@ -27,3 +27,10 @@ export function spotsLabel(left: number | null): string | null {
 
 // A full event can't take new "I'm going" taps; people already going keep their spot.
 export const canSayGoing = (left: number | null, alreadyGoing: boolean) => alreadyGoing || left === null || left > 0
+
+// The submit form's prize check (owner, Dec 17 2026): a prize needs a set limit, and enough for all of it.
+export function prizeProblem(capacity: number | undefined, count: number): string | null {
+  if (!capacity) return 'Prizes need a set spot limit, so every kid who checks in gets one. Add a spot limit above.'
+  if (count < capacity) return `Add more prizes: ${capacity} spots means ${capacity} prizes, so everyone who checks in gets one.`
+  return null
+}

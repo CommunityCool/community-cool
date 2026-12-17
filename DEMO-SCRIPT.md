@@ -89,11 +89,15 @@ What they care about: **using parks and buildings, low staff effort, and a city 
 2. **Host → Submit** an event, e.g. "Open Gym: Volleyball": the cover preview turns into a "DROP IN" poster
    and it says **Goes to Parks & Rec**. Under **Pick a look**, tap **Look 2** (hardwood) or **Look 3** (blue court).
    Say: "Hosts don't upload a cover. Every event in a category gets that category's design, so the app always
-   looks consistent and nobody has to find a photo."
+   looks consistent and nobody has to find a photo." Activities match the kind (open gym: basketball, volleyball,
+   futsal, pickleball, Other). Tick **Offering a prize**: with no **Spot limit** it explains why a limit is needed;
+   type a limit and enough prizes, and it shows "Prize for everyone who checks in".
 3. **Approver** (Parks & Rec) → **Approve** with one tap. Switch to **Teen**: it's in Explore.
+   Hosts can also tap a waiting event to edit or withdraw it, and **Edit or cancel** an approved one: a time change
+   notifies everyone going and their parents, and the approver sees it under **Changes to approved events** with **Undo**.
 4. Show **Decline** with a reason, and **Safety → Take down** an event.
-5. "Each organization only sees its own events: City, District, Community Ed, Library,
-   Children's Museum, Parks & Rec."
+5. "Each organization approves its own hosts' events, whatever the kind: City, District, Community Schools, Library,
+   Children's Museum, Parks & Rec." Reported photos go to that organization first; the Community Cool team is the backstop.
 6. "It's built so another city can be added later without rebuilding the app."
 
 ---
@@ -108,7 +112,11 @@ What they care about: **foot traffic from local teens, and their brand next to s
    screenshot can't be passed around."
 3. Tap **Demo: the business scans it** → **Used ✓**.
 4. "Teens earn points by showing up at real community events, then spend them at your counter."
-5. Be clear: **the sponsor names in the demo are made up.**
+5. **Viewing as → Sponsor**: the made-up ice cream shop **Prairie Scoops** sees one screen of monthly totals (kids
+   reached, visits to the shop, free items, events sponsored, logo views, middle vs high school, prize stock). Use the
+   arrows to see past months. Tap **Scan prize code → Demo: scan a sample code**. Point at "Totals only · no kid names
+   or photos" and the "Under 5" numbers: "Small numbers are hidden so no kid can be picked out."
+6. Be clear: **the sponsor names in the demo are made up.**
 
 ## Phase 1.5 add-ons (2–3 minutes, any audience)
 

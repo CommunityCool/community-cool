@@ -109,7 +109,10 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         <EventExtras e={e} />
         <p className="fine"><Icon name="shield" size={14} /> Only numbers are shown, never names.</p>
 
-        {isTeen ? (
+        {e.canceled && (
+          <p className="ep-canceled" role="status"><strong>Canceled — sorry!</strong> {e.canceled.reason}. It disappears after today.</p>
+        )}
+        {e.canceled ? null : isTeen ? (
         <div className="ep-actions">
             {live && !demo.checkins[e.id] && (
               <button className="btn primary big" onClick={() => onCheckIn()}><Icon name="check" /> Check in</button>

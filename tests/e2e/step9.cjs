@@ -49,7 +49,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.click('.tab:has-text("Submit")'); await p.waitForTimeout(300);
   await p.click('.submit .btn.primary'); console.log('problems:', await p.$$eval('.problems li', x => x.length));
   await p.fill('.field input', 'Open Gym: Volleyball');
-  console.log('suggested activity:', await p.$eval('.field.inline select', s => s.selectedOptions[0].textContent), '| cover:', await p.textContent('.cover-preview'), '| route:', await p.textContent('.route'));
+  console.log('suggested activity:', await p.textContent('.act-pick .chip.on'), '| cover:', await p.textContent('.cover-preview'), '| route:', await p.textContent('.route'));
   await p.click('.chip:has-text("Library")'); console.log('library route:', await p.textContent('.route'));
   await p.click('.chip:has-text("Open gym")');
   // no photo upload: the host picks one of the category cover's 3 looks
@@ -58,7 +58,7 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('picked look:', await p.getAttribute('.look-opt >> nth=1', 'aria-checked'), await p.getAttribute('.cover-preview .cover', 'class'));
   await p.screenshot({ path: out + 'step9-submit-pics.png' });
   await p.fill('.field textarea', 'Bump, set, spike. All skill levels, teams mixed every game.');
-  for (let i = 0; i < 3; i++) await p.click(`.submit .ps-opt >> nth=${i}`);
+  for (let i = 0; i < 3; i++) await p.click(`.photo-set .ps-opt >> nth=${i}`);
   await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: out + 'step9-submit.png' });
   await p.click('.submit .btn.primary'); await p.waitForTimeout(400);
   console.log('sent:', await p.textContent('.sent h1'));

@@ -37,7 +37,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   await p.click('.tab:has-text("Safety")'); console.log('safety requests:', await p.$$eval('.sf-card', x => x.length));
   // City
   await as(p, 'Host'); await p.click('.tab:has-text("Submit")'); await p.fill('.field input', 'Open Gym: Volleyball');
-  console.log('city submit:', await p.$eval('.field.inline select', s => s.selectedOptions[0].textContent), '|', (await p.textContent('.route')).trim());
+  console.log('city submit:', await p.textContent('.act-pick .chip.on'), '|', (await p.textContent('.route')).trim());
   await as(p, 'Teen'); await p.click('.tab:has-text("Map")'); await p.waitForTimeout(2500);
   console.log('map pins:', await p.$$eval('.leaflet-marker-icon', x => x.length));
   await p.screenshot({ path: out + 'step11-map-live.png' });

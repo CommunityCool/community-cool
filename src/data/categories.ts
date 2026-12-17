@@ -2,7 +2,7 @@
 // city in src/community/<city>.ts.
 
 export type CategoryId =
-  | 'park' | 'open-gym' | 'sports' | 'art' | 'workshop' | 'parade' | 'library' | 'museum'
+  | 'park' | 'open-gym' | 'sports' | 'art' | 'workshop' | 'parade' | 'library' | 'museum' | 'other'
 
 export const categories: { id: CategoryId; label: string; color: string }[] = [
   { id: 'park', label: 'Parks', color: '#4ade80' },
@@ -13,6 +13,7 @@ export const categories: { id: CategoryId; label: string; color: string }[] = [
   { id: 'parade', label: 'Parades', color: '#ffd23d' },
   { id: 'library', label: 'Library', color: '#2ee6c5' },
   { id: 'museum', label: 'Museum', color: '#ff6b5e' },
+  { id: 'other', label: 'Other', color: '#a3a3b8' }, // host types a short name (EventSeed.kindName)
 ]
 
 export const categoryById = Object.fromEntries(categories.map((c) => [c.id, c])) as Record<

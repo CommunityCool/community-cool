@@ -14,14 +14,17 @@ test('pictures match the activity in the title', () => {
   assert.equal(suggestScene('Something new', 'paint'), 'paint') // no keyword: category picture
 })
 
-test('every category routes to exactly one approver', () => {
-  for (const c of categories) {
-    const owners = sunPrairie.approvers.filter((a) => a.approves.includes(c.id))
-    assert.equal(owners.length, 1, c.id)
-  }
-  assert.equal(approverFor(sunPrairie, 'open-gym')?.id, 'parks')
-  assert.equal(approverFor(sunPrairie, 'library')?.id, 'library')
-  assert.equal(approverFor(sunPrairie, 'sports')?.id, 'district')
+test('approval goes to the host’s own organization, whatever the kind of event', async () => {
+  const { hosts, hostById } = await import('../src/data/hosts.ts')
+  for (const h of hosts) assert.ok(approverFor(sunPrairie, h), `${h.id} has an approving organization`)
+  assert.equal(approverFor(sunPrairie, hostById.dana)?.id, 'parks')
+  assert.equal(approverFor(sunPrairie, hostById.lee)?.name, 'Community Schools')
+  // sample events and waiting submissions are approved by their host's organization
+  const { eventSeeds } = await import('../src/data/events.ts')
+  for (const e of eventSeeds) assert.equal(e.approverId, hostById[e.hostId].orgId, e.id)
+  const { samplePending } = await import('../src/data/samplePending.ts')
+  for (const s of samplePending(Date.now())) assert.equal(s.approverId, hostById[s.hostId].orgId, s.id)
+  assert.ok(!sunPrairie.approvers.some((a) => /Community Ed/.test(a.name)), 'renamed to Community Schools')
 })
 
 test('no-photo count includes the teen only when checked in with that setting', () => {

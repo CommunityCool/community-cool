@@ -7,7 +7,9 @@ import type { CategoryId } from './data/categories'
 export const scenes = {
   basketball: { label: 'Basketball', icon: 'basketball' },
   volleyball: { label: 'Volleyball', icon: 'volleyball' },
-  soccer: { label: 'Soccer / futsal', icon: 'goal' },
+  soccer: { label: 'Soccer', icon: 'goal' },
+  futsal: { label: 'Futsal', icon: 'goal' },
+  pickleball: { label: 'Pickleball', icon: 'circle-dot' },
   kickball: { label: 'Kickball', icon: 'circle-dot' },
   stickers: { label: 'Stickers / crafts', icon: 'sticker' },
   controller: { label: 'Video games', icon: 'gamepad' },
@@ -25,17 +27,18 @@ export const scenes = {
   gears: { label: 'Workshop / hands-on', icon: 'wrench' },
   parade: { label: 'Parade / festival', icon: 'party' },
   blocks: { label: 'Museum / play', icon: 'blocks' },
+  other: { label: 'Other', icon: 'sparkles' }, // host typed its own activity name (plain cover)
 } as const
 
 export type SceneId = keyof typeof scenes
 
 export const defaultScene: Record<CategoryId, SceneId> = {
   park: 'trail', 'open-gym': 'basketball', sports: 'soccer', art: 'paint',
-  workshop: 'gears', parade: 'parade', library: 'books', museum: 'blocks',
+  workshop: 'gears', parade: 'parade', library: 'books', museum: 'blocks', other: 'other',
 }
 
 // Small icon for each category (chips, map sheet)
 export const categoryIcon: Record<CategoryId, string> = {
   park: 'trees', 'open-gym': 'basketball', sports: 'trophy', art: 'palette',
-  workshop: 'wrench', parade: 'party', library: 'library', museum: 'landmark',
+  workshop: 'wrench', parade: 'party', library: 'library', museum: 'landmark', other: 'sparkles',
 }

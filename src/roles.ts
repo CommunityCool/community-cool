@@ -1,12 +1,14 @@
-// The four kinds of people in the demo, and the tabs each one sees.
+// The kinds of people in the demo, and the tabs each one sees. The demo can switch to any of them;
+// in the real app people only see the roles they have (see CLAUDE.md "Roles in the real app").
 
-export type Role = 'teen' | 'parent' | 'host' | 'approver'
+export type Role = 'teen' | 'parent' | 'host' | 'approver' | 'sponsor'
 
 export type TabId =
   | 'explore' | 'map' | 'checkin' | 'store' | 'me'
   | 'kids' | 'events'
   | 'my-events' | 'submit' | 'code'
   | 'queue' | 'reports'
+  | 'shop'
 
 export type Tab = { id: TabId; label: string; icon: string; comingIn: string }
 
@@ -15,6 +17,7 @@ export const roles: { id: Role; label: string; who: string }[] = [
   { id: 'parent', label: 'Parent', who: 'Parent of Jordan + Mia (sample)' },
   { id: 'host', label: 'Host', who: 'Coach Dana · Open Gym (sample)' },
   { id: 'approver', label: 'Approver', who: 'Staff at an approving org + Safety (sample)' },
+  { id: 'sponsor', label: 'Sponsor', who: 'Prairie Scoops · ice cream shop (sample)' },
 ]
 
 export const tabsByRole: Record<Role, Tab[]> = {
@@ -37,5 +40,8 @@ export const tabsByRole: Record<Role, Tab[]> = {
   approver: [
     { id: 'queue', label: 'To approve', icon: 'inbox', comingIn: 'Step 10' },
     { id: 'reports', label: 'Safety', icon: 'shield', comingIn: 'Step 10' },
+  ],
+  sponsor: [
+    { id: 'shop', label: 'My shop', icon: 'gift', comingIn: 'Sponsor batch' },
   ],
 }

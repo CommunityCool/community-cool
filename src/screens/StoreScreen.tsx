@@ -13,7 +13,7 @@ const groups: { id: Provider['group'] | 'all'; label: string }[] = [
   { id: 'sponsor', label: 'Local sponsors' },
   { id: 'school', label: 'School' },
   { id: 'library', label: 'Library' },
-  { id: 'commed', label: 'Community Ed' },
+  { id: 'commed', label: 'Community Schools' },
   { id: 'parks', label: 'Parks & Rec' },
 ]
 
