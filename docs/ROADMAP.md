@@ -83,10 +83,17 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   space at the top of the event page
 - [x] Branding pass (owner, Dec 16 2026): new app icon (lime pin + bolt on the gradient tile, full-bleed), opening
   pop, header gap fix, solid lime "Cool" in the computer side panel, link preview card, Brand section in CLAUDE.md
+- [x] Kid & parent batch (owner, Dec 17 2026): prizes only when everyone gets one, waitlist + "Still going?",
+  three kinds of notifications (simulated), reminder buttons only when notifications are off, reminder-wording bug
+  fixed, photos rethought (Report, no parent Photos tab, no "no photos" option), phone back swipe, directions in
+  your own map app, giveaways for everyone, longer logo hold, parent join-request lines, age tags + "Who it's for"
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
-- Nothing is half-built. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
+- **Host, approver & sponsor batch** (owner's "CC app changes 2", items 14–22): sponsor role + Prairie Scoops view,
+  prize option on the submit form, K–5 on the age dropdown, approval by the host's own organization, "Community
+  Schools" rename, growing lists, cover fixes, editing/canceling, reported photos for approvers.
+- Nothing else is half-built. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
   collapsed reward track) and the **designed covers + school name** round (Dec 12 2026; owner tested it: all good) and
   the **header / holidays / leagues** fixes and the **subtle fixes** round (Dec 12 2026) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
@@ -122,7 +129,10 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   placeholder; holidays aren't handled yet).
 - Real accounts need COPPA parental consent + a legal/privacy review.
 - Real face detection + blurring on every photo before upload (the demo only shows the step).
-- Signed single-use prize codes checked by a server; real push notifications need an app/server.
+- Signed single-use prize codes checked by a server.
+- **Real push notifications** (needs a server, and on iPhone the app added to the Home Screen; see CLAUDE.md).
+- **Real texts/links for parent approval requests** (the demo only shows the wording).
+- **Real prize-code scanning at sponsor shops** (ties into the server-checked prize codes above).
 - Own or paid map tile provider for heavy use (OSM tile policy).
 
 ---
@@ -624,6 +634,19 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   (A 5-digit total like 12,000 would still be tight at 375px.)
 - **Computer side panel**: "Cool" is solid lime like the header (was a yellow→pink gradient).
 - **Link preview**: Open Graph + Twitter tags in `index.html`, image `public/og-image.png` (absolute URL).
+
+### Kid & parent batch (owner, Dec 17 2026; full rules in CLAUDE.md "Kid & parent rules")
+- Prizes: `src/eventExtras.ts` (`prizeCoversEveryone`, `prizeLabel`); sample data checked by `tests/eventExtras.test.ts`.
+  Removed: first-X prizes, prize codes for event prizes, Me → "Event prizes".
+- Plans: `src/plans.ts` (pure rules: reminders, "Still going?", waitlist, no-shows, "new one posted") + `src/going.ts`
+  (actions) + `src/useNudges.ts` (the automatic check). Demo state `VERSION` 3.
+- Notifications settings: `components/NudgeCard.tsx` (Me → Settings, `#notif-settings`); parent switches in
+  `NudgeSettings.tsx`. Notifications show as in-app banners (`src/notice.ts`).
+- Photos: Report on the event page (`family.ts requestRemoval`), `PhotosScreen.tsx` deleted, `PhotoSetting` is
+  `group | back`.
+- Back swipe: event pages live in the address (`#event-…`); other back-arrow pages use `src/useBackStep.ts`.
+- Directions: `src/directions.ts`. Ages: `src/ages.ts`; filter row in `screens/Explore.tsx`.
+- Checks: `tests/plans.test.ts`, `tests/ages.test.ts`, `tests/e2e/kidparent.cjs`.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

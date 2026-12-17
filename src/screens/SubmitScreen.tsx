@@ -1,3 +1,4 @@
+import type { AgeTag } from '../ages'
 import { useState, type FormEvent } from 'react'
 import { categories, type CategoryId } from '../data/categories'
 import { places } from '../data/places'
@@ -11,7 +12,7 @@ import { at } from '../dates'
 import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
 
-const gradeOptions = ['Grades 6–12', 'Grades 6–8', 'Grades 9–12', 'All ages']
+const gradeOptions: AgeTag[] = ['Grades 6–12', 'Grades 6–8', 'Grades 9–12', 'All ages']
 // realistic hours only: 8 AM to 9 PM
 const times = Array.from({ length: 27 }, (_, i) => {
   const m = 8 * 60 + i * 30
@@ -142,7 +143,7 @@ export function SubmitScreen({ onDone }: { onDone: () => void }) {
         </label>
       </div>
       <label className="field"><span>Who it’s for</span>
-        <select value={grades} onChange={(e) => setGrades(e.target.value)}>{gradeOptions.map((g) => <option key={g}>{g}</option>)}</select>
+        <select value={grades} onChange={(e) => setGrades(e.target.value as AgeTag)}>{gradeOptions.map((g) => <option key={g}>{g}</option>)}</select>
       </label>
       <label className="field"><span>Description</span>
         <textarea value={blurb} onChange={(e) => setBlurb(e.target.value)} rows={3} maxLength={240} placeholder="What will people do? What should they bring?" />

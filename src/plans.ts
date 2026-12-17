@@ -1,0 +1,122 @@
+// "I'm going", waitlists, "Still going?" checks, reminders and notification settings (owner, Dec 2026).
+// Plain functions, tested in tests/plans.test.ts. Only events with a limit use the waitlist and "Still going?".
+
+import type { CategoryId } from './data/categories'
+
+type Ev = { id: string; title: string; start: Date; end: Date; capacity?: number; category?: CategoryId }
+
+// ---------- Notifications: only three kinds ----------
+export type NotifKind = 'reminders' | 'stillGoing' | 'newPosted'
+export type NotifPrefs = { on: boolean; kinds: Record<NotifKind, boolean>; offCats: CategoryId[] }
+export const notifKinds: { id: NotifKind; label: string; example: string }[] = [
+  { id: 'reminders', label: 'Reminders for events you’re going to', example: 'The evening before, and 1 hour before' },
+  { id: 'stillGoing', label: '“Still going?” checks', example: 'On the day, for events with a limit' },
+  { id: 'newPosted', label: 'New events like ones you’ve been to', example: '“New open gym posted” · about 1 a week at most' },
+]
+// Off until the teen says yes at the first "I'm going" (iPhone only asks once, so we pick the moment).
+export const notifOff: NotifPrefs = { on: false, kinds: { reminders: true, stillGoing: true, newPosted: true }, offCats: [] }
+export const NEW_POSTED_EVERY_MS = 7 * 24 * 3600000
+
+// Parents can switch kinds off too; a kind is sent only if the teen and the parent both allow it.
+export const allowed = (k: NotifKind, teen: NotifPrefs, parent: Record<NotifKind, boolean>) => teen.on && teen.kinds[k] && parent[k]
+
+// ---------- Reminder wording from the event's real date and time ----------
+const clock = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
+const dayStart = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
+const daysApart = (a: number, b: number) => Math.round((dayStart(b) - dayStart(a)) / 86400000)
+
+// "tonight at 7:15 PM", "today at 10:30 AM", "tomorrow at 4:00 PM", "Saturday at 1:00 PM"
+export function whenPhrase(start: Date, now: number) {
+  const d = daysApart(now, start.getTime())
+  if (d === 0) return `${start.getHours() >= 17 ? 'tonight' : 'today'} at ${clock(start)}`
+  if (d === 1) return `tomorrow at ${clock(start)}`
+  return `${start.toLocaleDateString('en-US', { weekday: 'long' })} at ${clock(start)}`
+}
+
+export type ReminderSlot = 'eve' | 'hour'
+// The evening before (7 PM the day before) and 1 hour before.
+export function reminderTimes(e: Ev): Record<ReminderSlot, number> {
+  const eve = new Date(e.start); eve.setDate(eve.getDate() - 1); eve.setHours(19, 0, 0, 0)
+  return { eve: eve.getTime(), hour: e.start.getTime() - 3600000 }
+}
+
+// Which automatic reminder is due right now (each sent once; `sent` holds refs like "hoops:hour").
+export function dueReminder(e: Ev, now: number, sent: string[]): ReminderSlot | null {
+  if (now >= e.start.getTime()) return null
+  const t = reminderTimes(e)
+  if (now >= t.hour) return sent.includes(`${e.id}:hour`) ? null : 'hour'
+  if (now >= t.eve) return sent.includes(`${e.id}:eve`) ? null : 'eve'
+  return null
+}
+
+export function reminderNotice(e: Ev, slot: ReminderSlot, now: number, placeName: string, who?: string) {
+  const subject = who ? `${who} is going to ${e.title}` : e.title
+  return slot === 'hour'
+    ? { title: who ? `Reminder: ${subject} in 1 hour` : `${e.title} starts in 1 hour`, body: `${cap(whenPhrase(e.start, now))} · ${placeName}`, eventId: e.id }
+    : { title: who ? `Reminder: ${subject} ${whenPhrase(e.start, now)}` : `${e.title} is ${whenPhrase(e.start, now)}`, body: `${placeName} · Tap to see the details.`, eventId: e.id }
+}
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+
+// Reminder button (only when notifications are off): "Remind me day of" always; "the day before" only if it isn't today.
+export type ManualReminder = 'dayOf' | 'dayBefore'
+export const manualChoices = (e: Ev, now: number): ManualReminder[] => (daysApart(now, e.start.getTime()) >= 1 ? ['dayOf', 'dayBefore'] : ['dayOf'])
+export function manualTime(e: Ev, r: ManualReminder) {
+  // day of: 1 hour before; day before: 7 PM the evening before
+  return r === 'dayOf' ? reminderTimes(e).hour : reminderTimes(e).eve
+}
+
+// ---------- Waitlist + "Still going?" (limited events only) ----------
+export const limited = (e: Ev) => !!e.capacity
+
+// Answer by 2 hours before the start. After 2 no-shows at limited events, the kid confirms a day ahead.
+export const NO_SHOW_LIMIT = 2
+export const confirmBy = (e: Ev, noShows: number) => e.start.getTime() - (noShows >= NO_SHOW_LIMIT ? 24 : 2) * 3600000
+// The check opens on the event day (or the day before, for a kid who must confirm earlier).
+export const checkOpens = (e: Ev, noShows: number) => dayStart(e.start.getTime()) - (noShows >= NO_SHOW_LIMIT ? 86400000 : 0)
+
+export type PlanState = { going: string[]; waitlist: string[]; stillGoing: string[]; released: string[]; remindersShown: string[]; remindMe: Record<string, ManualReminder[]> }
+
+export const needsStillGoing = (e: Ev, s: PlanState, now: number, noShows: number) =>
+  limited(e) && s.going.includes(e.id) && !s.stillGoing.includes(e.id) && now >= checkOpens(e, noShows) && now < confirmBy(e, noShows)
+
+// Taking back "I'm going" (or "Can't make it") clears every reminder and answer for that event,
+// so tapping "I'm going" again starts fresh (owner's reminder bug).
+export function leave<S extends PlanState>(s: S, id: string): S {
+  return {
+    ...s, going: s.going.filter((x) => x !== id), stillGoing: s.stillGoing.filter((x) => x !== id),
+    remindersShown: s.remindersShown.filter((r) => !r.startsWith(id + ':')), remindMe: Object.fromEntries(Object.entries(s.remindMe).filter(([k]) => k !== id)),
+  }
+}
+
+// Not answered in time: the spot goes back (to the next kid on the waitlist). Returns the events released.
+export function releaseUnconfirmed<S extends PlanState>(s: S, events: Ev[], now: number, noShows: number): [S, string[]] {
+  let next = s
+  const out: string[] = []
+  for (const e of events) {
+    if (limited(e) && next.going.includes(e.id) && !next.stillGoing.includes(e.id) && now >= confirmBy(e, noShows) && now < e.start.getTime()) {
+      next = { ...leave(next, e.id), released: [...next.released, e.id] }
+      out.push(e.id)
+    }
+  }
+  return [next, out]
+}
+
+// A spot opened: the next kid on the waitlist gets it automatically (in the demo, that's the teen).
+export function promote<S extends PlanState>(s: S, id: string): S {
+  if (!s.waitlist.includes(id)) return s
+  return { ...s, waitlist: s.waitlist.filter((x) => x !== id), going: [...s.going, id] }
+}
+
+// No-shows: said "I'm going" to a limited event that ended, never checked in. Only the kid ever sees this.
+export const noShows = (events: Ev[], going: string[], checkedIn: string[], now: number, sample = 0) =>
+  sample + events.filter((e) => limited(e) && going.includes(e.id) && !checkedIn.includes(e.id) && e.end.getTime() <= now).length
+
+// ---------- "New one posted" ----------
+// Categories the teen has checked into before (minus ones they switched off), at most one alert a week.
+export function pickNewPosted(events: Ev[], ctx: { now: number; triedCats: CategoryId[]; offCats: CategoryId[]; going: string[]; sent: { at: number; ref: string }[] }) {
+  const { now, triedCats, offCats, going, sent } = ctx
+  if (sent.some((n) => n.ref.startsWith('new:') && now - n.at < NEW_POSTED_EVERY_MS)) return null
+  const e = events.find((x) => x.category && triedCats.includes(x.category) && !offCats.includes(x.category) && x.start.getTime() > now
+    && !going.includes(x.id) && !sent.some((n) => n.ref === `new:${x.id}`))
+  return e ?? null
+}

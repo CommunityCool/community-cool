@@ -1264,3 +1264,27 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .pts-chip { padding: 0 9px; gap: 3px; font-size: 15px; }
 /* Computer side panel: "Cool" is the same solid lime as the header, never a gradient. */
 .dn-title .accent { background: none; color: var(--lime); -webkit-background-clip: initial; background-clip: initial; }
+
+/* ---------- Kid & parent batch (owner, Dec 2026). Compact, same look as the rest. ---------- */
+.rules-note { margin: 10px 0 0; }
+.ep-note { margin: 0; display: flex; gap: 6px; align-items: center; }
+.still-card { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface); border: 1px solid #c6ff3d55; }
+.still-card .row { display: flex; gap: 8px; }
+.other-maps { display: block; margin-top: 4px; font-size: 13px; }
+.photo.hidden-photo .photo-img { display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; text-align: center;
+  padding: 12px; color: var(--muted); font-size: 13px; background: var(--surface2); }
+.gs-ask .row, .gs-manual { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 4px; }
+.gs-remind > div p { margin: 0; }
+.gs-tip { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+.nc-main { margin-bottom: 8px; }
+.nc-kind { display: flex; gap: 8px; align-items: flex-start; flex: 1; }
+.nc-kind input { width: 20px; height: 20px; accent-color: var(--lime); flex: none; margin-top: 2px; }
+.nc-kind > span { display: flex; flex-direction: column; gap: 1px; }
+.nc-kind small { color: var(--muted); font-size: 12px; }
+.nc-cats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; }
+.wait-how { display: block; font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.sent-from { margin: -4px 0 8px; }
+.who-row { align-items: center; margin-bottom: 10px; }
+.who-row small { width: 100%; }
+.ev-age { color: var(--muted); font-size: 12px; }
+.chip.sm { min-height: 34px; padding: 4px 10px; font-size: 13px; gap: 4px; }

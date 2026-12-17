@@ -9,7 +9,6 @@ import type { DemoEvent } from '../events'
 import { celebrate } from '../celebrate'
 import { useNow } from '../useNow'
 import { Icon } from './Icon'
-import { prizesLeft } from '../eventExtras'
 import { endCheckIn, settleOne } from '../checkout'
 import { useEvents } from '../useEvents'
 
@@ -24,7 +23,7 @@ const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 
 
 type Result = ReturnType<typeof checkIn<DemoState>>
 
-// Apply a check-in. Points (and any first-arrival prize) lock in after rules.lockInMinutes.
+// Apply a check-in. Points lock in after rules.lockInMinutes.
 function finishCheckIn(id: string, make: (s: DemoState) => Result, extra?: (s: DemoState) => DemoState): Result | null {
   let result: Result | null = null
   updateDemo((s) => {
@@ -177,7 +176,6 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
   const events = useEvents()
   const c = demo.checkins[e.id]
   if (!c) return null
-  const reward = demo.eventRewards.find((r) => r.eventId === e.id)
   const place = placeById[e.placeId]
   const active = isActive(c, e, now)
   const mins = stayMinutes(c, e, now)
@@ -190,7 +188,6 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
   const lockLeft = lockInLeft(c, e, now)
   const waiting = (k: string) => !locked && (c.pending ?? []).some((p) => p.kind === k)
   const pts = (k: string) => (waiting(k) ? `+${(c.pending ?? []).filter((p) => p.kind === k).reduce((t, p) => t + p.asked, 0)} · locks in at ${rules.lockInMinutes} min` : `+${got(k)}`)
-  const prizeWaiting = !!e.firstPrize && (prizesLeft(e.firstPrize, demo.eventRewards, e.id) ?? 0) > 0
   const capped = earnedToday(demo, now) >= rules.dailyMax
   const secsLeftOnCode = 60 - Math.floor((now / 1000) % 60)
   // The parent's photo setting, shown on the check-in so the host can see it (never the name)
@@ -234,7 +231,7 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
           <Icon name="clock" size={24} />
           <div>
             <strong>Stay {rules.lockInMinutes} min to lock in your points</strong>
-            <span><b className="mono">{fmt(lockLeft * 60)}</b> to go · +{pendingPoints(c)} waiting{prizeWaiting ? ' · plus your prize code' : ''}</span>
+            <span><b className="mono">{fmt(lockLeft * 60)}</b> to go · +{pendingPoints(c)} waiting</span>
           </div>
         </div>
       )}
@@ -296,17 +293,8 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
       </ul>
       {capped && <p className="cap-note">You hit today’s max of {rules.dailyMax} pts. Come back tomorrow for more!</p>}
 
-      {reward && (
-        <div className="reward-card">
-          <Icon name="gift" size={26} />
-          <div>
-            <strong>You’re #{reward.place}! The first {e.firstPrize!.count} get a {reward.prize}.</strong>
-            <span>Show this code to the host: <b className="mono">{reward.code}</b></span>
-          </div>
-        </div>
-      )}
-      {!reward && e.firstPrize && prizesLeft(e.firstPrize, demo.eventRewards, e.id) === 0 && (
-        <p className="muted small">All {e.firstPrize.count} {e.firstPrize.prize}s for the first arrivals were given out.</p>
+      {e.prize && (
+        <p className="muted small"><Icon name="gift" size={14} /> {e.prize.item[0].toUpperCase() + e.prize.item.slice(1)} for everyone here: grab yours from the host.</p>
       )}
 
       <p className="muted small auto-note">

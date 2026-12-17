@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { activeLeagues, challengeTable, lastWeekTable, leagueOf, schoolsIn, weekFraction, resetsAt } from '../src/schoolChallenge.ts'
 import { boredPicks } from '../src/bored.ts'
 import { colors, frames, isUnlocked, styles, unlocksAtLevel, usableLook, lookFromNumber } from '../src/avatars.ts'
-import { canSend, nextAllowed, pickNudge, popularText, quietReason, roundupText, allOn, type SentNudge } from '../src/nudges.ts'
+import { canSend, nextAllowed, quietReason, allOn, type SentNudge } from '../src/nudges.ts'
 import { currentSeason, daysLeft, minutesOut, recapFor, recapOpen, seasonBadges, seasonPoints, seasonVisits, seasonWindow, trackStatus } from '../src/season.ts'
 import { leagues, schools, quietHours } from '../src/community/sun-prairie.ts'
 import type { LedgerEntry } from '../src/points.ts'
@@ -125,39 +125,16 @@ test('nudges: quiet during school hours and at night', () => {
   assert.equal(new Date(nextAllowed(at(2026, 12, 10, 10), quietHours)).getHours() * 60 + new Date(nextAllowed(at(2026, 12, 10, 10), quietHours)).getMinutes(), 15 * 60 + 30)
 })
 
-test('nudges: max 1 a day, parents can turn kinds off, reminders the teen asked for don’t use up the day', () => {
+test('notifications: only three kinds; parents can turn kinds off; "new one posted" at most once a week', () => {
   const now = at(2026, 12, 10, 16)
-  assert.deepEqual(canSend('popular', now, [], allOn, quietHours), { ok: true })
-  const sent: SentNudge[] = [{ kind: 'roundup', at: at(2026, 12, 10, 15, 40), ref: 'r' }]
-  assert.equal((canSend('streak', now, sent, allOn, quietHours) as { why: string }).why, 'daily')
-  assert.equal(canSend('streak', at(2026, 12, 11, 16), sent, allOn, quietHours).ok, true, 'next day is fine')
-  assert.equal(canSend('plans', now, sent, allOn, quietHours).ok, true)
-  assert.equal(canSend('plans', now, [{ kind: 'plans', at: now - 1000, ref: 'p' }], allOn, quietHours).ok, true)
-  assert.equal((canSend('popular', now, [], { ...allOn, popular: false }, quietHours) as { why: string }).why, 'off')
-  assert.equal((canSend('popular', at(2026, 12, 10, 11), [], allOn, quietHours) as { why: string }).why, 'school')
-})
-
-const e = (id: string, title: string, day: number, scene?: string) =>
-  ({ id, title, scene, start: new Date(at(2026, 12, day, 16)), end: new Date(at(2026, 12, day, 18)) })
-
-test('nudges: wording', () => {
-  assert.equal(popularText(e('x', 'Open Gym: Hoops Night', 11), 41).title, '40+ people are going to Open Gym: Hoops Night tomorrow')
-  const r = roundupText([e('a', 'Art Night', 8, 'paint'), e('b', 'Hoops', 9, 'basketball'), e('c', 'Bots', 9, 'robot'), e('d', 'Cooking', 10, 'cooking')], at(2026, 12, 7, 16))
-  assert.equal(r.title, '4 events near you this week: painting, basketball, robotics & more')
-})
-
-test('nudges: which one fits, never the same twice', () => {
-  const events = [e('pop', 'Robotics Night', 11, 'robot'), e('quiet', 'Zine Club', 11)]
-  const ctx = { now: THU, events, going: [], goingCount: (x: { id: string }) => (x.id === 'pop' ? 24 : 5), streak: { count: 2, thisWeekDone: false }, sent: [] as SentNudge[] }
-  const first = pickNudge(ctx)!
-  assert.equal(first.kind, 'streak', 'Thursday with the streak at risk: streak first')
-  const second = pickNudge({ ...ctx, sent: [{ kind: 'streak', at: THU, ref: first.ref }] })!
-  assert.equal(second.kind, 'popular')
-  assert.equal(second.eventId, 'pop')
-  assert.equal(pickNudge({ ...ctx, streak: { count: 2, thisWeekDone: true }, going: ['pop'] }), null)
-  assert.equal(pickNudge({ ...ctx, streak: { count: 2, thisWeekDone: true }, full: (x) => x.id === 'pop' }), null, 'never promotes a full event')
-  const monday = pickNudge({ ...ctx, now: at(2026, 12, 7, 16), events: [e('a', 'Art', 8, 'paint')], streak: { count: 0, thisWeekDone: false } })!
-  assert.equal(monday.kind, 'roundup')
+  assert.deepEqual(Object.keys(allOn).sort(), ['newPosted', 'reminders', 'stillGoing'])
+  assert.deepEqual(canSend('newPosted', now, [], allOn, quietHours), { ok: true })
+  const sent: SentNudge[] = [{ kind: 'newPosted', at: at(2026, 12, 6, 15, 40), ref: 'new:a' }]
+  assert.equal((canSend('newPosted', now, sent, allOn, quietHours) as { why: string }).why, 'weekly')
+  assert.equal(canSend('newPosted', at(2026, 12, 13, 16), sent, allOn, quietHours).ok, true, 'a week later is fine')
+  assert.equal(canSend('reminders', now, [{ kind: 'reminders', at: now - 1000, ref: 'x:hour' }], allOn, quietHours).ok, true, 'reminders are never capped')
+  assert.equal((canSend('reminders', now, [], { ...allOn, reminders: false }, quietHours) as { why: string }).why, 'off')
+  assert.equal((canSend('stillGoing', at(2026, 12, 10, 11), [], allOn, quietHours) as { why: string }).why, 'school')
 })
 
 // ---------- Seasons ----------

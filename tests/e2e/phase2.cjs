@@ -137,34 +137,36 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   ok((await p.textContent('.me-tab.on')) === 'Rewards', 'points chip opens Me → Rewards');
   await p.click('.me-tab:has-text("Settings")'); await p.waitForTimeout(200);
 
-  // Nudges: teen card + demo preview
-  await p.evaluate(() => document.querySelector('.nudge-card').scrollIntoView()); await p.waitForTimeout(200);
-  console.log('nudge status:', await p.textContent('.nc-status'));
+  // Notifications (owner, Dec 2026): one switch + three kinds, previews as phone-style banners
+  await p.evaluate(() => document.querySelector('#notif-settings').scrollIntoView()); await p.waitForTimeout(200);
+  ok(await p.$$eval('.nc-list li', l => l.length) === 3, 'exactly three kinds of notifications');
+  ok(!/Popular|Streak|Weekly/i.test(await p.textContent('.nc-list')), 'old nudge kinds are gone');
+  await p.click('.nc-main'); await p.waitForTimeout(200);
+  console.log('notif status:', await p.textContent('.nc-status'));
   await p.screenshot({ path: out + 'p2-nudges-teen.png' });
-  await p.click('.nc-list li:has-text("Popular") .btn'); await p.waitForTimeout(500);
-  console.log('preview notice:', await p.textContent('.notice-text strong'));
-  await p.screenshot({ path: out + 'p2-nudge-popular.png' });
-  await p.click('.notice-x');
-  await p.click('.nc-list li:has-text("Weekly") .btn'); await p.waitForTimeout(400);
-  console.log('roundup notice:', await p.textContent('.notice-text strong')); await p.click('.notice-x');
-  await p.click('.nc-list li:has-text("Streak") .btn'); await p.waitForTimeout(400);
-  console.log('streak notice:', await p.textContent('.notice-text strong')); await p.click('.notice-x');
+  for (const k of ['Reminders', 'Still going', 'New events']) {
+    await p.click(`.nc-list li:has-text("${k}") .btn`); await p.waitForTimeout(450);
+    console.log(k + ' preview:', await p.textContent('.notice-text strong')); await p.click('.notice-x'); await p.waitForTimeout(150);
+  }
 
-  // Parent turns off "Popular events"
+  // Parent turns off "New events"
   await as('Parent');
   await p.click('.consent'); await p.click('.approve .btn.primary'); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('.nudge-settings').scrollIntoView()); await p.waitForTimeout(200);
-  await p.click('.nudge-settings label:has-text("Popular events") input'); await p.waitForTimeout(200);
+  await p.click('.nudge-settings label:has-text("New events") input'); await p.waitForTimeout(200);
   await p.screenshot({ path: out + 'p2-nudges-parent.png' });
   await as('Teen'); await p.click('.tab:has-text("Me")'); await p.click('.me-tab:has-text("Settings")'); await p.waitForTimeout(300);
-  ok(/Turned off by your parent/.test(await p.textContent('.nc-list li:has-text("Popular")')), 'teen sees popular nudges turned off');
+  ok(/Turned off by your parent/.test(await p.textContent('.nc-list li:has-text("New events")')), 'teen sees "new events" turned off by parent');
 
   // Automatic nudges with a fake clock: after school on a Thursday → one nudge; during school → none
   const autoNudge = async (utcIso, label) => {
     const c = await b.newContext({ ...devices['iPhone 13'], timezoneId: 'America/Chicago' });
     const q = await c.newPage(); q.on('pageerror', e => errs.push(e.message));
     await q.clock.install({ time: new Date(utcIso) });
-    await q.goto(URL); await q.evaluate(() => { localStorage.clear(); localStorage.setItem('cc-auto-nudges', 'on') }); await q.reload();
+    await q.goto(URL); await q.evaluate(() => { localStorage.clear(); localStorage.setItem('cc-auto-nudges', 'on') }); await q.reload(); await q.waitForTimeout(500);
+    // been to open gym before + notifications on → a "new one posted" can come
+    await q.evaluate(() => { const k = 'community-cool-demo'; const s = JSON.parse(localStorage.getItem(k)); s.notif.on = true; s.notifAsked = true; s.ledger.push({ eventId: 'seed', at: Date.now() - 864e5 * 3, kind: 'demo', asked: 0, got: 0, past: true, category: 'open-gym' }); localStorage.setItem(k, JSON.stringify(s)) });
+    await q.reload();
     await q.clock.runFor(62000); await q.waitForTimeout(400);
     const n = await q.$('.notice') ? await q.textContent('.notice-text strong') : 'none';
     const sent = await q.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')).nudgesSent.length);
@@ -175,7 +177,7 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
     return { n, sent, after };
   };
   const after = await autoNudge('2026-12-10T22:05:00Z', 'Thu 4:05 PM');
-  ok(after.sent === 1 && after.after === 1, 'after school: exactly 1 nudge, no second one that day');
+  ok(after.sent === 1 && after.after === 1, 'after school: exactly 1 “new one posted”, no second one (weekly cap)');
   const school = await autoNudge('2026-12-10T16:00:00Z', 'Thu 10:00 AM');
   ok(school.sent === 0, 'school hours: no nudge');
   const night = await autoNudge('2026-12-11T03:30:00Z', 'Thu 9:30 PM');

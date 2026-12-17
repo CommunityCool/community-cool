@@ -32,17 +32,17 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 |---|---|
 | "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner (tap its **X** to hide it for the rest of the demo; **Reset demo** brings it back). |
 | "Before a teen can use it, a parent says yes." | **Parent view** on the banner (or **Viewing as → Parent** if you hid it) → tick **I'm Jordan's parent** → **Approve**. |
-| "Parents choose how their child can appear in photos." | Under Jordan, pick **No photos**. |
+| "Parents choose how their child can appear in photos." | Under Jordan, pick **Photos from behind only**. |
 | "And they can get a check-out alert." | Tick **Alert me when Jordan checks out**. |
 | "Now back to the teen." | **Viewing as → Teen** → **Explore**. Tap the pink **Discover** button and swipe up through a few events, like the video apps teens already use. |
 | "Every kind of event has its own look, so you can tell them apart at a glance." | Back on **Explore**, point at the small squares in the list: a court for open gym, a blueprint grid for workshops, trail-map lines for parks, a book cover for the library, paint for art, a scoreboard for games. Each shows its icon and a word like **HOOPS** or **ROBOTICS**. No stock photos: the only real photos are the host's photos *from* the event. |
-| "One tap says 'I'm going', and we remind them." | On any upcoming event tap **I'm going** → the sheet shows the 1-hour reminder and **Add to calendar**. Tap **Demo: show the reminder now** → a sample phone notification drops in; tap it to open the event. |
+| "One tap says 'I'm going', and we remind them." | On any upcoming event tap **I'm going** → the first time, a friendly **Want a reminder before events?** prompt; tap **Turn on notifications** → reminders the evening before and 1 hour before, plus **Add to calendar**. (Tap **Not now** instead to show the **Remind me day of** buttons.) |
 | "Only numbers, never names. No comments, no messages." | Point at **23 checked in / 41 going** and the safety notes on the page. |
 | "They really have to be there. And we're upfront about location." | **Check in** tab → **Hoops Night → Check in** → the **We only check your location when you tap Check in** screen → **OK, check my location** → **Checked in!** (If you tapped I'm going on Hoops first, a **+10 follow-through bonus** is added.) |
 | "No drive-by points: you have to stay 10 minutes." | Point at **Stay 10 min to lock in your points** and its countdown: **+50 waiting**, nothing paid yet. |
-| "The host's screen will show 'No photos please'." | Point at the blue **No photos please** badge. |
+| "The host's screen shows who asked for photos from behind only." | Point at the **Photos from behind only** note. |
 | "Staying longer earns more." | Tap **Demo: skip ahead 15 min** → the **+50 locks in** (plus the first stay bonus). Tap it twice more → **+30** stay bonus in all. |
-| "Hosts can reward the first arrivals." | After the points lock in: **You're #24! The first 25 get a free sports drink** and its code. |
+| "If a host offers a prize, there's one for everyone who checks in." | On **Teen Video Game Tournament**: **Prize for everyone who checks in: arcade token pack**. It's full, so the button says **Join waitlist**; tap it, then **Demo: someone gives their spot back**. |
 | "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25 locked in** (before 10 min it says **+25 added · locks in at 10 min**). |
 | "Checked out by accident? Just check in again." | Tap **Check out** → **Done**: the button now says **Checked out · see points**; tap **Check in again** on the event page. Points already locked in stay; nothing is given twice. |
 | "Feels like a real iPhone app." | Swipe any bottom sheet down by its gray handle to close it. |
@@ -63,7 +63,7 @@ What they care about: **student safety, privacy, parent control, and fit with sc
    - Photo settings for each child.
    - **Mia (4th grade), chaperone mode:** tap **Check in with Mia** at **Family Build Hour**. Points go to Mia,
      and teen-only events don't appear for her.
-2. **Photo removal.** **Photos** tab → **Ask to remove** → pick a reason → **Hide it now and send**.
+2. **Photo reports.** Open any event with host photos → **Report** under a photo → it's hidden right away ("Hidden while the Community Cool team reviews it").
    "It disappears for everyone right away."
 3. **Host rules.** As **Host**, **My events → Post photo**: "Shoot wide. No faces." Captions come from a list,
    so nobody can be named. Three required ticks.
@@ -119,7 +119,7 @@ What they care about: **foot traffic from local teens, and their brand next to s
 3. **Limited spots.** Explore shows **12 spots left** (Intro to Robotics), **1 spot left** (Teen Cooking) and **Full**
    (Video Game Tournament: its I'm going button is greyed out).
 4. **Photos.** **Host → Post photo**: wide shots, hands and the activity only; **Blur faces & post** shows the
-   automatic face-blur step. **Parent → Photos → Remove this photo**: hidden in one tap, the reason is optional.
+   automatic face-blur step. **Report** under any photo on an event page (teens and parents): hidden in one tap.
 
 ## Phase 2 add-ons: the social energy (about 1 minute each, any audience)
 
@@ -143,7 +143,7 @@ What they care about: **foot traffic from local teens, and their brand next to s
 
 **Nudges** (sample notifications)
 1. **Me → Settings** → **Notifications**: the rules are on screen (never during school, never after 9 PM, max 1 a day).
-2. Tap **Demo: show** on **Popular events**, **Weekly roundup** and **Streak reminders** to show each one.
+2. Switch **Notifications** on, then tap **Demo: show** on **Reminders**, **“Still going?” checks** and **New events** to show each one.
 3. **Viewing as → Parent** → under Jordan, **Notifications Jordan can get**: untick one, switch back to Teen, and it
    says "Turned off by your parent".
 
@@ -178,7 +178,7 @@ What they care about: **foot traffic from local teens, and their brand next to s
 - **"Do kids get in trouble for not showing up?"** No. Saying "I'm going" costs nothing; following through earns +10.
 - **"What about faces in photos?"** Hosts post wide shots, hands and the activity only. Every photo has faces
   blurred automatically before posting (in the demo this step is shown; a real app needs a face-detection tool),
-  and any parent can remove a photo in one tap.
+  and anyone (teen or parent) can report a photo; it's hidden in one tap while the team reviews it.
 - **"Can kids message each other?"** No. There is no chat, comments or DMs, on purpose.
 - **"What would a real launch need?"**
   - Real accounts with verified parental consent, plus a legal and privacy review (including COPPA).

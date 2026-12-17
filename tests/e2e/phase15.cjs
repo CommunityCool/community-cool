@@ -15,12 +15,12 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('list spots:', await p.$$eval('.ev-spots', x => x.map(s => s.textContent)));
   await p.click('.ev-row:has-text("Video Game")'); await p.waitForTimeout(500);
   console.log('full event button:', await p.textContent('.ep-actions .btn.big'), '| disabled:', await p.$eval('.ep-actions .btn.big', b => b.disabled));
-  console.log('extras:', await p.textContent('.ev-extras'));
+  console.log('extras:', await p.textContent('.ev-extras', { timeout: 2000 }).catch(() => 'none'));
   await p.goBack(); await p.waitForTimeout(400);
 
   // I'm going → follow-through wording (one normal line) + 🤩 reaction
   await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(500);
-  console.log('hoops extras:', await p.textContent('.ev-extras'));
+  console.log('hoops extras (no limit, so no prize):', await p.textContent('.ev-extras', { timeout: 1000 }).catch(() => 'none'));
   console.log('reactions:', await p.$$eval('.ep-reacts button, .reactions button', x => x.map(b => b.textContent.trim()).slice(0, 4)));
   await p.click('.ep-actions .btn.big:has-text("I’m going")'); await p.waitForTimeout(500);
   console.log('going sheet:', (await p.textContent('.gs-follow')).trim());
@@ -35,12 +35,12 @@ const out = '/home/user/community-cool/screenshots/';
   await p.click('.ci-primer .btn.primary'); await p.waitForTimeout(1600);
   console.log('lock card:', await p.textContent('.lock-card'));
   console.log('receipt (waiting):', (await p.$$eval('.receipt li', l => l.map(x => x.textContent))).join(' | '));
-  console.log('prize before 10 min:', !!(await p.$('.reward-card')), '| wallet', await p.textContent('.pts-chip'));
+  console.log('wallet before 10 min:', await p.textContent('.pts-chip'));
   await p.screenshot({ path: out + 'p15-lock-countdown.png' });
   await p.click('.ci-sheet .demo-btn:has-text("skip ahead")'); await p.waitForTimeout(2500);
   console.log('lock card after skip:', !!(await p.$('.lock-card')));
   console.log('receipt (locked):', (await p.$$eval('.receipt li', l => l.map(x => x.textContent))).join(' | '));
-  console.log('prize:', await p.textContent('.reward-card'));
+  console.log('no first-X prize card (prizes are for everyone now):', !(await p.$('.reward-card')));
   console.log('auto note:', await p.textContent('.auto-note'));
   await p.screenshot({ path: out + 'p15-checked-in.png' });
   if (await p.$('.levelup')) await p.click('.lu-card .btn');
@@ -93,12 +93,12 @@ const out = '/home/user/community-cool/screenshots/';
   await p.evaluate(() => document.querySelector('.left-alerts').scrollIntoView()); await p.waitForTimeout(200);
   await p.screenshot({ path: out + 'p15-parent-alerts.png' });
 
-  // parent: one-tap photo removal
-  await p.click('.tab:has-text("Photos")'); await p.waitForTimeout(400);
-  await p.click('.pp-photo .linkish >> nth=0'); await p.waitForTimeout(300);
-  console.log('hidden right away:', await p.$$eval('.pp-photo.hidden', x => x.length), '| sheet:', await p.textContent('.rm-sheet h2'));
+  // parent: one-tap Report on the event page (no Photos tab any more)
+  await p.evaluate(() => { location.hash = 'event-hoops-night' }); await p.waitForTimeout(500);
+  await p.click('.photos .rm-one >> nth=0'); await p.waitForTimeout(300);
+  console.log('hidden right away:', await p.$$eval('.hidden-photo', x => x.length));
   await p.screenshot({ path: out + 'p15-one-tap-remove.png' });
-  await p.click('.rm-sheet .btn.ghost');
+  await p.click('.event-page .back'); await p.waitForTimeout(300);
 
   // host: blur step
   await as('Host');
@@ -110,7 +110,6 @@ const out = '/home/user/community-cool/screenshots/';
   await p.screenshot({ path: out + 'p15-blurring.png' });
   await p.waitForTimeout(1600);
   console.log('Me prizes (teen):'); await as('Teen'); await p.click('.tab:has-text("Me")'); await p.click('.me-tab:has-text("Rewards")'); await p.waitForTimeout(300);
-  console.log(await p.$$eval('.activity li', l => l.map(x => x.textContent).filter(t => /sports drink/.test(t))));
   // Event end → automatic check-out (fast-forward the page's clock past the end)
   const q = await b.newPage(phone()); q.on('pageerror', e => errs.push(e.message));
   await q.clock.install();

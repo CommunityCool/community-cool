@@ -5,6 +5,7 @@ import { placeById } from '../data/places'
 import { prizeById } from '../data/prizes'
 import type { LedgerEntry } from '../points'
 import { Icon } from './Icon'
+import { useBackStep } from '../useBackStep'
 
 export const kindLabel = { base: 'Checked in', stay: 'Stay bonus', code: 'Host code', follow: 'Follow-through bonus', demo: 'Demo boost' } as const
 const reasons = ['Points are missing', 'Wrong event or place', 'My stay bonus stopped early', 'Host code didn’t count', 'Something else']
@@ -17,6 +18,7 @@ type Row = { key: string; at: number; pts: number; label: string; what: string; 
 export function PointsHistory({ onClose }: { onClose: () => void }) {
   const demo = useDemo()
   const events = useEvents()
+  const back = useBackStep(onClose) // ← and the phone's swipe-back both close it
   const [asking, setAsking] = useState<string | null>(null) // row key, or 'general'
   const [reason, setReason] = useState<string | null>(null)
 
@@ -53,7 +55,7 @@ export function PointsHistory({ onClose }: { onClose: () => void }) {
   return (
     <div className="event-page history" role="dialog" aria-modal="true" aria-label="Points history">
       <div className="hist-top">
-        <button className="back static" onClick={onClose} aria-label="Back"><Icon name="back" /></button>
+        <button className="back static" onClick={back} aria-label="Back"><Icon name="back" /></button>
         <h1>Points history</h1>
       </div>
       <div className="hist-sum">

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { categoryById } from '../data/categories'
 import { placeById } from '../data/places'
 import { hostById } from '../data/hosts'
@@ -11,10 +11,17 @@ import { EventExtras, useSpots } from '../components/EventExtras'
 import { PhotoArt } from '../components/PhotoArt'
 import { Icon } from '../components/Icon'
 import { isHidden, gradesAllow, NO_REASON, requestRemoval } from '../family'
+import { reviewedBy } from '../family'
 import { kids } from '../data/family'
 import { checkInMia } from '../chaperone'
 import { goingCount, hereNow } from '../counts'
-import { showGoingSheet, toggleGoing as toggleGoingFor } from '../going'
+import { cantMakeIt, showGoingSheet, spotOpens, stillGoingYes, toggleGoing as toggleGoingFor } from '../going'
+import { confirmBy, limited, needsStillGoing, NO_SHOW_LIMIT } from '../plans'
+import { missedCount } from '../useNudges'
+import { useEvents } from '../useEvents'
+import { showNotice } from '../notice'
+import { stillGoingNotice } from '../useNudges'
+import { directionsFor } from '../directions'
 
 // Positive reactions only. There is no "dislike" anywhere in the app.
 const eventReactions = [
@@ -65,12 +72,17 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
   const imGoing = demo.going.includes(e.id)
   const going = goingCount(e, demo)
   const allPhotos = allPhotosFor(e, live, demo.hostPhotos)
-  const photos = allPhotos.filter((ph) => !isHidden(demo, ph.id))
-  const hiddenCount = allPhotos.length - photos.length
+  const photos = allPhotos
   const isTeen = demo.role === 'teen'
   const mia = kids[1]
-  const mapsUrl = 'https://www.google.com/maps/search/?api=1&query=' +
-    encodeURIComponent(`${place.name}, ${place.address}, ${currentCommunity.name}, ${currentCommunity.state}`)
+  const dir = directionsFor(place, `${place.address}, ${currentCommunity.name}, ${currentCommunity.state}`)
+  const [otherMaps, setOtherMaps] = useState(false)
+  const events = useEvents()
+  const missed = missedCount(demo, events)
+  const [preview, setPreview] = useState(false) // demo: preview the "Still going?" check
+  const by = confirmBy(e, missed)
+  const showCheck = imGoing && limited(e) && !demo.stillGoing.includes(e.id) && (preview || needsStillGoing(e, demo, now.getTime(), missed))
+  const onWaitlist = demo.waitlist.includes(e.id)
 
   const spots = useSpots(e)
   const toggleGoing = () => toggleGoingFor(e.id, spots.full)
@@ -108,10 +120,28 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
             {demo.checkins[e.id] && (
               <button className="btn big going-on" onClick={() => onCheckIn()}><Icon name="check" /> {demo.checkins[e.id].endedAt != null ? 'Checked out' : 'Checked in'} · see points</button>
             )}
-            <button className={'btn big ' + (imGoing ? 'going-on' : live || spots.full ? 'ghost' : 'primary')} aria-pressed={imGoing} onClick={toggleGoing}
-              disabled={spots.full && !imGoing}>
-              {imGoing ? <><Icon name="check" /> You’re going</> : spots.full ? 'Full · no spots left' : 'I’m going'}
+            <button className={'btn big ' + (imGoing ? 'going-on' : live || spots.full ? 'ghost' : 'primary')} aria-pressed={imGoing || onWaitlist} onClick={toggleGoing}
+              disabled={spots.full && live && !imGoing}>
+              {imGoing ? <><Icon name="check" /> You’re going</> : onWaitlist ? <><Icon name="check" /> On the waitlist · Leave</> : spots.full ? (live ? 'Full · no spots left' : 'Join waitlist') : 'I’m going'}
             </button>
+            {onWaitlist && <p className="muted small ep-note">If a spot opens, it’s yours automatically and we’ll let you know.</p>}
+            {onWaitlist && <button className="btn demo-btn" onClick={() => spotOpens(e.id, e.title)}>Demo: someone gives their spot back</button>}
+            {!imGoing && !onWaitlist && demo.released.includes(e.id) && <p className="muted small ep-note">You gave your spot back, so it went to the next kid on the waitlist.</p>}
+            {showCheck && (
+              <div className="still-card" role="group" aria-label="Still going?">
+                <strong>Still going?</strong>
+                <span className="muted small">Answer by {new Date(by).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}{missed < NO_SHOW_LIMIT ? '' : ' (a day ahead)'}, or your spot goes to someone on the waitlist.</span>
+                {missed >= NO_SHOW_LIMIT && <span className="muted small">You missed {missed} events you said you’d go to, so we ask a bit earlier now. Only you see this.</span>}
+                <div className="row">
+                  <button className="btn primary sm" onClick={() => { stillGoingYes(e.id); setPreview(false) }}>Yes, I’m going</button>
+                  <button className="btn ghost sm" onClick={() => { cantMakeIt(e.id); setPreview(false) }}>Can’t make it</button>
+                </div>
+              </div>
+            )}
+            {imGoing && limited(e) && demo.stillGoing.includes(e.id) && <p className="muted small ep-note"><Icon name="check" size={14} /> You confirmed. See you there!</p>}
+            {imGoing && limited(e) && !live && !showCheck && !demo.stillGoing.includes(e.id) && (
+              <button className="btn demo-btn" onClick={() => { setPreview(true); showNotice(stillGoingNotice(e, by)) }}>Demo: preview the “Still going?” check</button>
+            )}
             {imGoing && !live && (
               <button className="btn ghost cal-link" onClick={() => showGoingSheet(e.id)}>
                 <Icon name="bell" size={18} /> Reminder set · Add to calendar
@@ -131,7 +161,9 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
 
         <ul className="facts">
           <li><Icon name="calendar" size={20} /><div><strong>{e.start.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</strong><span>{timeRange(e)}</span></div></li>
-          <li><Icon name="pin" size={20} /><div><strong>{place.name}</strong><span>{place.address}, {currentCommunity.name} · <a href={mapsUrl} target="_blank" rel="noopener">Directions</a></span></div></li>
+          <li><Icon name="pin" size={20} /><div><strong>{place.name}</strong><span>{place.address}, {currentCommunity.name} · <a href={dir.main} target={dir.newTab ? '_blank' : undefined} rel="noopener">Directions</a>
+            {' · '}<button className="linkish" aria-expanded={otherMaps} onClick={() => setOtherMaps((v) => !v)}>Other apps</button></span>
+            {otherMaps && <span className="other-maps"><a href={dir.google} target="_blank" rel="noopener">Google Maps</a> · <a href={dir.waze} target="_blank" rel="noopener">Waze</a></span>}</div></li>
           <li><Icon name="users" size={20} /><div><strong>{e.grades}</strong><span>Free · open to the public</span></div></li>
           <li><Icon name="user" size={20} /><div><strong>Hosted by {host.name}</strong>
             <span className="approved"><Icon name="shield" size={14} /> Approved by {approver?.name}</span></div></li>
@@ -141,17 +173,21 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         <p className="ep-blurb">{e.blurb}</p>
 
         <h2 className="ep-h2">Photos from the host</h2>
-        <p className="fine">Only approved hosts post photos. Wide shots, hands and the activity only, never close-ups. Faces are blurred automatically before posting. No one is ever named or tagged.</p>
-        {hiddenCount > 0 && <p className="fine"><Icon name="lock" size={14} /> {hiddenCount} photo{hiddenCount > 1 ? 's' : ''} hidden after a parent asked.</p>}
+        <p className="fine">Only approved hosts post photos. Every face is blurred or covered with an emoji before it posts. No one is ever named or tagged. See something wrong? Tap Report.</p>
         <div className="photos">
-          {photos.map((ph) => (
+          {photos.map((ph) => isHidden(demo, ph.id) ? (
+            <figure key={ph.id} className="photo hidden-photo">
+              <div className="photo-img"><Icon name="lock" size={22} /><span>Hidden while the Community Cool team reviews it.</span></div>
+              <figcaption><span>{reviewedBy}</span></figcaption>
+            </figure>
+          ) : (
             <figure key={ph.id} className="photo">
               <div className="photo-img"><PhotoArt s={ph.scene} v={ph.variant} /><span className="blur-badge"><Icon name="shield" size={12} /> Faces blurred</span></div>
               <figcaption><strong>{ph.caption}</strong><span>{host.name} · {ph.when}</span></figcaption>
               <Reactions id={ph.id} options={photoReactions} />
-              {demo.role === 'parent' && (
+              {(isTeen || demo.role === 'parent') && (
                 <button className="linkish small rm-one" onClick={() => updateDemo((s) => requestRemoval(s, ph.id, e.id, NO_REASON, Date.now()))}>
-                  <Icon name="x" size={14} /> Remove this photo
+                  <Icon name="flag" size={14} /> Report
                 </button>
               )}
             </figure>

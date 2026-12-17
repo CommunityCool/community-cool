@@ -4,7 +4,7 @@ export type Role = 'teen' | 'parent' | 'host' | 'approver'
 
 export type TabId =
   | 'explore' | 'map' | 'checkin' | 'store' | 'me'
-  | 'kids' | 'events' | 'photos'
+  | 'kids' | 'events'
   | 'my-events' | 'submit' | 'code'
   | 'queue' | 'reports'
 
@@ -28,7 +28,6 @@ export const tabsByRole: Record<Role, Tab[]> = {
   parent: [
     { id: 'kids', label: 'My kids', icon: 'users', comingIn: 'Step 8' },
     { id: 'events', label: 'Events', icon: 'compass', comingIn: 'Step 8' },
-    { id: 'photos', label: 'Photos', icon: 'image', comingIn: 'Step 8' },
   ],
   host: [
     { id: 'my-events', label: 'My events', icon: 'calendar', comingIn: 'Step 9' },

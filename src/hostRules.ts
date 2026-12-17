@@ -42,9 +42,8 @@ export function approverFor(c: Community, category: CategoryId) {
 export function photoAsks(eventId: string, teenHere: boolean, teenSetting: string) {
   let h = 5
   for (const ch of eventId) h = (h * 31 + ch.charCodeAt(0)) % 997
-  const none = 1 + (h % 3) + (teenHere && teenSetting === 'none' ? 1 : 0)
-  const back = h % 2 + (teenHere && teenSetting === 'back' ? 1 : 0)
-  return { none, back }
+  const back = 1 + (h % 2) + (teenHere && teenSetting === 'back' ? 1 : 0)
+  return { back }
 }
 
 export type Submission = {
@@ -60,7 +59,7 @@ export type Submission = {
   day: number // days from the day it was sent
   start: string // "HH:MM"
   end: string
-  grades: string
+  grades: import('./ages').AgeTag
   blurb: string
   approverId: string
   status: 'pending' | 'approved' | 'rejected'

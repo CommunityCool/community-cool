@@ -32,12 +32,12 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
     const c0 = await center(p);
     if (!standalone) await p.screenshot({ path: out + 'brand-splash.png', timeout: 5000 }).catch(() => console.log('(splash screenshot skipped)'));
     ok(c0 && Math.abs(c0.dx) <= 0.5 && Math.abs(c0.dy) <= 0.5 && Math.round(c0.w) === 96, `${label}: icon is 96px and exactly centered (${JSON.stringify(c0)})`);
-    const c1 = await p.evaluate(() => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 600; }); const r = document.querySelector('#splash svg').getBoundingClientRect();
+    const c1 = await p.evaluate(() => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 1100; }); const r = document.querySelector('#splash svg').getBoundingClientRect();
       const v = { dx: r.left + r.width / 2 - innerWidth / 2, dy: r.top + r.height / 2 - innerHeight / 2, w: Math.round(r.width) }; document.getAnimations().forEach((a) => a.play()); return v; });
     ok(Math.abs(c1.dx) <= 0.5 && Math.abs(c1.dy) <= 0.5 && c1.w > 96, `${label}: zoom grows from the center (${JSON.stringify(c1)})`);
     await p.waitForSelector('#splash', { state: 'detached', timeout: 2000 });
     const took = Date.now() - t0;
-    ok(took < 1600, `${label}: gone in ${took} ms (animation 800 ms + page start)`);
+    ok(took < 2100, `${label}: gone in ${took} ms (animation 1300 ms + page start)`);
     ok(!!(await p.$('.topbar .logo')), `${label}: Explore is showing underneath`);
     await p.reload(); await p.waitForTimeout(150);
     ok(!(await p.$('#splash:not([hidden])')), `${label}: not shown again in the same session (reload)`);
@@ -52,8 +52,8 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
     await p.goto(URL, { waitUntil: 'commit' }); await p.waitForSelector('#splash:not([hidden])');
     const frames = await p.evaluate(() => { const s = document.querySelector('#splash svg'); const a = s.getAnimations()[0]; const o = document.getElementById('splash').getAnimations()[0];
       const at = (t) => { a.pause(); o.pause(); a.currentTime = t; o.currentTime = t; const m = new DOMMatrix(getComputedStyle(s).transform); return [Math.round(m.a * 100) / 100, Math.round(getComputedStyle(document.getElementById('splash')).opacity * 100) / 100]; };
-      return { d: a.effect.getTiming().duration, f: [0, 300, 450, 800].map(at) }; });
-    ok(frames.d < 1000 && JSON.stringify(frames.f) === '[[1,1],[1,1],[0.85,1],[15,0]]', 'hold 300 ms → 85% at 450 ms → 15x and faded at 800 ms: ' + JSON.stringify(frames));
+      return { d: a.effect.getTiming().duration, f: [0, 800, 950, 1300].map(at) }; });
+    ok(frames.d === 1300 && JSON.stringify(frames.f) === '[[1,1],[1,1],[0.85,1],[15,0]]', 'hold 800 ms → 85% at 950 ms → 15x and faded at 1300 ms: ' + JSON.stringify(frames));
     await ctx.close();
   }
   // 3) Tap to skip

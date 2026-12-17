@@ -28,16 +28,16 @@
     <style>
       /* Opening pop (see "Brand" in CLAUDE.md): the icon on near-black, centered, then it zooms out of the way. */
       #splash { position: fixed; inset: 0; z-index: 2147483647; display: grid; place-items: center; background: #0b0b12;
-        animation: splash-out 0.8s linear forwards; }
+        animation: splash-out 1.3s linear forwards; }
       #splash[hidden] { display: none; }
       #splash svg { width: 96px; height: 96px; border-radius: 22px; transform-origin: center;
-        animation: splash-pop 0.8s forwards; }
+        animation: splash-pop 1.3s forwards; }
       @keyframes splash-pop {
-        0%, 37.5% { transform: scale(1); animation-timing-function: ease-in-out; }
-        56.25% { transform: scale(0.85); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+        0%, 61.54% { transform: scale(1); animation-timing-function: ease-in-out; }
+        73.08% { transform: scale(0.85); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
         100% { transform: scale(15); }
       }
-      @keyframes splash-out { 0%, 56.25% { opacity: 1; } 100% { opacity: 0; } }
+      @keyframes splash-out { 0%, 73.08% { opacity: 1; } 100% { opacity: 0; } }
       #splash.skip, #splash.skip svg { animation: splash-fade 0.15s linear forwards; }
       @keyframes splash-fade { to { opacity: 0; } }
       @media (prefers-reduced-motion: reduce) {
@@ -62,7 +62,7 @@
         el.hidden = false
         var done = function () { if (el.parentNode) el.remove() }
         el.addEventListener('animationend', function (ev) { if (ev.target === el) done() })
-        setTimeout(done, 1000) // safety net: never longer than 1 s
+        setTimeout(done, 1500) // safety net: never longer than 1.5 s
         el.addEventListener('pointerdown', function () { el.classList.add('skip'); setTimeout(done, 160) }) // tap to skip
       })()
     </script>

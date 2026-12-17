@@ -4,7 +4,8 @@
 import type { CategoryId } from './categories'
 import type { SceneId } from '../scenes'
 import type { CoverStyle, Game } from '../covers'
-import type { FirstPrize } from '../eventExtras'
+import type { EventPrize } from '../eventExtras'
+import type { AgeTag } from '../ages'
 
 export type EventSeed = {
   id: string
@@ -19,19 +20,19 @@ export type EventSeed = {
   approverId: string // which org approved it (see community file)
   // when: either "live" (happening right now in every demo) or a day + times
   when: { live: true; minutesIn: number; minutesLeft: number } | { day: number; start: string; end: string }
-  grades: string
+  grades: AgeTag // who it's for (one age tag per event)
   blurb: string
   going: number // sample "planning to go" count
   checkedIn: number // sample "checked in" count (only for live events)
   capacity?: number // optional attendee limit: shows "12 spots left" / "Full"
-  firstPrize?: FirstPrize // optional: "first X to check in get a prize"
+  prize?: EventPrize // optional: a prize for every kid who checks in (needs a limit; count covers it, see eventExtras)
 }
 
 export const eventSeeds: EventSeed[] = [
-  { id: 'hoops-night', firstPrize: { count: 25, prize: 'free sports drink', claimed: 23 }, scene: 'basketball', title: 'Open Gym: Hoops Night', category: 'open-gym', placeId: 'east-high', hostId: 'dana', approverId: 'parks',
+  { id: 'hoops-night', scene: 'basketball', title: 'Open Gym: Hoops Night', category: 'open-gym', placeId: 'east-high', hostId: 'dana', approverId: 'parks',
     when: { live: true, minutesIn: 35, minutesLeft: 100 }, grades: 'Grades 6–12', going: 41, checkedIn: 23,
     blurb: 'Pickup basketball, all skill levels. Teams get mixed up every game. Bring water and gym shoes.' },
-  { id: 'sticker-lab', capacity: 20, firstPrize: { count: 10, prize: 'sticker sheet', claimed: 10 }, scene: 'stickers', title: 'Teen Sticker Design Lab', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+  { id: 'sticker-lab', capacity: 20, prize: { item: 'sticker sheet', count: 20 }, scene: 'stickers', title: 'Teen Sticker Design Lab', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
     when: { live: true, minutesIn: 20, minutesLeft: 95 }, grades: 'Grades 6–12', going: 18, checkedIn: 11,
     blurb: 'Design your own stickers and print them on the library’s cutter. All supplies provided.' },
   { id: 'family-build', scene: 'blocks', title: 'Family Build Hour', category: 'museum', placeId: 'museum', hostId: 'museum', approverId: 'museum',
@@ -40,14 +41,14 @@ export const eventSeeds: EventSeed[] = [
   { id: 'girls-bball', scene: 'basketball', game: { team: 'east', vs: 'Verona', home: true, sport: 'Girls basketball' }, title: 'Cardinals Girls Basketball: Home Game', category: 'sports', placeId: 'east-high', hostId: 'spasd-athletics', approverId: 'district',
     when: { day: 0, start: '19:15', end: '21:00' }, grades: 'All ages', going: 96, checkedIn: 0,
     blurb: 'Come cheer on the Cardinals. Student section wears red!' },
-  { id: 'game-tourney', capacity: 32, firstPrize: { count: 20, prize: 'Pixel Plaza Arcade token pack (sample sponsor)', claimed: 0 }, scene: 'controller', title: 'Teen Video Game Tournament', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+  { id: 'game-tourney', capacity: 32, prize: { item: 'arcade token pack', count: 32, sponsor: 'Pixel Plaza Arcade' }, scene: 'controller', title: 'Teen Video Game Tournament', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
     when: { day: 1, start: '16:00', end: '18:00' }, grades: 'Grades 6–12', going: 32, checkedIn: 0,
     blurb: 'Bracket-style racing game tournament on the big screen. Snacks provided.' },
   { id: 'volley-open', scene: 'volleyball', title: 'Open Gym: Volleyball', category: 'open-gym', placeId: 'west-high', hostId: 'parks', approverId: 'parks',
     when: { day: 1, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 22, checkedIn: 0,
     blurb: 'Drop-in volleyball. Nets up, balls provided. Beginners welcome.' },
   { id: 'robotics', capacity: 27, scene: 'robot', title: 'Intro to Robotics Workshop', category: 'workshop', placeId: 'west-high', hostId: 'lee', approverId: 'commed',
-    when: { day: 2, start: '16:30', end: '18:00' }, grades: 'Grades 6–9', going: 15, checkedIn: 0,
+    when: { day: 2, start: '16:30', end: '18:00' }, grades: 'Grades 6–8', going: 15, checkedIn: 0,
     blurb: 'Build and code a small robot to run a maze. No experience needed.' },
   { id: 'scavenger', scene: 'trail', title: 'Sheehan Park Trail Scavenger Hunt', category: 'park', placeId: 'sheehan', hostId: 'parks', approverId: 'parks',
     when: { day: 3, start: '13:00', end: '15:00' }, grades: 'All ages', going: 27, checkedIn: 0,
@@ -65,10 +66,10 @@ export const eventSeeds: EventSeed[] = [
     when: { day: 5, start: '19:00', end: '21:00' }, grades: 'All ages', going: 118, checkedIn: 0,
     blurb: 'Big home game. Student section theme will be posted by the host.' },
   { id: 'first-aid', scene: 'first-aid', title: 'Babysitting & First Aid Basics', category: 'workshop', placeId: 'east-high', hostId: 'lee', approverId: 'commed',
-    when: { day: 6, start: '09:00', end: '12:00' }, grades: 'Ages 11–15', going: 12, checkedIn: 0,
+    when: { day: 6, start: '09:00', end: '12:00' }, grades: 'Grades 6–12', going: 12, checkedIn: 0,
     blurb: 'Learn the basics of caring for younger kids and simple first aid. Certificate included.' },
-  { id: 'book-pizza', firstPrize: { count: 15, prize: 'free slice from Prairie Slice Pizza (sample sponsor)', claimed: 0 }, scene: 'books-pizza', title: 'Book Club + Pizza Night', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
-    when: { day: 7, start: '17:30', end: '19:00' }, grades: 'Grades 7–12', going: 14, checkedIn: 0,
+  { id: 'book-pizza', capacity: 20, prize: { item: 'free slice of pizza', count: 20, sponsor: 'Prairie Slice Pizza' }, scene: 'books-pizza', title: 'Book Club + Pizza Night', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+    when: { day: 7, start: '17:30', end: '19:00' }, grades: 'Grades 6–12', going: 14, checkedIn: 0,
     blurb: 'Talk about this month’s pick (or just come for pizza and pick next month’s book).' },
   { id: 'futsal', scene: 'soccer', title: 'Open Gym: Futsal', category: 'open-gym', placeId: 'west-high', hostId: 'dana', approverId: 'parks',
     when: { day: 8, start: '18:00', end: '20:00' }, grades: 'Grades 6–12', going: 29, checkedIn: 0,
@@ -77,7 +78,7 @@ export const eventSeeds: EventSeed[] = [
     when: { day: 8, start: '17:00', end: '19:30' }, grades: 'All ages', going: 37, checkedIn: 0,
     blurb: 'Two JV games back to back. Free entry for students.' },
   { id: 'cooking', scene: 'cooking', title: 'Cooking Class: Easy Dinners', category: 'workshop', placeId: 'east-high', hostId: 'lee', approverId: 'commed',
-    when: { day: 9, start: '16:00', end: '17:30' }, grades: 'Grades 7–12', going: 16, checkedIn: 0,
+    when: { day: 9, start: '16:00', end: '17:30' }, grades: 'Grades 6–12', going: 16, checkedIn: 0,
     blurb: 'Make (and eat) three quick dinners you can cook at home.' },
   { id: 'fun-run', scene: 'running', title: 'Angell Park Fun Run', category: 'park', placeId: 'angell', hostId: 'parks', approverId: 'parks',
     when: { day: 10, start: '09:00', end: '11:00' }, grades: 'All ages', going: 58, checkedIn: 0,
@@ -89,7 +90,7 @@ export const eventSeeds: EventSeed[] = [
     when: { day: 12, start: '15:30', end: '17:00' }, grades: 'Grades 6–12', going: 31, checkedIn: 0,
     blurb: 'Rain, sun or snow, it’s kickball. Teams picked randomly at the start.' },
   { id: 'zine-camp', scene: 'comics', title: 'Art Camp Day: Comics & Zines', category: 'art', placeId: 'museum', hostId: 'marcus', approverId: 'museum',
-    when: { day: 13, start: '10:00', end: '14:00' }, grades: 'Grades 6–10', going: 20, checkedIn: 0,
+    when: { day: 13, start: '10:00', end: '14:00' }, grades: 'Grades 6–12', going: 20, checkedIn: 0,
     blurb: 'Draw your own comic and fold it into a mini zine. Lunch provided.' },
   // Events at schools and community buildings (sample)
   { id: 'ms-hoops', scene: 'basketball', title: 'Middle School Open Gym: 3-on-3', category: 'open-gym', placeId: 'prairie-view', hostId: 'dana', approverId: 'parks',
@@ -111,6 +112,19 @@ export const eventSeeds: EventSeed[] = [
     when: { day: 5, start: '15:30', end: '16:30' }, grades: 'Grades 6–12', going: 12, checkedIn: 0,
     blurb: 'Read picture books with younger kids after school. A great way to help out.' },
   { id: 'teen-cooking', capacity: 16, scene: 'cooking', title: 'Teen Cooking: Easy Dinners', category: 'workshop', placeId: 'westside-csb', hostId: 'lee', approverId: 'commed',
-    when: { day: 7, start: '17:00', end: '18:30' }, grades: 'Grades 7–12', going: 15, checkedIn: 0,
+    when: { day: 7, start: '17:00', end: '18:30' }, grades: 'Grades 6–12', going: 15, checkedIn: 0,
     blurb: 'Cook a simple dinner from start to finish and take the recipe home.' },
+  // Elementary (K–5) and family events (sample; owner, Dec 2026)
+  { id: 'story-craft', scene: 'books', title: 'Kids’ Story Time & Craft', category: 'library', placeId: 'library', hostId: 'priya', approverId: 'library',
+    when: { day: 1, start: '10:30', end: '11:30' }, grades: 'Grades K–5', going: 18, checkedIn: 0,
+    blurb: 'Winter stories read aloud, then a snowflake craft to take home. Grown-ups stay nearby.' },
+  { id: 'k5-gym-games', scene: 'kickball', title: 'Elementary Gym Games', category: 'open-gym', placeId: 'royal-oaks', hostId: 'parks', approverId: 'parks',
+    when: { day: 4, start: '15:45', end: '16:45' }, grades: 'Grades K–5', going: 22, checkedIn: 0,
+    blurb: 'Tag, relays and parachute games after school. Gym shoes please; a parent signs kids out.' },
+  { id: 'lego-club', capacity: 24, scene: 'blocks', title: 'K–5 Lego Build Club', category: 'museum', placeId: 'museum', hostId: 'museum', approverId: 'museum',
+    when: { day: 6, start: '13:00', end: '14:30' }, grades: 'Grades K–5', going: 17, checkedIn: 0,
+    blurb: 'A new build challenge every week. Bricks provided; finished builds go on display.' },
+  { id: 'family-trail', scene: 'trail', title: 'Family Winter Lantern Walk', category: 'park', placeId: 'angell', hostId: 'parks', approverId: 'parks',
+    when: { day: 8, start: '17:00', end: '18:00' }, grades: 'All ages', going: 45, checkedIn: 0,
+    blurb: 'An easy loop lit with lanterns, with hot cocoa at the end. Strollers welcome.' },
 ]

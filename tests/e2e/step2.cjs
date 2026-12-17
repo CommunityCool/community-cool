@@ -13,7 +13,7 @@ const out = '/home/user/community-cool/screenshots/';
   await p.click('.filter-chip'); await p.click('.filter-sheet .chip:has-text("Everything")');
   await p.click('.chip.day:has-text("Today")'); console.log('today:', await n(), await p.$$eval('.ev-row strong', h => h.map(x => x.textContent)));
   await p.click('.chip:has-text("Weekend")'); console.log('weekend:', await n());
-  await p.click('.filter-chip'); await p.click('.filter-sheet .chip:has-text("Museum")'); await p.click('.chip.day >> nth=1'); console.log('museum tomorrow:', await n(), 'empty shown:', !!(await p.$('.empty')));
+  await p.click('.filter-chip'); await p.click('.filter-sheet .chip:has-text("Museum")'); for (let i = 1; i < 7 && !(await p.$('.empty')); i++) await p.click(`.chip.day >> nth=${i}`); console.log('museum on an empty day:', await n(), 'empty shown:', !!(await p.$('.empty')));
   await p.screenshot({ path: out + 'step2-empty.png' });
   await p.click('.empty .btn'); console.log('reset filters:', await n());
   await p.click('.ev-row >> nth=3'); await p.waitForTimeout(300); console.log('event page opened:', !!(await p.$('.ep-hero'))); await p.goBack(); await p.waitForTimeout(300);

@@ -13,9 +13,9 @@ import type { AuditEntry } from './admin'
 import { samplePending, sampleRemovals } from './data/samplePending'
 import type { KidId, PhotoSetting } from './data/family'
 import type { ParentAlert } from './family'
-import type { EventReward } from './eventExtras'
 import { defaultLook, type AvatarLook } from './avatars'
 import { allOn, type NudgePrefs, type SentNudge } from './nudges'
+import { notifOff, type ManualReminder, type NotifPrefs } from './plans'
 
 export type DemoState = {
   version: number
@@ -41,11 +41,21 @@ export type DemoState = {
   suspended: string[] // account ids paused by the Safety team
   audit: AuditEntry[] // every approver/Safety action, newest last
   pointReports: PointReport[] // "something's wrong" reports from the teen's points history
-  remindersShown: string[] // event ids whose 1-hour reminder already popped up
+  remindersShown: string[] // reminders already sent, as "eventId:eve" / "eventId:hour" / "eventId:still"
+  // Kid & parent batch (owner, Dec 2026)
+  notif: NotifPrefs // the teen's own notification switch + kinds (Me → Settings)
+  notifAsked: boolean // the friendly "turn on notifications?" prompt was shown (after the first "I'm going")
+  remindMe: Record<string, ManualReminder[]> // one-off reminders picked with the reminder button (notifications off)
+  waitlist: string[] // full events the teen joined the waitlist for
+  stillGoing: string[] // limited events the teen answered "Yes, still going" for
+  released: string[] // spots given back (Can't make it, or no answer in time)
+  freedFor: string[] // waitlist spots that opened up for the teen (someone else gave theirs back)
+  sampleNoShows: number // demo helper: earlier no-shows at limited events
+  reported: string[] // photos the teen/parent reported (hidden while the team reviews)
+  parentReminders: string[] // reminders already shown to the parent ("p:eventId:hour")
   locationPrimed: boolean // the teen has seen "We only check your location when you tap Check in"
   leftAlerts: Record<KidId, boolean> // parent's choice: alert me when my kid checks out / leaves
   parentAlerts: ParentAlert[] // "left at" alerts sent to the parent
-  eventRewards: EventReward[] // "first X to check in" prizes the teen won
   // Phase 2
   avatarLook: AvatarLook // style + color + frame (some unlock with levels / the season track)
   nudgePrefs: NudgePrefs // which kinds of nudges the parent allows
@@ -58,8 +68,8 @@ export type SeasonClaim = { season: string; step: number; code: string; at: numb
 export type PointReport = { key: string; reason: string; at: number }
 
 const STORAGE_KEY = 'community-cool-demo'
-// 2: check-ins save their end time (Phase 2 fixes). Older saves start fresh.
-const VERSION = 2
+// 2: check-ins save their end time (Phase 2 fixes). 3: kid & parent batch (waitlist, notifications, photo reports). Older saves start fresh.
+const VERSION = 3
 
 const startingState: DemoState = {
   version: VERSION,
@@ -75,7 +85,7 @@ const startingState: DemoState = {
   redemptions: [],
   teenStatus: 'pending',
   approvalBannerHidden: false,
-  photoSettings: { jordan: 'group', mia: 'none' },
+  photoSettings: { jordan: 'group', mia: 'back' },
   mia: { lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] },
   removals: sampleRemovals(Date.now()),
   submissions: samplePending(Date.now()),
@@ -86,10 +96,19 @@ const startingState: DemoState = {
   audit: [],
   pointReports: [],
   remindersShown: [],
+  notif: notifOff,
+  notifAsked: false,
+  remindMe: {},
+  waitlist: [],
+  stillGoing: [],
+  released: [],
+  freedFor: [],
+  sampleNoShows: 0,
+  reported: [],
+  parentReminders: [],
   locationPrimed: false,
   leftAlerts: { jordan: false, mia: false },
   parentAlerts: [],
-  eventRewards: [],
   avatarLook: defaultLook,
   nudgePrefs: allOn,
   nudgesSent: [],

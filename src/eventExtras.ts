@@ -1,15 +1,18 @@
 // Optional extras a host can add to an event (Phase 1.5, owner asked):
-// an attendee limit ("12 spots left") and "first X to check in get a prize".
+// an attendee limit ("12 spots left") and a prize for every kid who checks in.
 // Plain functions, tested in tests/eventExtras.test.ts.
 
-export type FirstPrize = {
-  count: number // how many prizes (the first X to check in)
-  prize: string // e.g. "free sports drink"
-  claimed: number // sample: already given out before the demo teen arrives
+export type EventPrize = {
+  item: string // what every kid gets, e.g. "free sports drink"
+  count: number // how many the host brings: must cover the event's full limit
+  sponsor?: string // optional: the business that provides it (counts in that sponsor's stats)
 }
 
-// A prize won at an event (shown on the check-in and the Me tab).
-export type EventReward = { eventId: string; place: number; prize: string; code: string; at: number }
+// Prize rule (owner, Dec 2026): a prize only if there's one for every kid who can come.
+// The count must cover the full limit; an event with no limit can't offer a physical prize.
+export const prizeCoversEveryone = (capacity: number | undefined, count: number) => !!capacity && count >= capacity
+
+export const prizeLabel = (p: EventPrize) => `Prize for everyone who checks in: ${p.item}${p.sponsor ? ` (from ${p.sponsor})` : ''}`
 
 // Spots are counted from "I'm going". null = no limit.
 export function spotsLeft(capacity: number | undefined, going: number): number | null {
@@ -24,20 +27,3 @@ export function spotsLabel(left: number | null): string | null {
 
 // A full event can't take new "I'm going" taps; people already going keep their spot.
 export const canSayGoing = (left: number | null, alreadyGoing: boolean) => alreadyGoing || left === null || left > 0
-
-export function prizesLeft(fp: FirstPrize | undefined, rewards: EventReward[], eventId: string): number | null {
-  if (!fp) return null
-  const mine = rewards.some((r) => r.eventId === eventId) ? 1 : 0
-  return Math.max(0, fp.count - fp.claimed - mine)
-}
-
-// Called right after a successful check-in. Gives the prize if any are left (once per event).
-export function claimFirstPrize<S extends { eventRewards: EventReward[] }>(
-  s: S, e: { id: string; firstPrize?: FirstPrize }, now: number, code: string,
-): [S, EventReward | null] {
-  const fp = e.firstPrize
-  if (!fp || s.eventRewards.some((r) => r.eventId === e.id)) return [s, null]
-  if (fp.claimed >= fp.count) return [s, null]
-  const r: EventReward = { eventId: e.id, place: fp.claimed + 1, prize: fp.prize, code, at: now }
-  return [{ ...s, eventRewards: [...s.eventRewards, r] }, r]
-}

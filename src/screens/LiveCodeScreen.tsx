@@ -69,8 +69,8 @@ export function LiveCodeScreen() {
       </div>
       <div className="asks-card">
         <Icon name="image" size={22} />
-        <p><strong>{asks.none} here asked for no photos</strong>{asks.back > 0 && <>, {asks.back} from behind only</>}.<br />
-          <span className="muted small">Counts only. Their check-in screen shows a “No photos please” badge.</span></p>
+        <p><strong>{asks.back} here asked for photos from behind only</strong>.<br />
+          <span className="muted small">Counts only. Their check-in screen shows a “Photos from behind only” badge.</span></p>
       </div>
       <button className="btn ghost wide" onClick={() => setPosting(e)}><Icon name="image" size={18} /> Post a photo</button>
 

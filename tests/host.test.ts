@@ -25,8 +25,7 @@ test('every category routes to exactly one approver', () => {
 })
 
 test('no-photo count includes the teen only when checked in with that setting', () => {
-  const base = photoAsks('hoops-night', false, 'none')
-  assert.equal(photoAsks('hoops-night', true, 'none').none, base.none + 1)
-  assert.equal(photoAsks('hoops-night', true, 'group').none, base.none)
+  const base = photoAsks('hoops-night', false, 'group')
+  assert.equal(photoAsks('hoops-night', true, 'group').back, base.back)
   assert.equal(photoAsks('hoops-night', true, 'back').back, base.back + 1)
 })

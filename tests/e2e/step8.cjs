@@ -14,8 +14,9 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('approve disabled before box:', await p.$eval('.approve .btn.primary', b => b.disabled));
   await p.click('.consent'); await p.click('.approve .btn.primary'); await p.waitForTimeout(300);
   console.log('approved:', await p.textContent('.ok-pill'));
-  // photo setting for Jordan -> no photos
-  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("No photos")');
+  // photo setting for Jordan -> from behind only; no "No photos" option any more
+  if (await p.$('.ps-opt:has-text("No photos")')) { console.log('FAIL: "No photos" option still shown'); }
+  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("behind")');
   // Mia chaperone
   console.log('Mia can join now:', await p.$$eval('.chap-row strong', x => x.map(n => n.textContent)));
   await p.click('.chap-row .btn'); await p.waitForTimeout(2600);
@@ -24,17 +25,13 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('Mia pts:', await p.textContent('.kid-card >> nth=1 >> .kid-stats div:nth-child(2) strong'));
   await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(200);
   await p.screenshot({ path: out + 'step8-mia.png' });
-  // Photos tab: request removal
-  await p.click('.tab:has-text("Photos")'); await p.waitForTimeout(300);
-  await p.screenshot({ path: out + 'step8-photos.png' });
-  await p.click('.pp-event >> nth=0 >> .linkish >> nth=0'); await p.waitForTimeout(300);
-  await p.click('.ps-opt:has-text("recognized")');
-  await p.screenshot({ path: out + 'step8-remove.png' });
-  await p.click('.rm-sheet .btn.primary'); await p.waitForTimeout(300);
-  console.log('hidden tiles:', await p.$$eval('.pp-photo.hidden', x => x.length), 'toast', await p.textContent('.toast'));
+  // No Photos tab for parents any more (photos live only on the event page)
+  if (await p.$('.tab:has-text("Photos")')) console.log('FAIL: parent still has a Photos tab');
   // Events tab, open hoops: parent sees note, no check-in
   await p.click('.tab:has-text("Events")'); await p.waitForTimeout(300);
-  await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(500);
+  // Hoops Night is Grades 6–12, so a chaperone parent (Mia, 4th grade) doesn't see it by default: open it by link
+  let ok = !(await p.$('.now-card:has-text("Hoops")')); console.log('hoops hidden from parent by default:', ok);
+  await p.evaluate(() => { location.hash = 'event-hoops-night' }); await p.waitForTimeout(500);
   console.log('parent event actions:', await p.textContent('.ep-actions'), '| hidden note:', await p.textContent('.event-page .fine:has-text("hidden")').catch(() => 'none'));
   await p.click('.event-page .back'); await p.waitForTimeout(300);
   await p.click('.now-card:has-text("Family Build")'); await p.waitForTimeout(500);
@@ -49,7 +46,7 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('teen photo badge:', await p.textContent('.photo-badge'));
   await p.screenshot({ path: out + 'step8-teen-badge.png' });
   await p.reload(); await p.waitForTimeout(800);
-  console.log('after reload: banner', !!(await p.$('.wait-banner')), 'removals', await p.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')).removals.length));
+  console.log('after reload: banner', !!(await p.$('.wait-banner')), 'ok');
   console.log('width', await p.evaluate(() => document.documentElement.scrollWidth), 'errors:', errs);
   await b.close();
 })();
