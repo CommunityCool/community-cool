@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import type { CategoryId } from '../data/categories'
+import { categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { teams } from '../community/sun-prairie'
 import { clock, coverStyleFor, fitSize, shortTitle, tileWord, variant, type CoverStyle, type Game } from '../covers'
@@ -19,6 +19,7 @@ export type CoverEvent = {
   game?: Game
   cover?: CoverStyle
   coverVariant?: number // 0–2: which of the category's color/pattern variants (hosts pick one); otherwise from the id
+  kindName?: string // "Other" kinds: the short name the host typed
 }
 
 // The picture for an event: always a designed cover (no stock photos; owner, Dec 2026).
@@ -28,7 +29,6 @@ export function EventImage({ event, className }: { event: CoverEvent; className?
 }
 
 const upper = (s: string) => s.toUpperCase()
-const pad2 = (n: number) => String(n).padStart(2, '0')
 
 function dayWord(d: Date, now = new Date()) {
   const t = new Date(now)
@@ -70,7 +70,6 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
   const short = shortTitle(e.title)
   const place = placeById[e.placeId]
   const { time, ampm } = clock(e.start)
-  const no = pad2((variant(e.id, 89) % 89) + 1)
   const minutes = Math.round((e.end.getTime() - e.start.getTime()) / 60000)
   const fit = (text: string, opts: Parameters<typeof fitSize>[1]) => ({ '--fit': fitSize(text, opts) }) as CSSProperties
 
@@ -138,11 +137,12 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       mini = <div className="cv-mini"><b className="di-big">DROP<br />IN</b><span className="di-strip" style={fit(word, { width: 72, charWidth: 0.62, maxHeight: 12, max: 13 })}><Icon name={catIcon} size={14} />{word}</span></div>
       break
     case 'league': {
-      const num = (e.title.match(/\b(\d+K)\b/i)?.[1] ?? no).toUpperCase()
+      // Big number only when it means something: a race distance (5K) or a format (3-on-3). Owner, Dec 17 2026.
+      const num = (e.title.match(/\b(\d+K|\d+-on-\d+)\b/i)?.[1] ?? '').toUpperCase()
       decor = <i className="lg-stripes" />
       frame = (
         <div className="cv-frame">
-          <span className="lg-num">{num}</span>
+          {num ? <span className="lg-num">{num}</span> : <span />}
           <div className="lg-text">
             <small>{upper(dayWord(e.start))} · {time} {ampm}</small>
             <b style={fit(short, { charWidth: 0.8, maxHeight: 22 })}>{upper(short)}</b>
@@ -155,7 +155,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       decor = <i className="bp-grid" />
       frame = (
         <div className="cv-frame">
-          <span className="bp-label">WORKSHOP — {no}</span>
+          <span className="bp-label">WORKSHOP</span>
           <b className="bp-title" style={fit(short, { width: 74, charWidth: 0.84, maxHeight: 24 })}>{upper(short)}</b>
           <div className="bp-dim"><i /><span>{minutes} MIN</span><i /></div>
           <span className="bp-meta">{dayWord(e.start)} / {time} {ampm} / {upper(place.name)}</span>
@@ -180,7 +180,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
           <span className="ed-top">{upper(place.name)}</span>
           <i className="ed-rule" />
           <b className="ed-title" style={fit(short, { width: 72, charWidth: 0.62, maxHeight: 32, lineHeight: 1 })}>{short}</b>
-          <span className="ed-foot"><span>No. {no}</span><span>{dayWord(e.start)} · {time} {ampm}</span></span>
+          <span className="ed-foot"><span>{dayWord(e.start)} · {time} {ampm}</span></span>
         </div>
       )
       break
@@ -204,6 +204,16 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
         <div className="cv-frame">
           <b className="gg-title" style={fit(short, { width: 62, charWidth: 0.5, maxHeight: 36, lineHeight: 0.85 })}>{upper(short)}</b>
           <span className="gg-strip">{dayWord(e.start)} · {time} {ampm} · {upper(place.name)}</span>
+        </div>
+      )
+      break
+    case 'plain':
+      // A kind + activity that don't fit, or an "Other" kind: no art, just the category color, title and time
+      frame = (
+        <div className="cv-frame">
+          <span className="pl-top">{upper(e.kindName ?? categoryById[e.category].label)}</span>
+          <b className="pl-title" style={fit(short, { width: 80, charWidth: 0.62, maxHeight: 30 })}>{short}</b>
+          <span className="pl-foot">{dayWord(e.start)} · {time} {ampm}</span>
         </div>
       )
       break

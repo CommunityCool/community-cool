@@ -211,3 +211,12 @@
 .cover { --lz-w: 74px; }
 .ed-top { padding-right: max(12cqi, calc(var(--lz-w) - 7cqi)); }
 .cv-blueprint .cv-badge-wrap { top: 9cqi; right: 9cqi; }
+
+/* ---------- Plain: a kind + activity that don't fit, or "Other" (owner, Dec 17 2026) ---------- */
+.cv-plain { background: #24242c; --cat-ink: #c6ff3d; --cat-bg: #24242c; }
+.cv-plain.v1 { background: #2d2340; --cat-bg: #2d2340; }
+.cv-plain.v2 { background: #1d2f33; --cat-bg: #1d2f33; }
+.cv-plain .cv-frame { justify-content: space-between; }
+.pl-top { font-size: 4.4cqi; font-weight: 800; letter-spacing: 0.12em; opacity: 0.8; }
+.pl-title { font-size: calc(var(--fit) * 1cqi); font-weight: 900; line-height: 0.98; }
+.pl-foot { font-size: 4.4cqi; font-weight: 700; letter-spacing: 0.06em; }

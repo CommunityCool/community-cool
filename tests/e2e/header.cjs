@@ -1,11 +1,11 @@
-// The top header is solid on every tab for all four roles: after scrolling, nothing shows through it
+// The top header is solid on every tab for all five roles: after scrolling, nothing shows through it
 // (owner, Dec 2026). Run: node tests/e2e/header.cjs [url]
 const { chromium } = require('playwright');
 const { phone } = require('./phone.cjs');
 const URL = process.argv[2] || 'http://localhost:5173/';
 const tabs = {
   Teen: ['Explore', 'Map', 'Check in', 'Store', 'Me'], Parent: ['My kids', 'Events'],
-  Host: ['My events', 'Submit', 'Live code'], Approver: ['To approve', 'Safety'],
+  Host: ['My events', 'Submit', 'Live code'], Approver: ['To approve', 'Safety'], Sponsor: ['My shop'],
 };
 let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + m); };
 (async () => {

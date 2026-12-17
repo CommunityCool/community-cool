@@ -41,3 +41,14 @@ test('small tiles say what the event is, not a letter', () => {
   assert.equal(tileWord({ title: 'Family Science Night', scene: 'gears' }), 'SCIENCE')
   assert.ok(tileWord({ title: 'Something New' }).length > 1)
 })
+
+test('activities match the kind of event; a combination that doesn’t fit gets the plain cover', async () => {
+  const { activitiesFor, fitsKind } = await import('../src/activities.ts')
+  assert.deepEqual(activitiesFor['open-gym'], ['basketball', 'volleyball', 'futsal', 'pickleball'])
+  assert.equal(coverStyleFor({ category: 'open-gym', scene: 'basketball' }), 'dropin')
+  assert.equal(coverStyleFor({ category: 'open-gym', scene: 'clay' }), 'plain')
+  assert.equal(coverStyleFor({ category: 'open-gym', scene: 'other' }), 'plain')
+  assert.equal(coverStyleFor({ category: 'other' }), 'plain')
+  const { eventSeeds } = await import('../src/data/events.ts')
+  for (const e of eventSeeds) assert.ok(fitsKind(e.category, e.scene), `${e.id}: ${e.category} + ${e.scene}`)
+})

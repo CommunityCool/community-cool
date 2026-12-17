@@ -29,6 +29,7 @@ export function toSeed(sub: Submission, now: number): EventSeed {
     id: sub.id, title: sub.title, category: sub.category, scene: sub.scene as EventSeed['scene'], placeId: sub.placeId,
     hostId: sub.hostId, approverId: sub.approverId, grades: sub.grades, blurb: sub.blurb, going: 0, checkedIn: 0,
     cover: sub.cover, coverVariant: sub.coverVariant, game: sub.game,
+    capacity: sub.capacity, prize: sub.prize, kindName: sub.kindName, activityName: sub.activityName,
     when: { day: sub.day - (dayNumber(now) - dayNumber(sub.at)), start: sub.start, end: sub.end },
   }
 }
@@ -55,4 +56,14 @@ export function submissionCover(sub: Submission, now: number) {
   const seed = toSeed(sub, now)
   const w = seed.when as { day: number; start: string; end: string }
   return { ...seed, start: at(w.day, w.start), end: at(w.day, w.end) }
+}
+
+// Who reviews a photo report (owner, Dec 17 2026): first the approving organization the host belongs to.
+// The Community Cool team (the owner) is the backstop: anything not handled within 48 hours, and reports about
+// an organization's own staff (the organization posted it itself), so nobody reviews their own photos.
+export const REVIEW_HOURS = 48
+export function photoReviewer(r: { at: number }, host: { kind: 'adult' | 'org'; orgId: string } | undefined, now: number): string {
+  if (!host || host.kind === 'org') return 'community-cool'
+  if (now - r.at > REVIEW_HOURS * 3600000) return 'community-cool'
+  return host.orgId
 }

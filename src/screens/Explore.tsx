@@ -170,11 +170,11 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
                   <button className="ev-row" onClick={() => onOpen(e)}>
                     <div className="ev-thumb"><EventImage event={e} /></div>
                     <span className="ev-text">
-                      <small className={liveNow ? 'ev-when live' : 'ev-when'}>{liveNow ? 'LIVE NOW' : timeRange(e)}</small>
+                      <small className={liveNow ? 'ev-when live' : 'ev-when'}>{e.canceled ? <span className="ev-canceled">CANCELED · </span> : null}{liveNow ? 'LIVE NOW' : timeRange(e)}</small>
                       <strong>{e.title}</strong>
                       <span className="ev-place">{placeById[e.placeId].name}</span>
                       <span className="ev-foot">
-                        <span className="ev-cat"><Icon name={categoryIcon[e.category]} size={13} /> {c.label}</span>
+                        <span className="ev-cat"><Icon name={categoryIcon[e.category]} size={13} /> {e.kindName ?? c.label}</span>
                         <span className="ev-age">{e.grades.replace('Grades ', '')}</span>
                         <span>{liveNow ? `${hereNow(e, demo)} here · ` : ''}{goingCount(e, demo)} going</span>
                         {mine && <span className="ev-mine"><Icon name="tick" size={13} /> You’re going</span>}

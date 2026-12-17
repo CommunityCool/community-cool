@@ -4,7 +4,8 @@
 export type ApproverOrg = {
   id: string
   name: string
-  // Which kinds of events this organization approves
+  // The kinds of events this organization usually runs (shown on the approver's card). Approval itself goes to
+  // the host's own organization, whatever the kind (owner, Dec 17 2026; see hostRules.approverFor).
   approves: string[]
 }
 
@@ -27,7 +28,7 @@ export const sunPrairie: Community = {
   approvers: [
     { id: 'city', name: 'City of Sun Prairie', approves: ['parade', 'festival'] },
     { id: 'district', name: 'Sun Prairie Area School District', approves: ['sports', 'school'] },
-    { id: 'commed', name: 'Community Ed', approves: ['workshop', 'class'] },
+    { id: 'commed', name: 'Community Schools', approves: ['workshop', 'class'] },
     { id: 'library', name: 'Public Library', approves: ['library'] },
     { id: 'museum', name: "Children's Museum", approves: ['museum', 'art'] },
     { id: 'parks', name: 'Parks & Rec', approves: ['park', 'open-gym'] },

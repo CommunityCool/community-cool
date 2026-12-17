@@ -26,6 +26,6 @@ export const winter: Season = {
     { step: 3, points: 450, name: 'Free hot cocoa', detail: 'Morning Mug Café (sample sponsor)', kind: 'pickup' },
     { step: 4, points: 700, name: 'Winter sticker sheet', detail: 'Pick up at the Public Library', kind: 'pickup' },
     { step: 5, points: 1000, name: '1-hour arcade pass', detail: 'Pixel Plaza Arcade (sample sponsor)', kind: 'pickup' },
-    { step: 6, points: 1400, name: 'Community Cool beanie', detail: 'Pick up at Community Ed · plus a gold stamp on your recap', kind: 'pickup' },
+    { step: 6, points: 1400, name: 'Community Cool beanie', detail: 'Pick up at Community Schools · plus a gold stamp on your recap', kind: 'pickup' },
   ],
 }

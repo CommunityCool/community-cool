@@ -9,13 +9,15 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   // host submits volleyball
   await as(p, 'Host'); await p.click('.tab:has-text("Submit")');
   await p.fill('.field input', 'Open Gym: Volleyball'); await p.fill('.field textarea', 'Bump, set, spike. All skill levels welcome.');
-  for (let i = 0; i < 3; i++) await p.click(`.submit .ps-opt >> nth=${i}`);
+  for (let i = 0; i < 3; i++) await p.click(`.photo-set .ps-opt >> nth=${i}`);
   await p.click('.submit .btn.primary'); await p.waitForTimeout(300);
   // approver
   await as(p, 'Approver'); await p.waitForTimeout(300);
   console.log('org:', await p.textContent('.org-card strong'), '| queue:', await p.$$eval('.q-card h2', x => x.map(n => n.textContent)));
   await p.screenshot({ path: out + 'step10-queue.png' });
   await p.click('.q-card:has-text("Volleyball") .btn.primary'); await p.waitForTimeout(300);
+  // Chalk Art Day's host (Marcus) belongs to the Children's Museum, so it's in the museum's queue (owner, Dec 17 2026)
+  await p.click('.chip:has-text("Children")'); await p.waitForTimeout(200);
   await p.click('.q-card:has-text("Chalk") .btn.ghost'); await p.waitForTimeout(200);
   await p.screenshot({ path: out + 'step10-decline.png' });
   await p.click('.decline .chip:has-text("Needs more details")'); await p.waitForTimeout(300);

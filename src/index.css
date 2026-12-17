@@ -1288,3 +1288,55 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 .who-row small { width: 100%; }
 .ev-age { color: var(--muted); font-size: 12px; }
 .chip.sm { min-height: 34px; padding: 4px 10px; font-size: 13px; gap: 4px; }
+
+/* ---------- Host, approver & sponsor batch (Dec 17 2026) ---------- */
+.sub-other, .sub-search { margin-top: 6px; }
+.act-pick { margin-top: 2px; }
+.place-list { display: flex; flex-direction: column; gap: 6px; }
+.place-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.place-opt small { color: var(--muted); font-size: 13px; }
+.place-opt.on { border-color: var(--lime); box-shadow: inset 0 0 0 1px var(--lime); }
+.new-place { display: flex; flex-direction: column; gap: 6px; }
+.prize-field { gap: 8px; }
+.prize-field .ps-opt small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
+.danger-text { color: var(--pink); }
+.edit-page { position: fixed; inset: 0; z-index: 30; background: var(--bg); overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 16px 40px; }
+.edit-sheet { max-height: 92dvh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.edit-sheet h2 { margin: 0; }
+.edit-sheet p { margin: 0; }
+.host-edit { margin-top: 6px; display: inline-flex; gap: 4px; align-items: center; }
+.ep-canceled { margin: 8px 0; padding: 10px 12px; border-radius: 14px; background: #ff3d8b22; border: 1.5px solid var(--pink); color: #ffc2d9; }
+.ep-canceled strong { color: var(--ink); }
+.ev-canceled { color: var(--pink); font-weight: 800; font-size: 12px; }
+.viewing.sponsor, .role-dot.sponsor { background: #ffd23d; color: #111; }
+.viewing.sponsor span::before { background: #ffd23d; }
+.sponsor-view { display: flex; flex-direction: column; gap: 10px; }
+.sp-head { display: flex; gap: 10px; align-items: center; }
+.sp-head > div { display: flex; flex-direction: column; }
+.sp-logo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #ff6b9e; color: #111; font-weight: 900; }
+.sp-month { display: flex; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+.sp-month .icon-btn { background: none; border: 0; color: var(--ink); width: 40px; height: 40px; display: grid; place-items: center; }
+.sp-month .icon-btn:disabled { opacity: 0.3; }
+.sp-month .flip svg { transform: scaleX(-1); }
+.sp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sp-stat { display: flex; flex-direction: column; gap: 1px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.sp-stat strong { font-size: 22px; line-height: 1.1; }
+.sp-stat span { font-size: 13px; font-weight: 700; }
+.sp-stat small { font-size: 12px; color: var(--muted); }
+.sp-stat small.up { color: var(--lime); }
+.sp-stat small.down { color: var(--pink); }
+.sp-line { margin: 0; display: flex; gap: 6px; align-items: center; font-size: 14px; }
+.sp-split { display: flex; border-radius: 10px; overflow: hidden; font-size: 12px; font-weight: 800; }
+.sp-split span { padding: 6px 8px; background: var(--surface2); white-space: nowrap; }
+.sp-split span:first-child { background: var(--violet); color: #fff; }
+.sp-split span:last-child { flex: 1; text-align: right; }
+.sp-stock { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.sp-foot { margin: 0; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.sp-sheet { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.sp-sheet h2 { margin: 0; }
+.sp-sheet p { margin: 0; }
+.sp-sheet .ok-badge { align-self: center; }
+.sp-viewfinder { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px; border: 2px dashed var(--lime); border-radius: 18px; color: var(--muted); }
+.q-flag { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 12px; background: #ffd23d1f; border: 1px solid #ffd23d66; font-size: 14px; margin: 6px 0; }
+.q-flag .btn { align-self: flex-start; }
+.change-list li { display: flex; flex-direction: column; gap: 2px; }

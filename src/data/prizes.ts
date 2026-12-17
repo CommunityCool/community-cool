@@ -1,4 +1,4 @@
-// FAKE store prizes. Schools, library, Community Ed and Parks & Rec appear by
+// FAKE store prizes. Schools, library, Community Schools and Parks & Rec appear by
 // name only. Sponsors are MADE-UP businesses (checked Dec 2026 that the names
 // don't match real Sun Prairie businesses) and are labeled "sample sponsor".
 
@@ -9,10 +9,10 @@ export type Provider = { id: string; name: string; color: string; sponsor: boole
 export const providers: Provider[] = [
   { id: 'district', name: 'Sun Prairie schools', color: '#ff3d8b', sponsor: false, group: 'school' },
   { id: 'library', name: 'Public Library', color: '#2ee6c5', sponsor: false, group: 'library' },
-  { id: 'commed', name: 'Community Ed', color: '#3dd6ff', sponsor: false, group: 'commed' },
+  { id: 'commed', name: 'Community Schools', color: '#3dd6ff', sponsor: false, group: 'commed' },
   { id: 'parks', name: 'Parks & Rec', color: '#4ade80', sponsor: false, group: 'parks' },
   { id: 'slice', name: 'Prairie Slice Pizza', color: '#ff9f2e', sponsor: true, group: 'sponsor' },
-  { id: 'scoop', name: 'Scoop Shack', color: '#ff6b9e', sponsor: true, group: 'sponsor' },
+  { id: 'scoop', name: 'Prairie Scoops', color: '#ff6b9e', sponsor: true, group: 'sponsor' },
   { id: 'pixel', name: 'Pixel Plaza Arcade', color: '#b07cff', sponsor: true, group: 'sponsor' },
   { id: 'sunny', name: 'Sunny Side Smoothies', color: '#ffd23d', sponsor: true, group: 'sponsor' },
   { id: 'mug', name: 'Morning Mug Café', color: '#d9a066', sponsor: true, group: 'sponsor' },
@@ -56,8 +56,8 @@ export const prizes: Prize[] = [
     where: 'Your school office', blurb: 'Two student tickets to any regular-season home game.' },
   { id: 'bike', title: '$10 off a bike tune-up', providerId: 'bolt', kind: 'coupon', cost: 350, stock: 10, art: 'bike',
     where: 'Show the QR code at the register', blurb: 'Get your bike or board ready to ride.' },
-  { id: 'commed-class', title: 'Free Community Ed class', providerId: 'commed', kind: 'pickup', cost: 500, stock: 8, limit: 1, art: 'class',
-    where: 'Community Ed office', blurb: 'Pick any one youth class: cooking, coding, art, and more.' },
+  { id: 'commed-class', title: 'Free Community Schools class', providerId: 'commed', kind: 'pickup', cost: 500, stock: 8, limit: 1, art: 'class',
+    where: 'Community Schools office', blurb: 'Pick any one youth class: cooking, coding, art, and more.' },
   { id: 'spirit-tee', title: 'Spirit wear T-shirt', providerId: 'district', kind: 'pickup', cost: 600, stock: 0, art: 'shirt',
     where: 'Your school office', blurb: 'Soft red tee with the Cardinals logo. More coming soon!' },
 ]

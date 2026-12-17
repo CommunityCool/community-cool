@@ -9,7 +9,7 @@ export function samplePending(now: number): Submission[] {
     ({ id: `sample-${id}`, status: 'pending', at: now - minsAgo * 60000, ...x, day: ordinaryDay(x.day, now - minsAgo * 60000) })
   return [
     s('chalk', { hostId: 'marcus', title: 'Sidewalk Chalk Art Day', category: 'park', scene: 'paint', placeId: 'sheehan', day: 4, start: '13:00', end: '15:00',
-      grades: 'Grades 6–12', blurb: 'Huge chalk murals on the park paths. Chalk provided; wear clothes that can get dusty.', approverId: 'parks' }, 40),
+      grades: 'Grades 6–12', blurb: 'Huge chalk murals on the park paths. Chalk provided; wear clothes that can get dusty.', approverId: 'museum' }, 40),
     s('anime', { hostId: 'priya', title: 'Teen Anime & Manga Club', category: 'library', scene: 'comics', placeId: 'library', day: 5, start: '16:00', end: '17:30',
       grades: 'Grades 6–12', blurb: 'Watch a short episode, draw your favorite characters, trade manga picks.', approverId: 'library' }, 95),
     s('babysit', { hostId: 'lee', title: 'Babysitting & First Aid Basics', category: 'workshop', scene: 'first-aid', placeId: 'west-high', day: 6, start: '09:00', end: '12:00',
@@ -27,6 +27,8 @@ export function samplePending(now: number): Submission[] {
 // One sample parent request, so the Safety queue isn't empty at the start.
 export const sampleRemovals = (now: number): Removal[] => [
   { photoId: 'sticker-lab-photo-1', eventId: 'sticker-lab', at: now - 20 * 60000, reason: 'Someone could be recognized (face, name, jersey number)', status: 'pending' },
+  // posted by an organization itself (the museum), so it goes to the Community Cool team, not the museum's approver
+  { photoId: 'family-build-photo-1', eventId: 'family-build', at: now - 35 * 60000, reason: 'Reported from the app (no reason given)', status: 'pending' },
 ]
 
 // Sample accounts the Safety team can pause. Teens show first name, last initial and grade only.
@@ -37,5 +39,5 @@ export const accounts = [
   { id: 'dana', name: 'Coach Dana M.', kind: 'Host', detail: 'Adult host · Open Gym' },
   { id: 'priya', name: 'Priya S.', kind: 'Host', detail: 'Adult host · teen librarian' },
   { id: 'marcus', name: 'Marcus T.', kind: 'Host', detail: 'Adult host · art teacher' },
-  { id: 'lee', name: 'Ms. Lee', kind: 'Host', detail: 'Adult host · Community Ed' },
+  { id: 'lee', name: 'Ms. Lee', kind: 'Host', detail: 'Adult host · Community Schools' },
 ]

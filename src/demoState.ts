@@ -16,6 +16,8 @@ import type { ParentAlert } from './family'
 import { defaultLook, type AvatarLook } from './avatars'
 import { allOn, type NudgePrefs, type SentNudge } from './nudges'
 import { notifOff, type ManualReminder, type NotifPrefs } from './plans'
+import type { Cancel, ChangeAlert, EventEdit, InboxNote } from './hostChanges'
+import { registerPlaces, type Place } from './data/places'
 
 export type DemoState = {
   version: number
@@ -61,6 +63,14 @@ export type DemoState = {
   nudgePrefs: NudgePrefs // which kinds of nudges the parent allows
   nudgesSent: SentNudge[] // sample nudges already shown (max 1 a day)
   seasonClaims: SeasonClaim[] // season reward-track prizes claimed (pickup codes)
+  // Host, approver & sponsor batch (owner, Dec 17 2026)
+  eventEdits: Record<string, EventEdit> // live edits hosts made to approved events
+  canceled: Record<string, Cancel> // events a host canceled (shown as "Canceled" for the rest of that day)
+  changeAlerts: ChangeAlert[] // heads-ups for the approver about edits to approved events (with undo)
+  inbox: InboxNote[] // notifications waiting for the teen or the parent (shown when that role is open)
+  addedPlaces: Place[] // new places hosts typed in (approved: true once an approver adds it to the list)
+  sponsorScans: number // prize codes scanned at Prairie Scoops' counter during the demo
+  sponsorStockAdded: number // prize stock Prairie Scoops added during the demo
 }
 
 export type SeasonClaim = { season: string; step: number; code: string; at: number }
@@ -68,8 +78,8 @@ export type SeasonClaim = { season: string; step: number; code: string; at: numb
 export type PointReport = { key: string; reason: string; at: number }
 
 const STORAGE_KEY = 'community-cool-demo'
-// 2: check-ins save their end time (Phase 2 fixes). 3: kid & parent batch (waitlist, notifications, photo reports). Older saves start fresh.
-const VERSION = 3
+// 2: check-ins save their end time (Phase 2 fixes). 3: kid & parent batch (waitlist, notifications, photo reports). 4: host, approver & sponsor batch. Older saves start fresh.
+const VERSION = 4
 
 const startingState: DemoState = {
   version: VERSION,
@@ -113,14 +123,23 @@ const startingState: DemoState = {
   nudgePrefs: allOn,
   nudgesSent: [],
   seasonClaims: [],
+  eventEdits: {},
+  canceled: {},
+  changeAlerts: [],
+  inbox: [],
+  addedPlaces: [],
+  sponsorScans: 0,
+  sponsorStockAdded: 0,
 }
+
+function withPlaces(s: DemoState) { registerPlaces(s.addedPlaces); return s }
 
 function load(): DemoState {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (saved) {
       const parsed = JSON.parse(saved)
-      if (parsed.version === VERSION) return { ...startingState, ...parsed }
+      if (parsed.version === VERSION) return withPlaces({ ...startingState, ...parsed })
     }
   } catch {
     // storage unavailable: just use the starting state
@@ -141,7 +160,7 @@ function save() {
 }
 
 export function updateDemo(change: (s: DemoState) => DemoState) {
-  state = change(state)
+  state = withPlaces(change(state))
   save()
 }
 

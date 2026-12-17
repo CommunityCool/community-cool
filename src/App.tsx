@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { installSheetDrag } from './sheetDrag'
 import { currentCommunity } from './community/sun-prairie'
 import { updateDemo, useDemo } from './demoState'
+import { showNotice } from './notice'
 import { roles, tabsByRole, type Role, type TabId } from './roles'
 import { Icon } from './components/Icon'
 import { RoleSheet } from './components/RoleSheet'
@@ -21,6 +22,7 @@ import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
 import { HostEvents } from './screens/HostEvents'
 import { SubmitScreen } from './screens/SubmitScreen'
+import { SponsorScreen } from './screens/SponsorScreen'
 import { LiveCodeScreen } from './screens/LiveCodeScreen'
 import { QueueScreen } from './screens/QueueScreen'
 import { SafetyScreen } from './screens/SafetyScreen'
@@ -101,6 +103,17 @@ export default function App() {
 
   // Sample notifications: "I'm going" reminders + nudges, following the nudge rules (src/nudges.ts)
   useNudges(events)
+  // Notifications from hosts' edits and cancels wait in the inbox until that person's view is open (demo).
+  useEffect(() => {
+    const to = demo.role === 'teen' ? 'teen' : demo.role === 'parent' ? 'parent' : null
+    const n = to && demo.inbox.find((x) => x.to === to && !x.shown)
+    if (!n) return
+    const t = setTimeout(() => {
+      showNotice({ title: n.title, body: n.body, eventId: n.eventId })
+      updateDemo((s) => ({ ...s, inbox: s.inbox.map((x) => (x.id === n.id ? { ...x, shown: true } : x)) }))
+    }, 700)
+    return () => clearTimeout(t)
+  }, [demo.role, demo.inbox])
 
   // Badge unlock pop-up: only for badges earned while the app is open (not on reload)
   const { badges } = useProgress()
@@ -191,6 +204,8 @@ export default function App() {
           <Explore onOpen={(e) => open(e.id)} onSeason={() => openMe('progress', '.me .season-card')} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'shop' ? (
+          <SponsorScreen />
         ) : tab.id === 'queue' ? (
           <QueueScreen />
         ) : tab.id === 'reports' ? (
