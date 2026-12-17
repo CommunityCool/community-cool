@@ -10,7 +10,7 @@ const captions = ['Great energy today!', 'Thanks for coming out!', 'What a turno
 const checks = [
   'It’s a wide shot, or just hands and the activity (no close-ups)',
   'No names, jersey numbers or name tags in it',
-  'Nobody who asked for “no photos” is in it',
+  'Every face is blurred or covered with an emoji (checked again before it posts)',
 ]
 
 // Host photo posting, with the "shoot wide, no faces" rules up front.
@@ -56,7 +56,7 @@ export function PostPhotos({ e, onClose }: { e: DemoEvent; onClose: () => void }
             <li><Icon name="lock" size={16} /> Tagging or naming anyone (there’s no way to, on purpose)</li>
           </ul>
         </div>
-        <p className="asks"><Icon name="image" size={18} /> Here now: <strong>{asks.none} asked for no photos</strong>{asks.back > 0 && <> · {asks.back} from behind only</>}. You see counts, never names; their check-in screen shows a badge.</p>
+        <p className="asks"><Icon name="image" size={18} /> Here now: <strong>{asks.back} from behind only</strong>. You see counts, never names; their check-in screen shows a badge.</p>
 
         <h3 className="ps-h3">Pick a photo <span className="muted small">(demo: sample shots, not your camera)</span></h3>
         <div className="roll">

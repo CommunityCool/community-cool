@@ -13,7 +13,7 @@ export type Removal = {
 // "Grades 6–12" and "Ages 11–15" (grade ≈ age − 5).
 export function gradesAllow(grades: string, grade: number) {
   if (/all ages/i.test(grades)) return true
-  const m = grades.match(/(\d+)\s*[–-]\s*(\d+)/)
+  const m = grades.replace(/\bK\b/, '0').match(/(\d+)\s*[–-]\s*(\d+)/) // "Grades K–5": K counts as grade 0
   if (!m) return false
   const [lo, hi] = [Number(m[1]), Number(m[2])]
   const g = /^ages/i.test(grades.trim()) ? grade + 5 : grade
@@ -28,7 +28,9 @@ export function requestRemoval<S extends WithRemovals>(s: S, photoId: string, ev
 }
 
 // One tap hides the photo; the reason is optional and can be added afterwards.
-export const NO_REASON = 'Parent asked (no reason given)'
+export const NO_REASON = 'Reported from the app (no reason given)'
+// What kids and parents see about any report: the review is done by the team (owner, Dec 2026).
+export const reviewedBy = 'Reviewed by the Community Cool team'
 export function addRemovalReason<S extends WithRemovals>(s: S, photoId: string, reason: string): S {
   return { ...s, removals: s.removals.map((r) => (r.photoId === photoId && r.status === 'pending' ? { ...r, reason } : r)) }
 }

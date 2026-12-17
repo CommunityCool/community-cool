@@ -1,7 +1,7 @@
-// Automatic checks for spots left and first-X prizes. Run with: npm test
+// Automatic checks for spots left and prizes for everyone. Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { canSayGoing, claimFirstPrize, prizesLeft, spotsLabel, spotsLeft } from '../src/eventExtras.ts'
+import { canSayGoing, prizeCoversEveryone, prizeLabel, spotsLabel, spotsLeft } from '../src/eventExtras.ts'
 
 test('spots left come from the attendee limit and the going count', () => {
   assert.equal(spotsLeft(undefined, 40), null)
@@ -13,17 +13,21 @@ test('spots left come from the attendee limit and the going count', () => {
   assert.equal(canSayGoing(null, false), true)
 })
 
-test('first X to check in get a prize: once, and only while any are left', () => {
-  const e = { id: 'x', firstPrize: { count: 25, prize: 'free sports drink', claimed: 23 } }
-  const [s1, r1] = claimFirstPrize({ eventRewards: [] }, e, 1, 'CC-AAAA')
-  assert.equal(r1?.place, 24)
-  assert.equal(prizesLeft(e.firstPrize, s1.eventRewards, 'x'), 1)
-  const [, again] = claimFirstPrize(s1, e, 2, 'CC-BBBB')
-  assert.equal(again, null)
-  const gone = { id: 'y', firstPrize: { count: 10, prize: 'sticker sheet', claimed: 10 } }
-  assert.equal(claimFirstPrize({ eventRewards: [] }, gone, 1, 'C')[1], null)
-  assert.equal(prizesLeft(gone.firstPrize, [], 'y'), 0)
-  assert.equal(claimFirstPrize({ eventRewards: [] }, { id: 'z' }, 1, 'C')[1], null)
+test('prizes only when everyone gets one: the count covers the full limit; no limit, no physical prize', () => {
+  assert.equal(prizeCoversEveryone(32, 32), true)
+  assert.equal(prizeCoversEveryone(32, 40), true)
+  assert.equal(prizeCoversEveryone(32, 20), false)
+  assert.equal(prizeCoversEveryone(undefined, 100), false)
+  assert.equal(prizeLabel({ item: 'free sports drink', count: 20 }), 'Prize for everyone who checks in: free sports drink')
+  assert.equal(prizeLabel({ item: 'free scoop', count: 20, sponsor: 'Prairie Scoops' }), 'Prize for everyone who checks in: free scoop (from Prairie Scoops)')
+})
+
+test('sample data: every event with a prize has a limit, and enough prizes for all of it', async () => {
+  const { eventSeeds } = await import('../src/data/events.ts')
+  const withPrize = eventSeeds.filter((e) => e.prize)
+  assert.ok(withPrize.length >= 2)
+  for (const e of withPrize) assert.ok(prizeCoversEveryone(e.capacity, e.prize!.count), `${e.id}: ${e.prize!.count} prizes for limit ${e.capacity}`)
+  assert.equal(eventSeeds.find((e) => e.id === 'hoops-night')!.prize, undefined, 'drop-in, no limit: no prize')
 })
 
 test('sample data: the going count never goes over an event’s limit', async () => {

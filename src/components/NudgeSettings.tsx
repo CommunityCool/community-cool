@@ -4,7 +4,7 @@ import { nudgeKinds } from '../nudges'
 import { Icon } from './Icon'
 
 const clock = (m: number) => new Date(2000, 0, 1, Math.floor(m / 60), m % 60).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-export const quietText = `Never during school (${clock(quietHours.schoolFrom)}–${clock(quietHours.schoolUntil)} on weekdays) or after ${clock(quietHours.nightFrom)}. At most 1 nudge a day.`
+export const quietText = `Never during school (${clock(quietHours.schoolFrom)}–${clock(quietHours.schoolUntil)} on weekdays) or after ${clock(quietHours.nightFrom)}. At most 1 “new one posted” alert a week.`
 
 // Parent's switches for each kind of nudge Jordan can get.
 export function NudgeSettings({ name }: { name: string }) {

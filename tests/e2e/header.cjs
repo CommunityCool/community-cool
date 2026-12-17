@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const { phone } = require('./phone.cjs');
 const URL = process.argv[2] || 'http://localhost:5173/';
 const tabs = {
-  Teen: ['Explore', 'Map', 'Check in', 'Store', 'Me'], Parent: ['My kids', 'Events', 'Photos'],
+  Teen: ['Explore', 'Map', 'Check in', 'Store', 'Me'], Parent: ['My kids', 'Events'],
   Host: ['My events', 'Submit', 'Live code'], Approver: ['To approve', 'Safety'],
 };
 let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + m); };

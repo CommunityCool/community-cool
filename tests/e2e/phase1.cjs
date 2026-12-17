@@ -31,22 +31,16 @@ const ok = (c, m) => { if (!c) { console.log('FAIL: ' + m); process.exitCode = 1
   await p.click('.disc-card >> nth=5 >> .rail-btn >> nth=0');
   await p.waitForTimeout(400);
   ok(await p.isVisible('.going-sheet'), 'I’m going opens the reminder + calendar sheet');
-  ok(/remind you 1 hour before/.test(await p.textContent('.going-sheet')), 'sheet promises a 1-hour reminder');
+  ok(/Want a reminder before events\?/.test(await p.textContent('.going-sheet')), 'first Going tap asks about notifications');
+  await p.click('.going-sheet .gs-ask .btn.primary'); await p.waitForTimeout(200);
+  ok(/evening before and 1 hour before/.test(await p.textContent('.going-sheet')), 'notifications on: evening before + 1 hour before');
+  ok(!(await p.$('text=Demo: show the reminder now')), 'no demo reminder button when notifications are on');
   await shot(p, 'going-sheet');
   const [dl] = await Promise.all([p.waitForEvent('download'), p.click('.going-sheet >> text=Phone calendar')]);
   const ics = require('fs').readFileSync(await dl.path(), 'utf8');
   ok(dl.suggestedFilename().endsWith('.ics') && /TRIGGER:-PT1H/.test(ics), 'Phone calendar downloads an .ics with a 1-hour alarm');
   ok((await p.getAttribute('.going-sheet a.btn', 'href')).startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'), 'Google Calendar link');
-  await p.click('text=Demo: show the reminder now');
-  await p.waitForTimeout(900);
-  ok(await p.isVisible('.notice'), 'sample reminder notification shows');
-  await shot(p, 'reminder');
-  await p.click('.notice-body');
-  await p.waitForTimeout(500);
-  ok(await p.isVisible('.event-page'), 'tapping the reminder opens the event');
-  ok(await p.isVisible('text=Reminder set · Add to calendar'), 'event page shows reminder/calendar button');
-  await p.click('.event-page .back');
-  await p.waitForTimeout(300);
+  await p.click('.going-sheet .gs-done'); await p.waitForTimeout(400);
   await p.click('.disc-close');
 
   // Check in at Hoops Night → streak 1 + first badge

@@ -4,7 +4,7 @@ import { categories, categoryById, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { EventImage } from '../components/EventCover'
-import { prizesLeft, spotsLabel, spotsLeft } from '../eventExtras'
+import { spotsLabel, spotsLeft } from '../eventExtras'
 import { categoryIcon } from '../scenes'
 import { Icon } from '../components/Icon'
 import { currentCommunity } from '../community/sun-prairie'
@@ -14,6 +14,8 @@ import { Discover } from './Discover'
 import { ChallengeMini } from '../components/SchoolChallenge'
 import { BoredSheet } from '../components/BoredSheet'
 import { SeasonMini } from '../components/SeasonCard'
+import { defaultLevels, levels, matchesLevels, type Level } from '../ages'
+import { kids } from '../data/family'
 
 type DayPick = 'all' | 'weekend' | number // number = days from today
 
@@ -27,6 +29,11 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
   const [bored, setBored] = useState(false)
   const [filtering, setFiltering] = useState(false)
   const teen = demo.role === 'teen'
+  // Who it's for (owner, Dec 2026): teens start on their own level + all ages; a parent chaperoning
+  // a younger kid (Mia, 4th grade) starts on elementary + all ages. Anyone can change it.
+  const startLevels = defaultLevels(demo.role === 'parent' ? kids[1].grade : kids[0].grade)
+  const [lv, setLv] = useState<Level[]>(startLevels)
+  const lvChanged = lv.length !== startLevels.length || lv.some((l) => !startLevels.includes(l))
 
   const days = Array.from({ length: 14 }, (_, i) => {
     const d = new Date(now)
@@ -34,9 +41,10 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
     return d
   })
 
-  const live = events.filter((e) => isLive(e, now))
+  const live = events.filter((e) => isLive(e, now) && matchesLevels(e.grades, lv))
   const shown = events.filter((e) => {
     if (e.end < now) return false
+    if (!matchesLevels(e.grades, lv)) return false
     if (cat !== 'all' && e.category !== cat) return false
     if (day === 'weekend') return e.start.getDay() === 0 || e.start.getDay() === 6
     if (typeof day === 'number') return sameDay(e.start, days[day])
@@ -103,7 +111,7 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
 
       {/* One row: Filter (categories) + days. Compact mode, owner's standing design rule. */}
       <div className="chips days" role="group" aria-label="Pick a day">
-        <button className={'chip filter-chip' + (cat !== 'all' ? ' on' : '')} onClick={() => setFiltering(true)} aria-label={cat === 'all' ? 'Filter by category' : `Category: ${categories.find((c) => c.id === cat)?.label}. Change filter`}>
+        <button className={'chip filter-chip' + (cat !== 'all' || lvChanged ? ' on' : '')} onClick={() => setFiltering(true)} aria-label={cat === 'all' ? 'Filter by category' : `Category: ${categories.find((c) => c.id === cat)?.label}. Change filter`}>
           <Icon name={cat === 'all' ? 'filter' : categoryIcon[cat]} size={16} /> {cat === 'all' ? 'Filter' : categories.find((c) => c.id === cat)?.label}
         </button>
         <button className={'chip' + (day === 'all' ? ' on' : '')} onClick={() => setDay('all')}>All</button>
@@ -120,6 +128,13 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
         <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="Filter by category" onClick={() => setFiltering(false)}>
           <div className="sheet filter-sheet" onClick={(e) => e.stopPropagation()}>
             <h2>Filter</h2>
+            <div className="chips wrap who-row" role="group" aria-label="Who it’s for">
+              <small className="muted">Who it’s for</small>
+              {levels.map((l) => {
+                const on = lv.includes(l.id)
+                return <button key={l.id} className={'chip sm' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setLv((v) => (on ? v.filter((x) => x !== l.id) : [...v, l.id]))}>{l.label}</button>
+              })}
+            </div>
             <div className="chips wrap" role="group" aria-label="Pick a category">
               <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => { setCat('all'); setFiltering(false) }}>Everything</button>
               {categories.map((c) => (
@@ -137,7 +152,7 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
         <div className="empty">
           <p><strong>Nothing here yet.</strong></p>
           <p className="muted">Try another day or category.</p>
-          <button className="btn ghost" onClick={() => { setDay('all'); setCat('all') }}>Show everything</button>
+          <button className="btn ghost" onClick={() => { setDay('all'); setCat('all'); setLv([]) }}>Show everything</button>
         </div>
       )}
 
@@ -160,10 +175,11 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
                       <span className="ev-place">{placeById[e.placeId].name}</span>
                       <span className="ev-foot">
                         <span className="ev-cat"><Icon name={categoryIcon[e.category]} size={13} /> {c.label}</span>
+                        <span className="ev-age">{e.grades.replace('Grades ', '')}</span>
                         <span>{liveNow ? `${hereNow(e, demo)} here · ` : ''}{goingCount(e, demo)} going</span>
                         {mine && <span className="ev-mine"><Icon name="tick" size={13} /> You’re going</span>}
                         {spotsLabel(spotsLeft(e.capacity, goingCount(e, demo))) && <span className={'ev-spots' + (spotsLeft(e.capacity, goingCount(e, demo)) === 0 ? ' full' : '')}>{spotsLabel(spotsLeft(e.capacity, goingCount(e, demo)))}</span>}
-                        {e.firstPrize && (prizesLeft(e.firstPrize, demo.eventRewards, e.id) ?? 0) > 0 && <span className="ev-prize"><Icon name="gift" size={13} /> Prize</span>}
+                        {e.prize && <span className="ev-prize"><Icon name="gift" size={13} /> Prize</span>}
                       </span>
                     </span>
                   </button>

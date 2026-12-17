@@ -19,7 +19,6 @@ import { levelFor } from './points'
 import { MeScreen, type MeTab } from './screens/MeScreen'
 import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
-import { PhotosScreen } from './screens/PhotosScreen'
 import { HostEvents } from './screens/HostEvents'
 import { SubmitScreen } from './screens/SubmitScreen'
 import { LiveCodeScreen } from './screens/LiveCodeScreen'
@@ -54,9 +53,13 @@ export default function App() {
   const [openId, setOpenId] = useState<string | null>(readHash)
   useEffect(() => installSheetDrag(), []) // swipe down to close any bottom sheet
   useEffect(() => {
+    // Swipe right from the left edge = the phone's own "back" (iPhone Safari, Home Screen app, Android),
+    // which steps back through this history, so the event page closes. Listen to both events: on some iPhones
+    // only one of them fires after a swipe.
     const onHash = () => setOpenId(readHash())
     window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    window.addEventListener('popstate', onHash)
+    return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('popstate', onHash) }
   }, [])
   const openEvent = events.find((e) => e.id === openId)
   const [openedHere, setOpenedHere] = useState(false)
@@ -178,7 +181,8 @@ export default function App() {
         {demo.role === 'teen' && demo.teenStatus !== 'approved' && !demo.approvalBannerHidden && tab.id !== 'map' && (
           <div className="wait-banner">
             <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for parent approval' : 'Your parent said “not now.”'}</strong>
-              <span> · demo still works</span></p>
+              <span> · demo still works</span>
+              {demo.teenStatus === 'pending' && <small className="wait-how">We texted your parent a link to approve. Together? Show them code <b className="mono">482 913</b>.</small>}</p>
             <button className="btn sm" onClick={() => pickRole('parent')}>Parent view</button>
             <button className="banner-x" aria-label="Hide this message (demo)" onClick={() => updateDemo((d) => ({ ...d, approvalBannerHidden: true }))}><Icon name="x" size={16} /></button>
           </div>
@@ -199,8 +203,6 @@ export default function App() {
           <LiveCodeScreen />
         ) : tab.id === 'kids' ? (
           <KidsScreen />
-        ) : tab.id === 'photos' ? (
-          <PhotosScreen onSettings={() => setTabId('kids')} />
         ) : tab.id === 'store' ? (
           <StoreScreen />
         ) : tab.id === 'me' ? (
@@ -220,7 +222,7 @@ export default function App() {
 
 
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} again={checkInAgain} onClose={() => setCheckInId(null)} />}
-      {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} />}
+      {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} onSettings={() => { if (openId) close(); openMe('settings', '#notif-settings') }} />}
       <PhoneNotice onOpen={open} />
       {newBadge && <BadgePop id={newBadge} onClose={() => setNewBadge(null)} onSee={() => { setNewBadge(null); openMe('rewards') }} />}
       <Burst />

@@ -1,11 +1,9 @@
 // Every way a check-in can end goes through here: the optional "Check out" button or the
 // event ending. (Location is only checked once, at check-in, so there's no "left the area".)
 // The "here now" counts update by themselves, and if the parent turned on alerts, they get one.
-// Also: the 10-minute lock-in of check-in points and first-arrival prizes.
+// Also: the 10-minute lock-in of check-in points.
 import { updateDemo } from './demoState'
 import { autoCheckOut, checkOut, endedWhileAway, isLocked, lockIn, settleStay, type EndReason } from './points'
-import { claimFirstPrize } from './eventExtras'
-import { makeCode } from './store'
 import type { DemoState } from './demoState'
 import { noteCheckOut, leftWords, type ParentAlert } from './family'
 import { showNotice } from './notice'
@@ -37,7 +35,7 @@ export function endCheckIn(e: DemoEvent, reason: EndReason, events: DemoEvent[] 
     gained = got
     const [n2, a] = noteCheckOut(n, { kid: 'jordan', eventId: e.id, at: n.checkins[e.id].endedAt!, reason })
     if (a) alerts.push(a)
-    return claimLocked(n2, [e])
+    return n2
   })
   if (gained > 0) celebrate(gained, 'Stay bonus')
   sendAlerts(alerts, events)
@@ -71,7 +69,7 @@ export function autoEnd(events: DemoEvent[], away: Record<string, number> = {}) 
       next = n2
       if (a) alerts.push(a)
     }
-    return claimLocked(next, events)
+    return next
   })
   if (gained > 0) celebrate(gained, 'Stay bonus')
   celebrateAway(awayGot, events)
@@ -86,16 +84,6 @@ function celebrateAway(got: Record<string, number>, events: DemoEvent[]) {
 }
 export const awayLabel = (n: number, title: string) => `+${n} from ${title}`
 
-// First-arrival prizes are handed out at lock-in (no drive-by prize codes either).
-function claimLocked(s: DemoState, events: DemoEvent[]): DemoState {
-  let next = s
-  for (const e of events) {
-    const c = next.checkins[e.id]
-    if (c && isLocked(c) && e.firstPrize) next = claimFirstPrize(next, e, c.lockedAt ?? Date.now(), makeCode())[0]
-  }
-  return next
-}
-
 // Lock in (if 10 min are up), stay bonus, prizes. `label` says what the celebration shows.
 export function settleOne(e: DemoEvent, run: (s: DemoState) => DemoState = (s) => s) {
   let locked = 0
@@ -107,7 +95,7 @@ export function settleOne(e: DemoEvent, run: (s: DemoState) => DemoState = (s) =
     const [n, sg] = settleStay(l, e, Date.now())
     locked = wasLocked ? 0 : lg
     stay = sg + (wasLocked ? lg : 0)
-    return claimLocked(n, [e])
+    return n
   })
   if (locked > 0) celebrate(locked, 'Points locked in!')
   if (stay > 0) celebrate(stay, 'Stay bonus')
@@ -138,7 +126,7 @@ export function tick(events: DemoEvent[]) {
         miaGot += g
       }
     }
-    return claimLocked(next, events)
+    return next
   })
   if (locked > 0) celebrate(locked, 'Points locked in!')
   if (stay > 0) celebrate(stay, 'Stay bonus')

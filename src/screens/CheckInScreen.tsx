@@ -94,6 +94,8 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
           <li><strong>+{rules.hostCodeBonus}</strong> if you enter the host’s code (optional)</li>
           <li>One check-in per event · up to <strong>{rules.dailyMax}</strong> points a day</li>
         </ul>
+        <p className="muted small rules-note">Anything handed out at an event (stickers, drinks…) is for every kid there, app or not.
+          Only for app users: points, badges, School Challenge credit and Store prizes.</p>
       </div>
     </div>
   )

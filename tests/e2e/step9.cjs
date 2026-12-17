@@ -6,10 +6,10 @@ const out = '/home/user/community-cool/screenshots/';
   await require('./phone.cjs').passPrimer(p);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
-  // teen: set no-photos via parent first, then teen checks in to Hoops
+  // teen: set "photos from behind only" via parent first, then teen checks in to Hoops
   await p.click('.viewing'); await p.click('.role:has-text("Parent")'); await p.waitForTimeout(300);
   await p.click('.consent'); await p.click('.approve .btn.primary');
-  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("No photos")');
+  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("behind")');
   await p.click('.viewing'); await p.click('.role:has-text("Teen")'); await p.waitForTimeout(300);
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);
   await p.click('.ci-sheet .btn:has-text("Done")');

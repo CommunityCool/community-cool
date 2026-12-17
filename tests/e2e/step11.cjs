@@ -14,7 +14,7 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   console.log('after reset role:', (await p.textContent('.viewing span')).trim(), '| banner:', !!(await p.$('.wait-banner')));
   // Core story
   await p.click('.wait-banner .btn'); await p.click('.consent'); await p.click('.approve .btn.primary');
-  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("No photos")');
+  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("behind")');
   await as(p, 'Teen'); await p.click('.tab:has-text("Explore")'); await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(400);
   console.log('event stats:', (await p.textContent('.stats')).replace(/\s+/g, ' '));
   await p.click('.event-page .back'); await p.waitForTimeout(300);
@@ -33,7 +33,6 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   // District
   await as(p, 'Parent'); await p.click('.chap-row:has-text("Family Build") .btn'); await p.waitForTimeout(2500);
   console.log('Mia pts:', await p.textContent('.kid-card >> nth=1 >> .kid-stats div:nth-child(2) strong'));
-  await p.click('.tab:has-text("Photos")'); await p.click('.pp-event >> nth=0 >> .linkish >> nth=0'); await p.click('.rm-sheet .btn.primary');
   await as(p, 'Approver'); await p.click('.chip:has-text("School District")'); await p.click('.q-card:has-text("Volleyball") .btn.primary'); await p.waitForTimeout(300);
   await p.click('.tab:has-text("Safety")'); console.log('safety requests:', await p.$$eval('.sf-card', x => x.length));
   // City

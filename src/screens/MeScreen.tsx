@@ -9,8 +9,6 @@ import { BadgeArt } from '../components/BadgeArt'
 import { kindLabel, PointsHistory } from '../components/PointsHistory'
 import { placeById } from '../data/places'
 import { dayLabel, timeRange } from '../events'
-import { showNotice } from '../notice'
-import { reminderText } from '../components/GoingSheet'
 import { showGoingSheet } from '../going'
 import { updateDemo, useDemo } from '../demoState'
 import { roles } from '../roles'
@@ -109,18 +107,17 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
 
       <h2 className="me-h2">Your plans</h2>
       {plans.length === 0 && <p className="muted">Tap “I’m going” on an event and it shows up here with a reminder.</p>}
+      {demo.waitlist.length > 0 && <p className="muted small">On the waitlist for {demo.waitlist.length} event{demo.waitlist.length > 1 ? 's' : ''}. If a spot opens, it’s yours and we’ll let you know.</p>}
       <ul className="activity plans">
         {plans.map((e) => (
           <li key={e.id}>
             <span><strong>{e.title}</strong><small>{dayLabel(e.start)} · {timeRange(e)} · {placeById[e.placeId].name}</small>
-              <small className="plan-remind"><Icon name="bell" size={14} /> Reminder 1 hour before</small></span>
+              <small className="plan-remind"><Icon name="bell" size={14} /> {demo.notif.on ? 'Reminders: evening before + 1 hour before'
+                : (demo.remindMe[e.id] ?? []).length ? 'Reminder set' : 'No reminder (notifications off)'}</small></span>
             <button className="btn sm ghost" onClick={() => showGoingSheet(e.id)} aria-label={`Add ${e.title} to calendar`}><Icon name="calendar" size={18} /></button>
           </li>
         ))}
       </ul>
-      {plans.length > 0 && (
-        <button className="btn demo-btn" onClick={() => { window.scrollTo(0, 0); showNotice(reminderText(plans[0])) }}>Demo: show a sample reminder</button>
-      )}
 
       <h2 className="me-h2">Levels</h2>
       <ol className="ladder">
@@ -149,18 +146,6 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
         </div>
         <button className="btn primary" onClick={onStore}>Store</button>
       </section>
-
-      {demo.eventRewards.length > 0 && (<>
-        <h2 className="me-h2">Event prizes</h2>
-        <ul className="activity">
-          {demo.eventRewards.map((r) => (
-            <li key={r.eventId}>
-              <span><strong><Icon name="gift" size={15} /> {r.prize}</strong><small>#{r.place} to check in · {title(r.eventId)}</small></span>
-              <b className="mono">{r.code}</b>
-            </li>
-          ))}
-        </ul>
-      </>)}
 
       {seasonCodes.length > 0 && (<>
         <h2 className="me-h2">Season prizes</h2>

@@ -34,11 +34,55 @@ what's in progress and what's next. Build only what the owner asks for now.
 - **Wordmark**: "Community" in white, "Cool" in **solid lime everywhere, never a gradient**. The header is text-only,
   with no icon next to the name, and keeps at least 8px between "Cool" and the points pill (checked at 375px, 1,200 pts).
 - **The bolt stays the points symbol** (points pill and elsewhere).
-- **Opening**: X-style pop in `index.html`: the icon (96px) centered on near-black, hold ~300ms, dip to 85%, zoom to
-  15x while fading; 800ms in all (under 1 second). Only on a fresh open (per-session flag), never on tab or role
+- **Opening**: X-style pop in `index.html`: the icon (96px) centered on near-black, hold ~800ms, dip to 85%, zoom to
+  15x while fading; about 1.3 seconds in all (owner, Dec 17 2026: logo holds half a second longer). Only on a fresh open (per-session flag), never on tab or role
   changes; tap to skip; Reduce Motion gets a 150ms fade; phone view only (not on the computer view with the QR panel).
   Test browsers skip it unless localStorage `cc-splash` = `on` (`tests/e2e/brand.cjs`).
 - **Tagline** for link previews: "Find events. Check in. Earn prizes."
+
+## Kid & parent rules (owner, Dec 17 2026)
+- **Prizes only when everyone gets one.** An event prize needs a set limit, and the prize count must cover the full
+  limit; events with no limit can't offer a physical prize. Never "first 25" or "X left" for event prizes. Wording:
+  "Prize for everyone who checks in: free sports drink" (plus the sponsor's name if there is one).
+- **Giveaways at an event are for every kid there, app or not.** Points, badges, School Challenge credit and Store
+  prizes are app-only (said on Check in → "How points work").
+- **"Going" on limited events**: on the event day a "Still going?" check (Yes / Can't make it). "Can't make it", or
+  no answer by 2 hours before the start, gives the spot back. Full events show "Join waitlist"; a freed spot goes to
+  the next kid automatically, with a notification. Quiet no-show rule: after 2 no-shows at limited events, that kid
+  confirms a day ahead; only that kid sees why, no shaming. Events without a limit never ask.
+- **Notifications: only three kinds**: (a) reminders for events you're going to, the evening before (7 PM) and 1 hour
+  before; (b) "Still going?" checks; (c) "New one posted" for kinds of events you've checked into, on/off per kind,
+  at most about one a week. Parents get the same event reminders for events their kid is going to. Settings: Me →
+  Settings → Notifications (one switch + the three kinds); the parent can switch kinds off. No quiet-hours change.
+- **Asking permission**: never on first open; right after the first "I'm going" tap, with a short friendly prompt
+  ("Want a reminder before events?"), then the phone's own question. On iPhone, web push only works for a web app
+  added to the Home Screen (iOS/iPadOS 16.4+), and the permission request must come from a tap
+  ([WebKit](https://webkit.org/?p=13878), [Apple](https://developer.apple.com/documentation/usernotifications/sending-web-push-notifications-in-web-apps-and-browsers)).
+  Not yet confirmed: whether, after "Don't Allow", the app can ever ask again or people must change it in Settings
+  (no official Apple page found; check before launch), so the friendly prompt comes first and "Not now" never
+  triggers the phone's question. The demo shows notifications as in-app banners styled like
+  a phone notification.
+- **Reminder button only when notifications are off**: "Remind me day of", plus "Remind me the day before" when the
+  event isn't today; tapping one shows "Turn on notifications to get reminders for every event automatically" with a
+  button to the Notifications setting. Reminder words always come from the real date and time ("tonight at 7:15
+  PM", "tomorrow at…"). Taking back "I'm going" clears every reminder and answer for that event.
+- **Photos**: only approved hosts post; every face is blurred or covered with an emoji before posting (no parent
+  approval step); keep the "Faces blurred" label. Photos only on the event page (no parent Photos tab). Everyone
+  (teens and parents) can tap **Report**: the photo is hidden at once with "Hidden while the Community Cool team
+  reviews it." and "Reviewed by the Community Cool team". There is no "no photos please" option or badge; parents can
+  still pick "photos from behind only".
+- **Back swipe**: every back-arrow page is a step in the browser history (event pages: `#event-…`; others:
+  `src/useBackStep.ts`), so the phone's own swipe from the left edge goes back, in Safari and from the Home Screen.
+  We don't add our own swipe: iPhone's edge swipe can't be turned off by a web page, so a second one would go back
+  twice ([WebKit bug 149015](https://bugs.webkit.org/show_bug.cgi?id=149015)). Keep the ← arrow.
+- **Directions open your own map app**: iPhone/iPad `maps://?daddr=<address>`, Android `geo:0,0?q=lat,lng(Name)`,
+  computer Apple Maps on the web; "Other apps": Google Maps and Waze (`src/directions.ts`).
+- **Joining**: the teen types a parent's phone number; the parent gets a text with a link, makes an account and sees
+  the request with the teen's name, school and grade. Or, together, the teen shows a 6-digit code. Demo only shows
+  the wording (teen's "Waiting for parent approval" banner; "Sent from Jordan's phone to your number." on the parent's card).
+- **Age tags**: "Grades K–5", "Grades 6–8", "Grades 9–12", "Grades 6–12", "All ages" (`src/ages.ts`), shown subtly on
+  cards and the event page. "Who it's for" filter row (Elementary, Middle, High, All ages): a teen's feed defaults to
+  their own level + all ages (K–5-only hidden); a chaperone parent (Mia, 4th grade) defaults to elementary + all ages.
 
 ## 3. Working with the owner
 - The owner has never coded and tests on their iPhone. Explain things in plain words.
@@ -55,7 +99,8 @@ what's in progress and what's next. Build only what the owner asks for now.
   Nothing may hide under the bottom tab bar. A check passes only with `errors: []` and no `FAIL` / `TimeoutError`
   (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
   `header.cjs` checks the solid header on every tab for all four roles; `livecorner`, `popup`, `swipe`,
-  `checkinagain`, `safearea` check the Dec 12 subtle fixes; `brand` checks the branding pass).
+  `checkinagain`, `safearea` check the Dec 12 subtle fixes; `brand` checks the branding pass; `kidparent` checks the
+  kid & parent batch).
 - Covers keep the top-right LIVE-badge corner free of text; full-screen top rows add `env(safe-area-inset-top)`;
   bottom sheets close by swiping down (`src/sheetDrag.ts`); points never pay twice for one event (check in again).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
@@ -73,6 +118,12 @@ and refresh "In progress" and "Next".
 - what changed, as the owner will see it in the app
 - what was tested, and that it's live on the demo link
 - anything that didn't work, anything that drifted from compact mode, and anything the owner must do (exact taps)
+
+## Pre-launch list (simulated in the demo; needs a real server first; full list in the roadmap)
+- Real push notifications (needs a server, and the Home Screen install on iPhone)
+- Real texts/links for parent approval requests
+- Real prize-code scanning at sponsor shops (ties into server-checked prize codes)
+- Real face blurring (detect and blur or emoji-cover every face before a photo posts)
 
 ## 9. Future plans (don't build yet)
 - Elementary schools will be a 3rd separate league. Elementary accounts will likely be run by parents on behalf of their

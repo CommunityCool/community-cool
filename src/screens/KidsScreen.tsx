@@ -1,3 +1,4 @@
+import { schools } from '../community/sun-prairie'
 import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { kids, OWN_ACCOUNT_FROM_GRADE } from '../data/family'
@@ -27,8 +28,9 @@ function ApproveCard() {
       <p className="eyebrow"><Icon name="inbox" size={16} /> New request</p>
       <div className="kid-head">
         <Avatar look={demo.avatarLook} size={56} />
-        <div><h2>{jordan.name} wants to join</h2><span className="muted">{jordan.grade}th grade · sample teen</span></div>
+        <div><h2>{jordan.name} wants to join</h2><span className="muted">{schools.find((x) => x.id === jordan.school)?.name ?? 'School'} · {jordan.grade}th grade · sample teen</span></div>
       </div>
+      <p className="muted small sent-from">Sent from {jordan.name.split(' ')[0]}’s phone to your number.</p>
       <p className="muted">If you approve, {jordan.name.split(' ')[0]} can:</p>
       <ul className="checks">
         <li><Icon name="check" size={16} /> Find free public events and tap “I’m going”</li>
