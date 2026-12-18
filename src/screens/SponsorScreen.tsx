@@ -3,7 +3,7 @@ import { updateDemo, useDemo } from '../demoState'
 import { useEvents } from '../useEvents'
 import {
   allMonths, change, exact, initials, lastsAbout, monthsSinceJoined, monthStats, prizeLeft, prizeWhere, setAside, showStat, SPONSOR,
-  trendStats, under5, type ShopPrize, type TrendKey,
+  trendStats, fewer5, SMALL_NOTE, type ShopPrize, type TrendKey,
 } from '../sponsor'
 import { goingCount } from '../counts'
 import { markUsed } from '../store'
@@ -12,7 +12,7 @@ import { useBackStep } from '../useBackStep'
 import { Icon } from '../components/Icon'
 
 // Sponsor view (owner, Dec 17–18 2026): the made-up shop "Prairie Scoops", two tabs: Stats and My shop.
-// Totals only, never kid names or photos; any count of kids under 5 shows as "Under 5".
+// Never kid names or photos; a count of 1–4 kids shows as "Fewer than 5" (0 is 0).
 const monthName = (d: Date) => fmt(d, { month: 'long', year: 'numeric' })
 
 // ---------- Stats ----------
@@ -52,10 +52,10 @@ export function SponsorStats() {
       </div>
 
       <div className="sp-grid">
-        <div className="sp-stat"><strong>{under5(s.kids)}</strong><span>kids reached</span>
+        <div className="sp-stat"><strong>{fewer5(s.kids)}</strong><span>kids reached</span>
           <small className={pct >= 0 ? 'up' : 'down'}>{pct >= 0 ? '+' : ''}{pct}% vs last month</small></div>
-        <div className="sp-stat"><strong>{under5(s.cameIn)}</strong><span>kids came into your shop</span>
-          <small>{under5(s.withParent)} with a parent</small></div>
+        <div className="sp-stat"><strong>{fewer5(s.cameIn)}</strong><span>kids came into your shop</span>
+          <small>{fewer5(s.withParent)} with a parent</small></div>
         <div className="sp-stat"><strong>{exact(s.freeItems)}</strong><span>free items given</span>
           <small>about {exact(s.freeItems / Math.max(1, s.events))} per event</small></div>
         <div className="sp-stat"><strong>{exact(s.events)}</strong><span>events sponsored</span>
@@ -77,7 +77,7 @@ export function SponsorStats() {
         </section>
       )}
 
-      <p className="sp-foot muted small"><Icon name="lock" size={14} /> Totals only · no kid names or photos</p>
+      <p className="sp-foot muted small"><Icon name="lock" size={14} /> {SMALL_NOTE}</p>
       {allTime && <AllTime onClose={() => setAllTime(false)} />}
     </div>
   )
@@ -144,7 +144,6 @@ function AllTime({ onClose }: { onClose: () => void }) {
           <tbody>{months.map((m, i) => <tr key={i}><td>{monthName(m.month)}{m.partial ? ' (so far)' : ''}</td><td>{showStat(k, m[k])}</td></tr>)}</tbody>
         </table>
       </details>
-      <p className="sp-foot muted small"><Icon name="lock" size={14} /> Totals only · no kid names or photos · any count of kids under 5 shows as “Under 5”</p>
     </div>
   )
 }
@@ -194,14 +193,14 @@ export function MyShop() {
           <ul>
             {upcoming.map((e) => (
               <li key={e.id} className="shop-row">
-                <span><strong>{e.title}</strong><small>{fmtDay(e.start)} · {setAside(e.prize!.item, e.prize!.count)} · {under5(goingCount(e, demo))} going</small></span>
+                <span><strong>{e.title}</strong><small>{fmtDay(e.start)} · {setAside(e.prize!.item, e.prize!.count)} · {fewer5(goingCount(e, demo))} going</small></span>
               </li>
             ))}
           </ul>
         )}
       </section>
 
-      <p className="sp-foot muted small"><Icon name="lock" size={14} /> Totals only · no kid names or photos</p>
+      <p className="sp-foot muted small"><Icon name="lock" size={14} /> {SMALL_NOTE}</p>
 
       {sheet === 'scan' && <ScanSheet onClose={() => setSheet(null)} />}
       {sheet === 'shop' && <ShopSheet onClose={() => setSheet(null)} />}

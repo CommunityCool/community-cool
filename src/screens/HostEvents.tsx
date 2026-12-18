@@ -1,4 +1,5 @@
 import { useEvents } from '../useEvents'
+import { fewer5, SMALL_NOTE } from '../sponsor.ts'
 import { useEffect, useState } from 'react'
 import { dayLabel, isLive, timeRange, type DemoEvent } from '../events'
 import { placeById } from '../data/places'
@@ -62,8 +63,8 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
               </span>
             </button>
             <div className="host-counts">
-              {live && <span><strong>{here}</strong> checked in</span>}
-              <span><strong>{goingCount(e, demo)}</strong> going</span>
+              {live && <span><strong>{fewer5(here)}</strong> here now</span>}
+              <span><strong>{fewer5(goingCount(e, demo))}</strong> going</span>
               {posted.length > 0 && <span><strong>{posted.length}</strong> photo{posted.length > 1 ? 's' : ''} posted{hidden ? ` (${hidden} hidden)` : ''}</span>}
             </div>
             {live && !paused && !down && !e.canceled && (
@@ -78,6 +79,8 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
           </section>
         )
       })}
+
+      <p className="sp-foot muted small"><Icon name="lock" size={14} /> {SMALL_NOTE}</p>
 
       <h2 className="ep-h2">Sent for approval</h2>
       {subs.length === 0 ? (

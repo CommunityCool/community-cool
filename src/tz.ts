@@ -2,6 +2,7 @@
 // whatever time zone the phone or browser is set to. All calendar math (days, hours, weeks, months) and
 // every date or time shown on screen goes through here. Tested in tests/tz.test.ts.
 import { sunPrairie } from './community/sun-prairie.ts'
+import { fixEs, locale } from './i18n.ts'
 
 // Click-through checks (tests/e2e) give the browser a time zone where it's mid-afternoon, so the sample "live"
 // events are live whenever the checks run. In a test browser the app follows that zone, unless the check sets
@@ -57,6 +58,7 @@ export const hm = (t: Date | number) => { const w = wall(t); return `${String(w.
 export const minutesOfDay = (t: Date | number) => { const w = wall(t); return w.h * 60 + w.mi }
 
 // Text in Sun Prairie time
-export const fmt = (t: Date | number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleString('en-US', { ...o, timeZone: TZ })
+// English, or Spanish when the app is in Español ("jueves 17 de diciembre, 7:15 p. m.")
+export const fmt = (t: Date | number, o: Intl.DateTimeFormatOptions) => fixEs(new Date(t).toLocaleString(locale(), { ...o, timeZone: TZ }))
 export const fmtTime = (t: Date | number) => fmt(t, { hour: 'numeric', minute: '2-digit' }) // "6:30 PM"
 export const fmtDay = (t: Date | number, o: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric' }) => fmt(t, o) // "Mon, Dec 21"

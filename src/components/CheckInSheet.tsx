@@ -10,6 +10,7 @@ import { useNow } from '../useNow'
 import { Icon } from './Icon'
 import { endCheckIn, settleOne } from '../checkout'
 import { useEvents } from '../useEvents'
+import { isComeback } from '../progress'
 
 type Phase =
   | { kind: 'primer' }
@@ -221,6 +222,9 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
           <p className="muted">{e.title} · {place.name}</p>
         </div>
       </div>
+      {active && isComeback(demo.ledger.filter((l) => l.kind === 'base').map((l) => l.at), c.at) && (
+        <p className="welcome-back" role="status"><Icon name="wave" size={16} /> Welcome back! Good to see you.</p>
+      )}
 
       {!locked && active && (
         <div className="lock-card" role="status">

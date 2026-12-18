@@ -78,3 +78,19 @@ test('badges: first check-in, code, explorer, streak, full stay', () => {
   assert.ok(!got.includes('prize'))
   assert.ok(badgesFor({ ...s, redemptions: [{ at: NOW }] }, v, weeklyStreak([], NOW)).find((x) => x.id === 'prize')!.earned)
 })
+
+test('Welcome back: a check-in after 2+ weeks with none is a comeback, and can happen again', async () => {
+  const { isComeback, comebacks, canAddBreak, addBreak } = await import('../src/progress.ts')
+  const { zoned } = await import('../src/tz.ts')
+  const thu = zoned(2026, 11, 17, 16).getTime() // Thu Dec 17 2026
+  const wk = 7 * 864e5
+  assert.equal(isComeback([thu], thu), false, 'a first-ever check-in is not a comeback')
+  assert.equal(isComeback([thu - wk, thu], thu), false, 'last week: streak alive')
+  assert.equal(isComeback([thu - 2 * wk, thu], thu), false, 'one empty week is not enough')
+  assert.equal(isComeback([thu - 3 * wk, thu], thu), true, '2 empty weeks: welcome back')
+  assert.equal(isComeback([thu - 3 * wk, thu, thu + 864e5], thu + 864e5), false, 'only the first check-in that week')
+  assert.equal(comebacks([thu - 9 * wk, thu - 3 * wk, thu]), 2, 'earned again on a later comeback')
+  assert.ok(canAddBreak([], thu) && !canAddBreak([thu - wk], thu))
+  const s = addBreak({ lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] } as any, thu)
+  assert.equal(isComeback([...s.ledger.map((l: any) => l.at), thu], thu), true, 'demo helper sets up a comeback')
+})

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { getLang } from '../i18n'
+import { eventBlurbsEs } from '../i18n/eventBlurbs'
 import { categoryById } from '../data/categories'
 import { placeById } from '../data/places'
 import { hostById } from '../data/hosts'
@@ -14,7 +16,7 @@ import { isHidden, gradesAllow, NO_REASON, requestRemoval } from '../family'
 import { reviewedBy } from '../family'
 import { kids } from '../data/family'
 import { checkInMia } from '../chaperone'
-import { goingCount, hereNow } from '../counts'
+import { checkedInTotal, goingCount, hereNow } from '../counts'
 import { cantMakeIt, notifAskedFor, notifOnFor, plansOf, showGoingSheet, spotOpens, stillGoingYes, toggleGoing, type Who } from '../going'
 import { checkOpens, confirmBy, limited, needsStillGoing, noShows, NO_SHOW_LIMIT, type ManualReminder } from '../plans'
 import { missedCount } from '../useNudges'
@@ -148,8 +150,10 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         <h1 className="ep-title">{e.title}</h1>
 
         <div className="stats">
-          {live && (
-            <div className="stat"><strong>{hereNow(e, demo)}</strong><span>checked in</span></div>
+          {live ? (
+            <div className="stat"><strong>{hereNow(e, demo)}</strong><span>here now</span></div>
+          ) : now.getTime() >= e.end.getTime() && (
+            <div className="stat"><strong>{checkedInTotal(e, demo)}</strong><span>checked in</span></div>
           )}
           <div className="stat"><strong>{going}</strong><span>going</span></div>
         </div>
@@ -195,7 +199,7 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
         </ul>
 
         <h2 className="ep-h2">About</h2>
-        <p className="ep-blurb">{e.blurb}</p>
+        <Blurb e={e} />
 
         <h2 className="ep-h2">Photos from the host</h2>
         <p className="fine">Only approved hosts post photos. Every face is blurred or covered with an emoji before it posts. No one is ever named or tagged. See something wrong? Tap Report.</p>
@@ -223,4 +227,17 @@ export function EventPage({ event: e, onBack, onCheckIn }: { event: DemoEvent; o
       </div>
     </div>
   )
+}
+
+// Spanish: the sample events' descriptions were translated ahead of time, as a preview of automatic translation
+// (owner, Dec 18 2026). "Ver original" shows the English. A host's own (edited) text shows as written.
+function Blurb({ e }: { e: DemoEvent }) {
+  const [original, setOriginal] = useState(false)
+  const tr = getLang() === 'es' && eventBlurbsEs[e.id]?.en === e.blurb ? eventBlurbsEs[e.id].es : null
+  if (!tr) return <p className="ep-blurb">{e.blurb}</p>
+  return (<>
+    <p className="ep-blurb" lang={original ? 'en' : 'es'}>{original ? e.blurb : tr}</p>
+    <p className="ep-tr muted small">{original ? <>Original en inglés · <button className="linkish" onClick={() => setOriginal(false)}>Ver traducción</button></>
+      : <>Traducido automáticamente · <button className="linkish" onClick={() => setOriginal(true)}>Ver original</button></>}</p>
+  </>)
 }

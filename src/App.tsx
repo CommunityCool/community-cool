@@ -35,9 +35,12 @@ import { useNudges } from './useNudges'
 import { PhoneNotice } from './components/PhoneNotice'
 import { BadgePop } from './components/BadgePop'
 import { useProgress } from './useProgress'
+import { setFormal, useLang } from './i18n'
 
 export default function App() {
   const demo = useDemo()
+  const lang = useLang() // English / Español: the whole app re-renders in the new language right away
+  setFormal(demo.role !== 'teen') // Spanish: tú for teens, usted for parents, hosts, approvers and sponsors
   const tabs = tabsByRole[demo.role]
   const [tabId, setTabId] = useState<TabId>(tabs[0].id)
   const [meTab, setMeTab] = useState<MeTab>('progress')
@@ -127,7 +130,7 @@ export default function App() {
 
   // Badge unlock pop-up: only for badges earned while the app is open (not on reload)
   const { badges } = useProgress()
-  const earnedIds = badges.filter((b) => b.earned).map((b) => b.id).join(',')
+  const earnedIds = badges.filter((b) => b.earned).map((b) => (b.id === 'welcome' ? `welcome:${b.have}` : b.id)).join(',')
   const seenBadges = useRef<string | null>(null)
   const [newBadge, setNewBadge] = useState<string | null>(null)
   useEffect(() => {
@@ -136,7 +139,7 @@ export default function App() {
     if (prev === null) return
     const fresh = earnedIds.split(',').filter((id) => id && !prev.split(',').includes(id))
     if (fresh.length) {
-      const t = setTimeout(() => setNewBadge(fresh[0]), 2400)
+      const t = setTimeout(() => setNewBadge(fresh[0].split(':')[0]), 2400)
       return () => clearTimeout(t)
     }
   }, [earnedIds])
@@ -194,7 +197,7 @@ export default function App() {
       <div className="demo-tag">SAMPLE DATA — DEMO ONLY</div>
       </header>
 
-      <main className="screen" key={demo.role + tab.id}>
+      <main className="screen" key={demo.role + tab.id + lang}>
         {((demo.role === 'teen' && demo.suspended.includes('jordan')) || (demo.role === 'host' && demo.suspended.includes('dana'))) && tab.id !== 'map' && (
           <div className="wait-banner paused">
             <p><strong>{demo.role === 'teen' ? 'Your account is paused by the Safety team.' : 'Your hosting is paused by the Safety team.'}</strong>

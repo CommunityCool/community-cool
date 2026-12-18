@@ -2,8 +2,9 @@ import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { levels, rules } from '../rules'
 import { levelFor, stayMinutes } from '../points'
-import { addPastWeek, PAST_WEEK_POINTS } from '../progress'
+import { addBreak, addPastWeek, canAddBreak, PAST_WEEK_POINTS } from '../progress'
 import { useProgress } from '../useProgress'
+import { LanguagePicker } from '../components/LanguagePicker'
 import { StreakCard } from '../components/StreakCard'
 import { BadgeArt } from '../components/BadgeArt'
 import { kindLabel, PointsHistory } from '../components/PointsHistory'
@@ -165,7 +166,7 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
         {badges.map((b) => (
           <div key={b.id} className={'badge' + (b.earned ? ' earned' : '')}>
             <BadgeArt id={b.id} earned={b.earned} size={54} />
-            <strong>{b.name}</strong>
+            <strong>{b.name}{b.have > 1 && b.need === 1 && b.id === 'welcome' ? ` ×${b.have}` : ''}</strong>
             <small>{b.how}</small>
             {!b.earned && b.need > 1 && <span className="bar" aria-label={`${b.have} of ${b.need}`}><i style={{ width: `${(100 * b.have) / b.need}%` }} /></span>}
           </div>
@@ -191,6 +192,7 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
       </>)}
 
       {tab === 'settings' && (<>
+      <LanguagePicker />
       <NudgeCard />
 
       <section className="privacy">
@@ -205,6 +207,11 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
       <button className="btn demo-btn" onClick={() => updateDemo((s) => addPastWeek(s, Date.now()))}>
         Demo: add a past week of activity (+{PAST_WEEK_POINTS} pts)
       </button>
+      <button className="btn demo-btn" disabled={!canAddBreak(demo.ledger.filter((l) => l.kind === 'base').map((l) => l.at), Date.now())}
+        onClick={() => updateDemo((s) => addBreak(s, Date.now()))}>
+        Demo: last event was 3 weeks ago
+      </button>
+      <p className="muted small">Demo helper: then check in at a live event to earn the Welcome back badge (only works with nothing in the last 2 weeks).</p>
       <p className="muted small">Demo helper: adds 3 sample visits in the week before your earliest activity, so you can show level-ups, the streak, badges and the Store. Max {rules.dailyMax} pts/day still applies to real check-ins.</p>
       </>)}
     </div>

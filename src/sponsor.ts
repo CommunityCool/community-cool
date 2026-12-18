@@ -1,6 +1,6 @@
 // The sponsor view's monthly numbers (owner, Dec 17 2026). FAKE sample numbers for the made-up shop
 // "Prairie Scoops", made the same way every time for a given month. Tested in tests/sponsor.test.ts.
-// Totals only: no kid names or photos, and any count of kids under 5 shows as "Under 5" (so nobody can be singled out).
+// No kid names or photos, and a count of 1–4 kids shows as "Fewer than 5" (so nobody can be singled out); 0 stays 0.
 
 import { wall, zoned } from './tz.ts'
 
@@ -8,9 +8,10 @@ export const SPONSOR = 'Prairie Scoops'
 // The month Prairie Scoops joined (sample). The month picker and the All time graph start here.
 export const JOINED = { y: 2026, mo: 6 } // July 2026 (mo: 0–11)
 
-// "Under 5" is only for counts of kids (owner, Dec 18 2026), so nobody can be singled out.
-// Counts of events, items and logo views are shown exactly.
-export const under5 = (n: number) => (n < 5 ? 'Under 5' : exact(n))
+// "Fewer than 5" is only for counts of 1–4 kids (owner, Dec 18 2026: "Under 5" read like an age), so nobody can be
+// singled out; 0 shows as 0. Counts of events, items and logo views are shown exactly.
+export const fewer5 = (n: number) => (n >= 1 && n < 5 ? 'Fewer than 5' : exact(n))
+export const SMALL_NOTE = 'No kid names or photos · counts of 1–4 kids show as “Fewer than 5”'
 export const exact = (n: number) => Math.round(n).toLocaleString('en-US')
 
 export type MonthStats = {
@@ -87,7 +88,7 @@ export const trendStats: { id: TrendKey; label: string; kidCount: boolean }[] = 
   { id: 'visits', label: 'Visits', kidCount: false },
   { id: 'logoViews', label: 'Logo seen', kidCount: false },
 ]
-export const showStat = (k: TrendKey, n: number) => (trendStats.find((t) => t.id === k)!.kidCount ? under5(n) : exact(n))
+export const showStat = (k: TrendKey, n: number) => (trendStats.find((t) => t.id === k)!.kidCount ? fewer5(n) : exact(n))
 
 // "Change vs last month", as a whole percent (this month is compared at the same point of last month).
 export function change(s: MonthStats, now: Date) {

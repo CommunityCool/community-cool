@@ -1,16 +1,17 @@
 // Sponsor view numbers (owner, Dec 17–18 2026). Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { allMonths, exact, lastsAbout, monthsSinceJoined, monthStats, prizeLeft, prizeWhere, setAside, showStat, startingShopPrizes, under5 } from '../src/sponsor.ts'
+import { allMonths, exact, lastsAbout, monthsSinceJoined, monthStats, prizeLeft, prizeWhere, setAside, showStat, startingShopPrizes, fewer5 } from '../src/sponsor.ts'
 import { zoned } from '../src/tz.ts'
 
-test('"Under 5" is only for counts of kids; other numbers are exact', () => {
-  assert.equal(under5(0), 'Under 5')
-  assert.equal(under5(4), 'Under 5')
-  assert.equal(under5(5), '5')
-  assert.equal(under5(1234), '1,234')
+test('"Fewer than 5" is only for counts of 1–4 kids; 0 is 0; other numbers are exact', () => {
+  assert.equal(fewer5(0), '0')
+  assert.equal(fewer5(1), 'Fewer than 5')
+  assert.equal(fewer5(4), 'Fewer than 5')
+  assert.equal(fewer5(5), '5')
+  assert.equal(fewer5(1234), '1,234')
   assert.equal(exact(3), '3')
-  assert.equal(showStat('cameIn', 3), 'Under 5')
+  assert.equal(showStat('cameIn', 3), 'Fewer than 5')
   assert.equal(showStat('visits', 3), '3')
   assert.equal(showStat('logoViews', 2570), '2,570')
 })

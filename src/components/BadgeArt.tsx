@@ -9,6 +9,7 @@ const looks: Record<BadgeId, { color: string; icon: string }> = {
   streak3: { color: '#ff8a3d', icon: 'flame' },
   stayer: { color: '#a98bff', icon: 'clock' },
   prize: { color: '#ffd23d', icon: 'gift' },
+  welcome: { color: '#3dffb0', icon: 'wave' },
 }
 
 export function BadgeArt({ id, earned, size = 64 }: { id: BadgeId; earned: boolean; size?: number }) {
