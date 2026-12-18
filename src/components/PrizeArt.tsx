@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { PrizeArtId } from '../data/prizes'
+import { t } from '../i18n'
 
 // Prize covers are typographic, like a gift card or coupon: the prize in big
 // letters on the giver's color. No drawings, no logos.
@@ -13,8 +14,8 @@ export function PrizeArt({ id, color, className }: { id: PrizeArtId; color: stri
   const [a, b] = words[id]
   return (
     <div className={'prize-cover ' + (className ?? '')} style={{ '--pc': color } as CSSProperties} aria-hidden="true">
-      <span className="pc-a">{a}</span>
-      <span className="pc-b">{b}</span>
+      <span className="pc-a">{t(a)}</span>
+      <span className="pc-b">{t(b)}</span>
       <i className="pc-notch l" /><i className="pc-notch r" />
     </div>
   )

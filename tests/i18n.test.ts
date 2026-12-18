@@ -52,7 +52,7 @@ test('Spanish dates follow the RAE: "jueves 17 de diciembre, 7:15 p. m."', async
   setLang('es')
   const d = zoned(2026, 11, 17, 19, 15)
   assert.equal(fmt(d, { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' '), 'jueves 17 de diciembre, 7:15 p. m.')
-  assert.equal(fixEs('9:00 a.m.'), '9:00 a. m.')
+  assert.equal(fixEs('9:00 a.m.'), '9:00\u00a0a.\u00a0m.', 'no-break spaces: never splits')
   setLang('en')
   assert.equal(fmt(d, { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' '), '7:15 PM')
 })

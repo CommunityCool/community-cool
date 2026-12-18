@@ -3,6 +3,7 @@ import { updateDemo, type DemoState } from './demoState'
 import { checkIn } from './points'
 import { celebrate } from './celebrate'
 import type { DemoEvent } from './events'
+import { t } from './i18n.ts'
 
 export function checkInMia(e: DemoEvent) {
   let res: ReturnType<typeof checkIn<DemoState['mia']>> | null = null
@@ -12,6 +13,6 @@ export function checkInMia(e: DemoEvent) {
     return r.ok ? { ...s, mia: r.state } : s
   })
   const r = res as ReturnType<typeof checkIn<DemoState['mia']>> | null
-  if (r?.ok) celebrate(0, 'Stay 10 min to lock in Mia’s points', 'Checked in!')
+  if (r?.ok) celebrate(0, t('Stay 10 min to lock in Mia’s points'), t('Checked in!'))
   return r
 }

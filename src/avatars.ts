@@ -4,6 +4,7 @@
 // Tested in tests/phase2.test.ts; drawn by components/Avatar.tsx.
 
 import { levels } from './rules.ts'
+import { t } from './i18n.ts'
 
 export type StyleId = 'initial' | 'mono' | 'orbit' | 'pixel' | 'wave' | 'prism' | 'spark'
 export type ColorId = 'lime' | 'ocean' | 'ember' | 'grape' | 'mint' | 'candy' | 'sunset' | 'chrome' | 'midnight' | 'gold' | 'aurora'
@@ -62,16 +63,18 @@ export function isUnlocked(u: Unlock, levelIndex: number, seasonSteps: string[] 
 }
 
 export function unlockLabel(u: Unlock) {
-  return 'level' in u ? `Level ${u.level + 1} · ${levels[u.level].name}` : `${u.season[0].toUpperCase()}${u.season.slice(1)} Season reward`
+  if ('level' in u) return t('Level {n} · {level}', { n: u.level + 1, level: t(levels[u.level].name) })
+  const reward = `${u.season[0].toUpperCase()}${u.season.slice(1)} Season reward` // e.g. "Winter Season reward" (in the Spanish list)
+  return t(reward)
 }
 
 // What a level-up unlocks (shown on the Level up card)
 export function unlocksAtLevel(levelIndex: number): string[] {
   const at = (u: Unlock) => 'level' in u && u.level === levelIndex
   return [
-    ...styles.filter((x) => at(x.unlock)).map((x) => `${x.name} style`),
-    ...colors.filter((x) => at(x.unlock)).map((x) => `${x.name} color`),
-    ...frames.filter((x) => at(x.unlock)).map((x) => `${x.name} frame`),
+    ...styles.filter((x) => at(x.unlock)).map((x) => t('{name} style', { name: t(x.name) })),
+    ...colors.filter((x) => at(x.unlock)).map((x) => t('{name} color', { name: t(x.name) })),
+    ...frames.filter((x) => at(x.unlock)).map((x) => t('{name} frame', { name: t(x.name) })),
   ]
 }
 

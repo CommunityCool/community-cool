@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import type { BadgeId } from '../progress'
 import { useProgress } from '../useProgress'
 import { BadgeArt } from './BadgeArt'
+import { t } from '../i18n'
 
 // "Badge unlocked!" card that drops in for a few seconds.
 export function BadgePop({ id, onClose, onSee }: { id: string; onClose: () => void; onSee: () => void }) {
@@ -15,11 +16,11 @@ export function BadgePop({ id, onClose, onSee }: { id: string; onClose: () => vo
     <div className="badge-pop" role="status">
       <BadgeArt id={id as BadgeId} earned size={64} />
       <div>
-        <small>Badge unlocked!</small>
-        <strong>{b.name}</strong>
-        <span>{b.how}</span>
+        <small>{t('Badge unlocked!')}</small>
+        <strong>{t(b.name)}</strong>
+        <span>{t(b.how)}</span>
       </div>
-      <button className="btn sm primary" onClick={onSee}>See</button>
+      <button className="btn sm primary" onClick={onSee}>{t('See')}</button>
     </div>
   )
 }

@@ -4,6 +4,7 @@ import { eventSeeds, type EventSeed } from './data/events'
 import { liveWindow } from './liveTimes'
 import { at, ordinaryDay } from './dates'
 import { addDays, fmtDay, fmtTime, sameDay as sameTzDay } from './tz'
+import { t } from './i18n.ts'
 export { at }
 
 export type DemoEvent = EventSeed & { start: Date; end: Date }
@@ -29,8 +30,8 @@ export const isLive = (e: DemoEvent, now = new Date()) => e.start <= now && now 
 export const sameDay = (a: Date, b: Date) => sameTzDay(a, b)
 
 export function dayLabel(d: Date, now = new Date()) {
-  if (sameDay(d, now)) return 'Today'
-  if (sameDay(d, addDays(now, 1))) return 'Tomorrow'
+  if (sameDay(d, now)) return t('Today')
+  if (sameDay(d, addDays(now, 1))) return t('Tomorrow')
   return fmtDay(d, { weekday: 'long', month: 'short', day: 'numeric' })
 }
 

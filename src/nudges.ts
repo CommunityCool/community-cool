@@ -16,6 +16,7 @@ export type QuietHours = { schoolDays: number[]; schoolFrom: number; schoolUntil
 
 export { notifKinds as nudgeKinds } from './plans.ts'
 import { fmtTime, minutesOfDay, wall } from './tz.ts'
+import { t } from './i18n.ts'
 export const allOn: NudgePrefs = { reminders: true, stillGoing: true, newPosted: true }
 
 // Quiet hours are Sun Prairie (Central) school hours and nights, whatever the phone is set to
@@ -44,12 +45,13 @@ export function canSend(kind: NudgeKind, now: number, sent: SentNudge[], prefs: 
 }
 
 export const whyText = (v: Verdict) => {
-  if (v.ok) return 'Can send now'
+  if (v.ok) return t('Can send now')
   const until = v.until ? fmtTime(v.until) : ''
-  return {
-    off: 'Turned off',
-    school: `Quiet: school hours, until ${until}`,
-    night: `Quiet: night time, until ${until}`,
-    weekly: 'This week’s “new one posted” alert was already sent',
+  const s = {
+    off: t('Turned off'),
+    school: t('Quiet: school hours, until {time}', { time: until }),
+    night: t('Quiet: night time, until {time}', { time: until }),
+    weekly: t('This week’s “new one posted” alert was already sent'),
   }[v.why]
+  return /^1:/.test(until) ? s.replace(/\blas 1:/, 'la 1:') : s
 }

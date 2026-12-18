@@ -12,8 +12,10 @@ import { Icon } from '../components/Icon'
 import { goingCount } from '../counts'
 import { useDemo } from '../demoState'
 import { addDays } from '../tz'
+import { t, tn } from '../i18n'
 
 type When = 'now' | 'today' | 'tomorrow' | 'week' | 'all'
+// English labels; shown with t(label)
 const whenOptions: { id: When; label: string }[] = [
   { id: 'all', label: 'Next 2 weeks' },
   { id: 'now', label: 'Happening now' },
@@ -71,7 +73,7 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
       referrerPolicy: 'strict-origin-when-cross-origin',
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' + t('contributors'),
     }).addTo(m)
     L.control.zoom({ position: 'bottomright' }).addTo(m)
     m.on('click', () => setPlaceId(null))
@@ -127,39 +129,39 @@ export function MapScreen({ onOpen }: { onOpen: (e: DemoEvent) => void }) {
 
   return (
     <div className="map-screen">
-      <div ref={box} className="map-box" aria-label={`Map of events in ${currentCommunity.name}`} />
+      <div ref={box} className="map-box" aria-label={t('Map of events in {city}', { city: currentCommunity.name })} />
 
       <div className="map-filters">
-        <div className="chips" role="group" aria-label="When">
+        <div className="chips" role="group" aria-label={t('When')}>
           {whenOptions.map((w) => (
-            <button key={w.id} className={'chip' + (when === w.id ? ' on' : '')} onClick={() => setWhen(w.id)}>{w.label}</button>
+            <button key={w.id} className={'chip' + (when === w.id ? ' on' : '')} onClick={() => setWhen(w.id)}>{t(w.label)}</button>
           ))}
         </div>
-        <div className="chips" role="group" aria-label="Category">
-          <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>Everything</button>
+        <div className="chips" role="group" aria-label={t('Category')}>
+          <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => setCat('all')}>{t('Everything')}</button>
           {categories.map((c) => (
             <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => setCat(c.id)}>
-              <Icon name={categoryIcon[c.id]} size={16} /> {c.label}
+              <Icon name={categoryIcon[c.id]} size={16} /> {t(c.label)}
             </button>
           ))}
         </div>
       </div>
 
-      {shown.length === 0 && <div className="map-empty">No events match. Try another filter.</div>}
+      {shown.length === 0 && <div className="map-empty">{t('No events match. Try another filter.')}</div>}
 
       {selected && (
         <div className="place-sheet" role="dialog" aria-label={selected.name} ref={placeSheet}>
           <div className="grabber" />
           <h2>{selected.name}</h2>
-          <p className="muted">{selected.address} · {selectedEvents.length} event{selectedEvents.length === 1 ? '' : 's'}</p>
+          <p className="muted">{selected.address} · {tn(selectedEvents.length, '{n} event', '{n} events')}</p>
           <div className="place-list">
             {selectedEvents.map((e) => (
               <button key={e.id} className="mini-card" onClick={() => onOpen(e)}>
                 <div className="mini-art"><EventImage event={e} /></div>
                 <span className="mini-text">
                   <strong>{e.title}</strong>
-                  <small>{isLive(e, now) ? 'Happening now' : dayLabel(e.start, now)} · {timeRange(e)}</small>
-                  <small className="mini-count">{goingCount(e, demo)} going</small>
+                  <small>{isLive(e, now) ? t('Happening now') : dayLabel(e.start, now)} · {timeRange(e)}</small>
+                  <small className="mini-count">{t('{n} going', { n: goingCount(e, demo) })}</small>
                 </span>
               </button>
             ))}

@@ -3,6 +3,7 @@
 // No kid names or photos, and a count of 1–4 kids shows as "Fewer than 5" (so nobody can be singled out); 0 stays 0.
 
 import { wall, zoned } from './tz.ts'
+import { getLang, t, tn } from './i18n.ts'
 
 export const SPONSOR = 'Prairie Scoops'
 // The month Prairie Scoops joined (sample). The month picker and the All time graph start here.
@@ -10,8 +11,8 @@ export const JOINED = { y: 2026, mo: 6 } // July 2026 (mo: 0–11)
 
 // "Fewer than 5" is only for counts of 1–4 kids (owner, Dec 18 2026: "Under 5" read like an age), so nobody can be
 // singled out; 0 shows as 0. Counts of events, items and logo views are shown exactly.
-export const fewer5 = (n: number) => (n >= 1 && n < 5 ? 'Fewer than 5' : exact(n))
-export const SMALL_NOTE = 'No kid names or photos · counts of 1–4 kids show as “Fewer than 5”'
+export const fewer5 = (n: number) => (n >= 1 && n < 5 ? t('Fewer than 5') : exact(n))
+export const SMALL_NOTE = 'No kid names or photos · counts of 1–4 kids show as “Fewer than 5”' // English key: show with t(SMALL_NOTE)
 export const exact = (n: number) => Math.round(n).toLocaleString('en-US')
 
 export type MonthStats = {
@@ -112,10 +113,11 @@ export const startingShopPrizes: ShopPrize[] = [
 ]
 // How many are left: Store prizes count what kids already redeemed in the Store.
 export const prizeLeft = (p: ShopPrize, redeemed: number) => Math.max(0, p.left - (p.use === 'store' ? redeemed : 0))
-export const prizeWhere = (p: ShopPrize) => (p.use === 'events' ? 'For events you sponsor' : `In the Store · ${p.points ?? 0} points`)
+export const prizeWhere = (p: ShopPrize) => (p.use === 'events' ? t('For events you sponsor') : t('In the Store · {n} points', { n: p.points ?? 0 }))
 
 // "30 scoops set aside": the prize count of an event, in short words
 export function setAside(item: string, count: number) {
+  if (getLang() === 'es') return tn(count, '{n} prize set aside', '{n} prizes set aside')
   const word = item.trim().split(/\s+/).pop() ?? 'prize'
   return `${count} ${count === 1 ? word : word.endsWith('s') ? word : word + 's'} set aside`
 }
@@ -123,8 +125,8 @@ export function setAside(item: string, count: number) {
 // Roughly how long prize stock lasts at this month's pace.
 export function lastsAbout(stock: number, cameInSoFar: number, dayOfMonth: number) {
   const perWeek = (cameInSoFar / Math.max(1, dayOfMonth)) * 7
-  if (stock === 0) return 'Out of stock'
-  if (perWeek <= 0) return 'lasts a while'
+  if (stock === 0) return t('Out of stock')
+  if (perWeek <= 0) return t('lasts a while')
   const weeks = stock / perWeek
-  return weeks < 1 ? 'lasts under a week' : weeks < 1.5 ? 'lasts about 1 week' : `lasts about ${Math.round(weeks)} weeks`
+  return weeks < 1 ? t('lasts under a week') : weeks < 1.5 ? t('lasts about 1 week') : t('lasts about {n} weeks', { n: Math.round(weeks) })
 }

@@ -7,6 +7,7 @@ import { categoryIcon } from '../scenes'
 import { Icon } from './Icon'
 import { daysBetween, fmtDay, wall } from '../tz'
 import type { SceneId } from '../scenes'
+import { t } from '../i18n'
 
 // What a cover needs to know about an event (sample events, submissions and previews all fit).
 export type CoverEvent = {
@@ -33,14 +34,17 @@ const upper = (s: string) => s.toUpperCase()
 
 function dayWord(d: Date, now = new Date()) {
   const days = daysBetween(now, d)
-  if (days === 0) return wall(d).h >= 17 ? 'TONIGHT' : 'TODAY'
-  if (days === 1) return 'TOMORROW'
+  if (days === 0) return upper(wall(d).h >= 17 ? t('Tonight') : t('Today'))
+  if (days === 1) return upper(t('Tomorrow'))
   return fmtDay(d).toUpperCase()
 }
 
+// AM/PM in Español: "p. m." (t)
+const clockT = (d: Date) => { const c = clock(d); return { time: c.time, ampm: t(c.ampm) } }
+
 function timeSpan(e: CoverEvent) {
-  const a = clock(e.start)
-  const b = clock(e.end)
+  const a = clockT(e.start)
+  const b = clockT(e.end)
   return a.ampm === b.ampm ? `${a.time}–${b.time} ${b.ampm}` : `${a.time} ${a.ampm}–${b.time} ${b.ampm}`
 }
 
@@ -68,7 +72,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
   const v = e.coverVariant ?? variant(e.id, 3)
   const short = shortTitle(e.title)
   const place = placeById[e.placeId]
-  const { time, ampm } = clock(e.start)
+  const { time, ampm } = clockT(e.start)
   const minutes = Math.round((e.end.getTime() - e.start.getTime()) / 60000)
   const fit = (text: string, opts: Parameters<typeof fitSize>[1]) => ({ '--fit': fitSize(text, opts) }) as CSSProperties
 
@@ -92,14 +96,15 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
   switch (style) {
     case 'scoreboard': {
       const g = e.game!
-      const t = teams[g.team]
-      const sbVars = { '--team': t.color, '--team2': t.color2 } as CSSProperties
+      const tm = teams[g.team]
+      const sport = t(g.sport) // "Boys basketball" → "Básquetbol varonil"
+      const sbVars = { '--team': tm.color, '--team2': tm.color2 } as CSSProperties
       decor = <><i className="sb-band" style={sbVars} /><i className="sb-dots" /></>
       frame = (
         <div className="cv-frame" style={sbVars}>
-          <div className="sb-top"><span>{upper(g.sport)}</span><span className="sb-home">{g.home ? 'HOME' : 'AWAY'}</span></div>
+          <div className="sb-top"><span>{upper(sport)}</span><span className="sb-home">{g.home ? t('HOME') : t('AWAY')}</span></div>
           <div className="sb-row">
-            <span className="sb-team us" style={fit(t.name, { width: 36, charWidth: 0.62, maxHeight: 12, max: 10 })}>{upper(t.name)}</span>
+            <span className="sb-team us" style={fit(tm.name, { width: 36, charWidth: 0.62, maxHeight: 12, max: 10 })}>{upper(tm.name)}</span>
             <span className="sb-vs">VS</span>
             <span className="sb-team" style={fit(g.vs, { width: 36, charWidth: 0.62, maxHeight: 12, max: 10 })}>{upper(g.vs)}</span>
           </div>
@@ -110,14 +115,17 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       // Tile says the sport (not a team code like "SPE"), the start time and the opponent
       mini = (
         <div className="cv-mini" style={sbVars}>
-          <span className="sb-mini-team" style={fit(g.sport, { width: 70, charWidth: 0.62, maxHeight: 13, max: 13 })}><Icon name={catIcon} size={12} />{upper(g.sport)}</span>
+          <span className="sb-mini-team" style={fit(sport, { width: 70, charWidth: 0.62, maxHeight: 13, max: 13 })}><Icon name={catIcon} size={12} />{upper(sport)}</span>
           <b className="sb-mini-clock">{time}</b>
           <span className="sb-mini-vs">vs {upper(g.vs.split(' ').pop()!.slice(0, 3))}</span>
         </div>
       )
       break
     }
-    case 'dropin':
+    case 'dropin': {
+      // Generic cover words are translated (Español: "TODO NIVEL", "VEN / YA"); title words stay as written
+      const allLevels = upper(t('All levels'))
+      const [drop, dropIn] = upper(t('Drop in')).split(' ')
       decor = (
         <svg className="cv-svg court" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g fill="none" stroke="currentColor" strokeWidth="2">
@@ -128,13 +136,14 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       )
       frame = (
         <div className="cv-frame">
-          <span className="di-tape" style={fit(word + ' · ALL LEVELS', { width: 56, charWidth: 0.62, maxHeight: 4.2, max: 4.2 })}>{word} · ALL LEVELS</span>
-          <b className="di-big">DROP<br />IN</b>
+          <span className="di-tape" style={fit(word + ' · ' + allLevels, { width: 56, charWidth: 0.62, maxHeight: 4.2, max: 4.2 })}>{word} · {allLevels}</span>
+          <b className="di-big">{drop}<br />{dropIn}</b>
           <div className="di-foot"><span>{upper(short)}</span><span>{timeSpan(e)}</span></div>
         </div>
       )
-      mini = <div className="cv-mini"><b className="di-big">DROP<br />IN</b><span className="di-strip" style={fit(word, { width: 72, charWidth: 0.62, maxHeight: 12, max: 13 })}><Icon name={catIcon} size={14} />{word}</span></div>
+      mini = <div className="cv-mini"><b className="di-big">{drop}<br />{dropIn}</b><span className="di-strip" style={fit(word, { width: 72, charWidth: 0.62, maxHeight: 12, max: 13 })}><Icon name={catIcon} size={14} />{word}</span></div>
       break
+    }
     case 'league': {
       // Big number only when it means something: a race distance (5K) or a format (3-on-3). Owner, Dec 17 2026.
       const num = (e.title.match(/\b(\d+K|\d+-on-\d+)\b/i)?.[1] ?? '').toUpperCase()
@@ -154,9 +163,9 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       decor = <i className="bp-grid" />
       frame = (
         <div className="cv-frame">
-          <span className="bp-label">WORKSHOP</span>
+          <span className="bp-label">{upper(t('Workshop'))}</span>
           <b className="bp-title" style={fit(short, { width: 74, charWidth: 0.84, maxHeight: 24 })}>{upper(short)}</b>
-          <div className="bp-dim"><i /><span>{minutes} MIN</span><i /></div>
+          <div className="bp-dim"><i /><span>{t('{n} MIN', { n: minutes })}</span><i /></div>
           <span className="bp-meta">{dayWord(e.start)} / {time} {ampm} / {upper(place.name)}</span>
         </div>
       )
@@ -210,7 +219,7 @@ export function EventCover({ event: e, className }: { event: CoverEvent; classNa
       // A kind + activity that don't fit, or an "Other" kind: no art, just the category color, title and time
       frame = (
         <div className="cv-frame">
-          <span className="pl-top">{upper(e.kindName ?? categoryById[e.category].label)}</span>
+          <span className="pl-top">{upper(e.kindName ?? t(categoryById[e.category].label))}</span>
           <b className="pl-title" style={fit(short, { width: 80, charWidth: 0.62, maxHeight: 30 })}>{short}</b>
           <span className="pl-foot">{dayWord(e.start)} · {time} {ampm}</span>
         </div>

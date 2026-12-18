@@ -5,6 +5,7 @@
 // calendar.google.com/calendar/render?action=TEMPLATE link (text, dates, details, location).
 
 import { centralStamp } from './tz.ts'
+import { t } from './i18n.ts'
 import { sunPrairie } from './community/sun-prairie.ts'
 
 export type CalEvent = { id: string; title: string; start: Date; end: Date; place: string; about: string }
@@ -26,11 +27,11 @@ export function icsFor(e: CalEvent, now = new Date()): string {
     `DTEND:${utc(e.end)}`,
     `SUMMARY:${esc(e.title)}`,
     `LOCATION:${esc(e.place)}`,
-    `DESCRIPTION:${esc(e.about + '\n\nSample event from the Community Cool demo.')}`,
+    `DESCRIPTION:${esc(e.about + '\n\n' + t('Sample event from the Community Cool demo.'))}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
     `TRIGGER:-PT${REMINDER_MINUTES / 60}H`,
-    `DESCRIPTION:${esc(e.title + ' starts in 1 hour')}`,
+    `DESCRIPTION:${esc(t('{title} starts in 1 hour', { title: e.title }))}`,
     'END:VALARM',
     'END:VEVENT',
     'END:VCALENDAR',
@@ -47,7 +48,7 @@ export function googleCalendarUrl(e: CalEvent): string {
     text: e.title,
     dates: `${central(e.start)}/${central(e.end)}`,
     ctz: sunPrairie.timeZone,
-    details: e.about + '\n\nSample event from the Community Cool demo.',
+    details: e.about + '\n\n' + t('Sample event from the Community Cool demo.'),
     location: e.place,
   })
   return 'https://calendar.google.com/calendar/render?' + q.toString()

@@ -11,6 +11,7 @@ import { toggleGoing } from '../going'
 import { spotsLeft } from '../eventExtras'
 import { EventExtras } from '../components/EventExtras'
 import { useBackStep } from '../useBackStep'
+import { t } from '../i18n'
 
 // Full-screen, swipe-up feed of upcoming events (like short-video apps), one event per screen.
 // Same safety rules as everywhere: counts only, positive reactions only, no comments.
@@ -45,16 +46,16 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
     })
 
   return (
-    <div className="discover" role="dialog" aria-modal="true" aria-label="Discover events">
+    <div className="discover" role="dialog" aria-modal="true" aria-label={t('Discover events')}>
       <div className="disc-top">
-        <button className="disc-close" onClick={back} aria-label="Close Discover"><Icon name="back" /></button>
-        <strong>Discover</strong>
+        <button className="disc-close" onClick={back} aria-label={t('Close Discover')}><Icon name="back" /></button>
+        <strong>{t('Discover')}</strong>
         <span className="disc-count">{events.length ? `${Math.min(index + 1, events.length)} / ${events.length}` : ''}</span>
       </div>
 
       <div className="disc-feed" ref={feed} onScroll={onScroll}>
         {events.length === 0 && (
-          <section className="disc-card empty-card"><p>Nothing coming up with these filters.</p></section>
+          <section className="disc-card empty-card"><p>{t('Nothing coming up with these filters.')}</p></section>
         )}
         {events.map((e, i) => {
           const c = categoryById[e.category]
@@ -71,7 +72,7 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
                 {isTeen && (
                   <button className={'rail-btn' + (going ? ' on' : '')} aria-pressed={going} onClick={() => toggleGoing(e.id, full)} disabled={full && !going}>
                     <span className="rail-icon"><Icon name={going ? 'check' : full ? 'lock' : 'add'} size={28} /></span>
-                    <small>{going ? 'Going' : full ? 'Full' : 'I’m going'}</small>
+                    <small>{going ? t('Going') : full ? t('Full') : t('I’m going')}</small>
                   </button>
                 )}
                 <button className={'rail-btn' + (fired ? ' on fire' : '')} aria-pressed={fired} onClick={() => fire(e.id)}>
@@ -80,25 +81,25 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
                 </button>
                 <button className="rail-btn" onClick={() => onOpen(e)}>
                   <span className="rail-icon"><Icon name="info" size={28} /></span>
-                  <small>Details</small>
+                  <small>{t('Details')}</small>
                 </button>
               </div>
 
               <div className="disc-info">
                 <div className="disc-pills">
-                  <span className="pill-inline" style={{ background: c.color }}>{c.label}</span>
-                  {live && <span className="pill-inline live">LIVE</span>}
-                  <span className="pill-inline ghost">{e.grades}</span>
+                  <span className="pill-inline" style={{ background: c.color }}>{t(c.label)}</span>
+                  {live && <span className="pill-inline live">{t('LIVE')}</span>}
+                  <span className="pill-inline ghost">{t(e.grades)}</span>
                 </div>
                 <h2>{e.title}</h2>
                 <p className="disc-when"><Icon name="calendar" size={18} /> {dayLabel(e.start, now)} · {timeRange(e)}</p>
                 <p className="disc-where"><Icon name="pin" size={18} /> {placeById[e.placeId].name}</p>
                 <EventExtras e={e} compact />
-                <p className="disc-num"><Icon name="users" size={18} /> {live ? `${hereNow(e, demo)} here now · ` : ''}{goingCount(e, demo)} going · Free</p>
+                <p className="disc-num"><Icon name="users" size={18} /> {live ? `${t('{n} here now', { n: hereNow(e, demo) })} · ` : ''}{t('{n} going', { n: goingCount(e, demo) })} · {t('Free')}</p>
               </div>
 
               {i === 0 && events.length > 1 && index === 0 && (
-                <div className="disc-hint" aria-hidden="true"><Icon name="chevron" size={22} /> Swipe up for more</div>
+                <div className="disc-hint" aria-hidden="true"><Icon name="chevron" size={22} /> {t('Swipe up for more')}</div>
               )}
             </section>
           )

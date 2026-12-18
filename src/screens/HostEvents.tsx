@@ -16,10 +16,11 @@ import { SubmitScreen } from './SubmitScreen'
 import type { Submission } from '../hostRules'
 import { addDays, fmtDay } from '../tz'
 import { useBackStep } from '../useBackStep'
+import { fixEs, locale, t } from '../i18n'
 
 export const HOST_ID = 'dana'
 
-const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+const nice = (x: string) => fixEs(new Date(`2000-01-01T${x}`).toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' }))
 const subDay = (at: number, day: number) => fmtDay(addDays(at, day))
 
 export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; onOpen: (e: DemoEvent) => void; onSubmit: () => void }) {
@@ -30,7 +31,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
   const [editing, setEditing] = useState<DemoEvent | null>(null)
   const [editingSub, setEditingSub] = useState<Submission | null>(null)
   const [saved, setSaved] = useState<string | null>(null)
-  useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(null), 4500); return () => clearTimeout(t) }, [saved])
+  useEffect(() => { if (!saved) return; const tm = setTimeout(() => setSaved(null), 4500); return () => clearTimeout(tm) }, [saved])
   const upcoming = mine.filter((e) => e.end > now)
   const subs = demo.submissions.filter((x) => x.hostId === HOST_ID && x.status !== 'withdrawn').reverse()
   const paused = demo.suspended.includes(HOST_ID)
@@ -40,10 +41,10 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
     <div className="host">
       <section className="host-id">
         <span className="host-av">CD</span>
-        <div><strong>Coach Dana M.</strong><span className="ok-pill"><Icon name="shield" size={14} /> Approved host · adult 18+</span></div>
+        <div><strong>Coach Dana M.</strong><span className="ok-pill"><Icon name="shield" size={14} /> {t('Approved host · adult 18+')}</span></div>
       </section>
 
-      <h1 className="page-title">My events</h1>
+      <h1 className="page-title">{t('My events')}</h1>
       {upcoming.map((e) => {
         const live = isLive(e, now)
         const down = demo.removedEvents.includes(e.id)
@@ -55,36 +56,36 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
             <button className="host-ev-top" onClick={() => onOpen(e)}>
               <div className="mini-art"><EventImage event={e} /></div>
               <span className="mini-text">
-                <small className={live ? 'live-word' : 'muted'}>{live ? '● LIVE NOW' : dayLabel(e.start, now)} · {timeRange(e)}</small>
+                <small className={live ? 'live-word' : 'muted'}>{live ? t('● LIVE NOW') : dayLabel(e.start, now)} · {timeRange(e)}</small>
                 <strong>{e.title}</strong>
                 <small className="muted">{placeById[e.placeId].name}</small>
-                {down && <small className="status rejected">Taken down by the Safety team</small>}
-                {e.canceled && <small className="status rejected">Canceled · {e.canceled.reason}</small>}
+                {down && <small className="status rejected">{t('Taken down by the Safety team')}</small>}
+                {e.canceled && <small className="status rejected">{t('Canceled · {reason}', { reason: t(e.canceled.reason) })}</small>}
               </span>
             </button>
             <div className="host-counts">
-              {live && <span><strong>{fewer5(here)}</strong> here now</span>}
-              <span><strong>{fewer5(goingCount(e, demo))}</strong> going</span>
-              {posted.length > 0 && <span><strong>{posted.length}</strong> photo{posted.length > 1 ? 's' : ''} posted{hidden ? ` (${hidden} hidden)` : ''}</span>}
+              {live && <span><strong>{fewer5(here)}</strong> {t('here now')}</span>}
+              <span><strong>{fewer5(goingCount(e, demo))}</strong> {t('going')}</span>
+              {posted.length > 0 && <span><strong>{posted.length}</strong> {posted.length > 1 ? t('photos posted') : t('photo posted')}{hidden ? ' ' + t('({n} hidden)', { n: hidden }) : ''}</span>}
             </div>
             {live && !paused && !down && !e.canceled && (
               <div className="row">
-                <button className="btn primary" onClick={onCode}><Icon name="hash" size={18} /> Live code</button>
-                <button className="btn ghost" onClick={() => setPosting(e)}><Icon name="image" size={18} /> Post photo</button>
+                <button className="btn primary" onClick={onCode}><Icon name="hash" size={18} /> {t('Live code')}</button>
+                <button className="btn ghost" onClick={() => setPosting(e)}><Icon name="image" size={18} /> {t('Post photo')}</button>
               </div>
             )}
             {!paused && !down && !e.canceled && (
-              <button className="linkish small host-edit" onClick={() => setEditing(e)}><Icon name="pen" size={14} /> {live ? 'Edit description' : 'Edit or cancel'}</button>
+              <button className="linkish small host-edit" onClick={() => setEditing(e)}><Icon name="pen" size={14} /> {live ? t('Edit description') : t('Edit or cancel')}</button>
             )}
           </section>
         )
       })}
 
-      <p className="sp-foot muted small"><Icon name="lock" size={14} /> {SMALL_NOTE}</p>
+      <p className="sp-foot muted small"><Icon name="lock" size={14} /> {t(SMALL_NOTE)}</p>
 
-      <h2 className="ep-h2">Sent for approval</h2>
+      <h2 className="ep-h2">{t('Sent for approval')}</h2>
       {subs.length === 0 ? (
-        <div className="empty small-empty"><p className="muted">Nothing waiting.</p><button className="btn ghost" onClick={onSubmit}><Icon name="plus" size={18} /> Submit an event</button></div>
+        <div className="empty small-empty"><p className="muted">{t('Nothing waiting.')}</p><button className="btn ghost" onClick={onSubmit}><Icon name="plus" size={18} /> {t('Submit an event')}</button></div>
       ) : subs.map((s) => (
         <section key={s.id} className="host-ev">
           <div className="host-ev-top" role={s.status === 'pending' ? 'button' : undefined} tabIndex={s.status === 'pending' ? 0 : undefined}
@@ -94,7 +95,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
               <small className="muted">{subDay(s.at, s.day)} · {nice(s.start)} – {nice(s.end)}</small>
               <strong>{s.title}</strong>
               <span className={'status ' + s.status}>
-                {s.status === 'pending' ? `Waiting for ${orgName(s.approverId)} · tap to edit or withdraw` : s.status === 'approved' ? `Approved by ${orgName(s.approverId)}` : `Not approved by ${orgName(s.approverId)}${s.note ? `: ${s.note}` : ''}`}
+                {s.status === 'pending' ? t('Waiting for {org} · tap to edit or withdraw', { org: orgName(s.approverId) }) : s.status === 'approved' ? t('Approved by {org}', { org: orgName(s.approverId) }) : s.note ? t('Not approved by {org}: {note}', { org: orgName(s.approverId), note: t(s.note) }) : t('Not approved by {org}', { org: orgName(s.approverId) })}
               </span>
             </span>
           </div>
@@ -115,7 +116,7 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
 function EditSubPage({ sub, onClose }: { sub: Submission; onClose: () => void }) {
   const back = useBackStep(onClose)
   return (
-    <div className="overlay edit-page" role="dialog" aria-modal="true" aria-label="Edit your event">
+    <div className="overlay edit-page" role="dialog" aria-modal="true" aria-label={t('Edit your event')}>
       <SubmitScreen editing={sub} onDone={back} onClose={back} />
     </div>
   )

@@ -1,4 +1,4 @@
-// English / Español (owner, Dec 18 2026). The English text is the key: t('Check in') → 'Registrarse' in Español.
+// English / Español (owner, Dec 18 2026). The English text is the key: t('Check in') → 'Hacer check-in' in Español.
 // Spanish lives in src/i18n/*.ts. A Spanish entry can be one string, or [tú, usted]: teens get "tú",
 // parents, hosts, approvers and sponsors get "usted" (App sets which with setFormal on every render).
 // Missing Spanish falls back to English; tests/i18n.test.ts checks that every t('…') in the code has Spanish.
@@ -46,7 +46,7 @@ const fill = (s: string, vars?: Record<string, string | number>) =>
 export function t(en: string, vars?: Record<string, string | number>): string {
   if (lang === 'es') {
     const v = es[en]
-    if (v !== undefined) return fill(typeof v === 'string' ? v : v[formal ? 1 : 0], vars)
+    if (v !== undefined) return keepPm(fill(typeof v === 'string' ? v : v[formal ? 1 : 0], vars))
   }
   return fill(en, vars)
 }
@@ -59,5 +59,7 @@ export const tn = (n: number, one: string, other: string, vars?: Record<string, 
 export const locale = () => (lang === 'es' ? 'es-US' : 'en-US')
 export function fixEs(s: string) {
   if (lang !== 'es') return s
-  return s.replace(/\b([ap])\.\s?m\./g, '$1. m.').replace(/^(\p{L}+\.?), (?=\d)/u, '$1 ')
+  return keepPm(s).replace(/^(\p{L}+\.?), (?=\d)/u, '$1 ')
 }
+// "p. m." never splits across lines: no-break spaces inside it and before it
+const keepPm = (s: string) => s.replace(/\b([ap])\.\s?m\./g, '$1.\u00a0m.').replace(/(\d)\s(?=[ap]\.\u00a0m\.)/g, '$1\u00a0')

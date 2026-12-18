@@ -1,6 +1,7 @@
 import { updateDemo, type DemoState, type MiaPlans } from './demoState'
 import { allowed, leave, promote } from './plans'
 import { showNotice } from './notice'
+import { t } from './i18n.ts'
 
 // "I'm going" lives here so every screen (event page, Discover feed) behaves the same.
 // When someone newly marks an event, anyone listening (the reminder sheet) is told.
@@ -48,7 +49,7 @@ export const stillGoingYes = (id: string, who: Who = 'teen') =>
 // The first time ever going, it asks about notifications too, the same as tapping "I'm going" (owner, Dec 18 2026).
 export function spotOpens(id: string, title: string, who: Who = 'teen', firstTime = false) {
   updatePlans(who, (p) => ({ ...promote(p, id), freedFor: [...p.freedFor, id] }))
-  showNotice({ title: `A spot opened up! You’re going to ${title}`, body: who === 'mia' ? 'You and Mia were next on the waitlist. Tap to see the details.' : 'You were next on the waitlist. Tap to see the details.', eventId: id })
+  showNotice({ title: t('A spot opened up! You’re going to {event}', { event: title }), body: who === 'mia' ? t('You and Mia were next on the waitlist. Tap to see the details.') : t('You were next on the waitlist. Tap to see the details.'), eventId: id })
   if (firstTime) listeners.forEach((l) => l(id, who))
 }
 

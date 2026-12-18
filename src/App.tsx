@@ -35,7 +35,7 @@ import { useNudges } from './useNudges'
 import { PhoneNotice } from './components/PhoneNotice'
 import { BadgePop } from './components/BadgePop'
 import { useProgress } from './useProgress'
-import { setFormal, useLang } from './i18n'
+import { setFormal, t, useLang } from './i18n'
 
 export default function App() {
   const demo = useDemo()
@@ -149,7 +149,7 @@ export default function App() {
   const checkInEvent = events.find((e) => e.id === checkInId)
   const [checkInAgain, setCheckInAgain] = useState(false) // checking back in after a check-out
   function tryCheckIn(id: string, again = false) {
-    if (demo.suspended.includes('jordan') && (again || !demo.checkins[id])) setToast('Your account is paused, so check-ins are off.')
+    if (demo.suspended.includes('jordan') && (again || !demo.checkins[id])) setToast(t('Your account is paused, so check-ins are off.'))
     else { setCheckInAgain(again); setCheckInId(id) }
   }
 
@@ -169,6 +169,7 @@ export default function App() {
 
   const tab = tabs.find((t) => t.id === tabId) ?? tabs[0]
   const role = roles.find((r) => r.id === demo.role)!
+  const codeLine = t('We texted your parent a link to approve. Together? Show them code {code}.').split('{code}')
 
   function pickRole(r: Role) {
     updateDemo((s) => ({ ...s, role: r }))
@@ -185,32 +186,32 @@ export default function App() {
           <span className="city">{currentCommunity.name}, {currentCommunity.state}</span>
         </div>
         {demo.role === 'teen' && (
-          <button className="pts-chip" onClick={() => openMe('rewards')} aria-label={`${demo.walletPoints} points. Open your points`}>
+          <button className="pts-chip" onClick={() => openMe('rewards')} aria-label={t('{n} points. Open your points', { n: demo.walletPoints })}>
             <Icon name="bolt" size={16} /> {demo.walletPoints.toLocaleString()}
           </button>
         )}
         <button className={'viewing ' + demo.role} onClick={() => setSheetOpen(true)} aria-haspopup="dialog">
-          <small>Viewing as</small>
-          <span>{role.label} <Icon name="chevron" size={16} /></span>
+          <small>{t('Viewing as')}</small>
+          <span>{t(role.label)} <Icon name="chevron" size={16} /></span>
         </button>
       </div>
-      <div className="demo-tag">SAMPLE DATA — DEMO ONLY</div>
+      <div className="demo-tag">{t('SAMPLE DATA — DEMO ONLY')}</div>
       </header>
 
       <main className="screen" key={demo.role + tab.id + lang}>
         {((demo.role === 'teen' && demo.suspended.includes('jordan')) || (demo.role === 'host' && demo.suspended.includes('dana'))) && tab.id !== 'map' && (
           <div className="wait-banner paused">
-            <p><strong>{demo.role === 'teen' ? 'Your account is paused by the Safety team.' : 'Your hosting is paused by the Safety team.'}</strong>
-              <span> {demo.role === 'teen' ? 'Check-ins are off for now. Your parent was told.' : 'Your events are hidden and you can’t post photos.'}</span></p>
+            <p><strong>{demo.role === 'teen' ? t('Your account is paused by the Safety team.') : t('Your hosting is paused by the Safety team.')}</strong>
+              <span> {demo.role === 'teen' ? t('Check-ins are off for now. Your parent was told.') : t('Your events are hidden and you can’t post photos.')}</span></p>
           </div>
         )}
         {demo.role === 'teen' && demo.teenStatus !== 'approved' && !demo.approvalBannerHidden && tab.id !== 'map' && (
           <div className="wait-banner">
-            <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for parent approval' : 'Your parent said “not now.”'}</strong>
-              <span> · In the demo, you can still try everything.</span>
-              {demo.teenStatus === 'pending' && <small className="wait-how">We texted your parent a link to approve. Together? Show them code <b className="mono">482 913</b>.</small>}</p>
-            <button className="btn sm" onClick={() => pickRole('parent')}>Parent view</button>
-            <button className="banner-x" aria-label="Hide this message (demo)" onClick={() => updateDemo((d) => ({ ...d, approvalBannerHidden: true }))}><Icon name="x" size={16} /></button>
+            <p><strong>{demo.teenStatus === 'pending' ? t('Waiting for parent approval') : t('Your parent said “not now.”')}</strong>
+              <span> · {t('In the demo, you can still try everything.')}</span>
+              {demo.teenStatus === 'pending' && <small className="wait-how">{codeLine[0]}<b className="mono">482 913</b>{codeLine[1]}</small>}</p>
+            <button className="btn sm" onClick={() => pickRole('parent')}>{t('Parent view')}</button>
+            <button className="banner-x" aria-label={t('Hide this message (demo)')} onClick={() => updateDemo((d) => ({ ...d, approvalBannerHidden: true }))}><Icon name="x" size={16} /></button>
           </div>
         )}
         {tab.id === 'explore' || tab.id === 'events' ? (

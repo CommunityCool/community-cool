@@ -4,6 +4,7 @@
 import type { CategoryId } from './data/categories'
 import { fitsKind } from './activities.ts'
 import { wall } from './tz.ts'
+import { t } from './i18n.ts'
 
 export type CoverStyle =
   | 'scoreboard' // school games: "CARDINALS vs VERONA · 7:15 · HOME"
@@ -92,6 +93,7 @@ export function clock(d: Date): { time: string; ampm: string } {
 
 // One or two words saying what the event actually is, for small square tiles (owner asked: no
 // single letters). Comes from the event's activity; a few title words are more exact.
+// In Español the dictionary words are translated (t); a word taken from the title stays as written.
 const tileWords: Record<string, string> = {
   basketball: 'BASKETBALL', volleyball: 'VOLLEYBALL', soccer: 'SOCCER', futsal: 'FUTSAL', pickleball: 'PICKLEBALL', kickball: 'KICKBALL',
   stickers: 'STICKERS', controller: 'GAMING', books: 'READING', 'books-pizza': 'BOOK CLUB',
@@ -104,6 +106,6 @@ const titleWords: [RegExp, string][] = [
   [/mural/i, 'MURALS'], [/zine/i, 'ZINES'], [/babysit/i, 'FIRST AID'], [/\bread/i, 'READING'],
 ]
 export function tileWord(e: { title: string; scene?: string }): string {
-  for (const [re, w] of titleWords) if (re.test(e.title)) return w
-  return (e.scene && tileWords[e.scene]) || shortTitle(e.title).split(/\s+/)[0].toUpperCase()
+  for (const [re, w] of titleWords) if (re.test(e.title)) return t(w)
+  return (e.scene && tileWords[e.scene] && t(tileWords[e.scene])) || shortTitle(e.title).split(/\s+/)[0].toUpperCase()
 }

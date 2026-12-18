@@ -111,8 +111,8 @@ what's in progress and what's next. Build only what the owner asks for now.
   in `checkedIn` (Cardinals Girls Basketball: 27), never above its spot limit; the same `hereNow` number shows
   everywhere and only while the event is live; check-in +1, check-out −1, "Check in again" doesn't add a second.
 - **Viewing as**: every role letter is centered in its circle.
-- **Sponsor: two tabs, Stats and My shop.** "Under 5" only for counts of kids (kids reached, came in, with a parent,
-  going); events, items, visits and logo views are exact. "45 kids came into your shop · 17 with a parent" counts each
+- **Sponsor: two tabs, Stats and My shop.** "Fewer than 5" only for counts of 1–4 kids (kids reached, came in, with a
+  parent, going); 0 shows as 0; events, items, visits and logo views are exact. "45 kids came into your shop · 17 with a parent" counts each
   kid once a month. "Your logo was seen 2,570 times by kids and parents." "Who you reached" bar: Elementary · Middle ·
   High (no parents), colors from the validated chart palette with a legend. **All time** (small button by the month
   arrows): its own page with ←, one line graph month by month since the sponsor joined (July 2026), switch: Kids
@@ -123,6 +123,36 @@ what's in progress and what's next. Build only what the owner asks for now.
   Prairie Scoops prize is now the **Kids' sundae** (300 points, 8 in stock, shows the shop's address and hours); the free
   single scoop is for events it sponsors.
 
+## Spanish & polish (owner, Dec 18 2026)
+- **English / Español** for the whole app, every view. Me → Settings → **Language** (also in the demo's Viewing as menu,
+  so every role can switch): saved on the device (localStorage `cc-lang`), applies at once without a reload. First open:
+  Español if the phone's language is Spanish (`navigator.language` starts with `es`), else English.
+- How: `t('English text')` in `src/i18n.ts`; the English is the key; Spanish in `src/i18n/*.ts` (one file per area).
+  `{name}` placeholders, `tn()` for plurals. A Spanish entry may be `[tú, usted]`: **tú on teen screens, usted on
+  parent, host, approver and sponsor screens** (App calls `setFormal` by role). Data stays English and is wrapped where
+  shown. `tests/i18n.test.ts` fails if any `t('…')` has no Spanish; `tests/e2e/spanish.cjs` looks for leftover English
+  and for overflow on every screen at phone size. New text must always come with its Spanish.
+- Keep "Community Cool" and real names (places, schools, shops, people, organizations) and event titles as they are.
+  Natural Spanish for Sun Prairie families (Mexican/US Spanish: "celular", "básquetbol", "botanas"). "Going with Mia" =
+  "Voy con Mia". Spanish is longer: fix by tightening wording, never by changing layout.
+- **Sample event descriptions** have Spanish written ahead of time (`src/i18n/eventBlurbs.ts`), shown with a small line
+  "Traducido automáticamente · Ver original" (tap: the English; "Ver traducción" goes back). This previews real automatic
+  translation later; no translation service in the demo. A host's own (edited or new) text shows as written.
+- **Dates and times in Spanish**, still Central time: "jueves 17 de diciembre, 7:15 p. m." ("p. m." with a space, per the
+  RAE: https://www.rae.es/dpd/post%20meridiem). `fmt` in `src/tz.ts` handles it.
+- In Español only, under the setting: "Vista previa en español: aún no revisada por un hablante nativo."
+- The opening animation has no words (logo only). Link-preview text (index.html meta tags) stays English.
+- **Welcome back badge** ("¡Bienvenido de vuelta!"): a check-in after 2 or more whole weeks with no check-in (the weekly
+  streak broke) earns it, with "Welcome back! Good to see you." at check-in (never mentions the missed weeks). Earned
+  again on every later comeback (shows "×2"…). Demo helper on Me → Settings: "Demo: last event was 3 weeks ago" (only
+  when nothing in the last 2 weeks), then check in at a live event. `isComeback` / `comebacks` in `src/progress.ts`.
+- **Event page count**: while live it says "**here now**" (same number as the Happening now card); after the event ends,
+  "**checked in**" (everyone who came). The host's My events card says "here now" too while live.
+- **Small counts** (sponsor and host stats): 0 shows as 0; **1–4 kids show as "Fewer than 5"** (not "Under 5", which read
+  like an age). The note reads "No kid names or photos · counts of 1–4 kids show as “Fewer than 5”" ("Totals only" is
+  gone) and shows only where a small count can appear: sponsor Stats (one month's shop visits), My shop (one event's
+  going), host My events (one event). Not on All time (every number there is large). `fewer5`, `SMALL_NOTE` in `src/sponsor.ts`.
+
 ## Host, approver & sponsor rules (owner, Dec 17 2026)
 - **Roles in the real app**: people only see the roles they actually have, never grayed-out ones. Several roles show
   together, like "Parent · Host"; someone with one role gets no role menu at all. (The demo's "Viewing as" menu can
@@ -131,8 +161,7 @@ what's in progress and what's next. Build only what the owner asks for now.
   `src/sponsor.ts`): **Stats** tab with a month picker; kids reached (change vs last month), kids who came into your
   shop and how many with a parent, free items given (average per event), events sponsored (and how many upcoming),
   the logo line, "Who you reached", free scoops left with a "lasts about X" estimate, and **All time**. Scanning and
-  stock live on **My shop** (details under Polish & My Shop above). Footer "Totals only · no kid names or photos";
-  **any count of kids under 5 shows as "Under 5"**. Future ideas (don't build yet): busiest days/times at the
+  stock live on **My shop** (details under Polish & My Shop above). Small counts: see "Spanish & polish" above. Future ideas (don't build yet): busiest days/times at the
   counter, which events brought the most visits, a printable monthly summary, comparing prizes.
 - **Host prize option**: "Offering a prize" checkbox, then "What's the prize?", "How many?" and "Provided by" (Our
   organization, or a sponsor such as Prairie Scoops). The form now has a **Spot limit** field. The count must cover
@@ -175,7 +204,7 @@ what's in progress and what's next. Build only what the owner asks for now.
   (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
   `header.cjs` checks the solid header on every tab for all four roles; `livecorner`, `popup`, `swipe`,
   `checkinagain`, `safearea` check the Dec 12 subtle fixes; `brand` checks the branding pass; `kidparent` checks the
-  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch; `polish` checks the polish & My Shop batch; `herenow` checks the here-now counts).
+  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch; `polish` checks the polish & My Shop batch; `herenow` checks the here-now counts; `spanish` checks every view in Español).
 - Covers keep the top-right LIVE-badge corner free of text; full-screen top rows add `env(safe-area-inset-top)`;
   bottom sheets close by swiping down (`src/sheetDrag.ts`); points never pay twice for one event (check in again).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.

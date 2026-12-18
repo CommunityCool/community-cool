@@ -14,6 +14,8 @@ export type Redemption = {
 type StoreState = { walletPoints: number; lifetimePoints: number; redemptions: Redemption[] }
 type PrizeLike = { id: string; cost: number; stock: number; limit?: number }
 
+import { t } from './i18n.ts'
+
 export const COUPON_DAYS = 30
 
 export function mine(s: StoreState, prizeId: string) {
@@ -25,9 +27,9 @@ export function left(s: StoreState, p: PrizeLike) {
 
 // Why the teen can't redeem this right now (null = they can).
 export function blocker(s: StoreState, p: PrizeLike): string | null {
-  if (left(s, p) === 0) return 'Sold out'
-  if (p.limit !== undefined && mine(s, p.id) >= p.limit) return `Limit ${p.limit} per teen`
-  if (s.walletPoints < p.cost) return `Need ${p.cost - s.walletPoints} more pts`
+  if (left(s, p) === 0) return t('Sold out')
+  if (p.limit !== undefined && mine(s, p.id) >= p.limit) return t('Limit {n} per teen', { n: p.limit })
+  if (s.walletPoints < p.cost) return t('Need {n} more pts', { n: p.cost - s.walletPoints })
   return null
 }
 
