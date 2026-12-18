@@ -10,6 +10,7 @@ import { goingCount, hereNow } from '../counts'
 import { toggleGoing } from '../going'
 import { spotsLeft } from '../eventExtras'
 import { EventExtras } from '../components/EventExtras'
+import { useBackStep } from '../useBackStep'
 
 // Full-screen, swipe-up feed of upcoming events (like short-video apps), one event per screen.
 // Same safety rules as everywhere: counts only, positive reactions only, no comments.
@@ -19,17 +20,18 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
   const feed = useRef<HTMLDivElement>(null)
   const [index, setIndex] = useState(0)
   const now = new Date()
+  const back = useBackStep(onClose) // Discover is its own page: the phone's swipe-back returns Home
 
   useEffect(() => {
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
-    const onKey = (k: KeyboardEvent) => k.key === 'Escape' && onClose()
+    const onKey = (k: KeyboardEvent) => k.key === 'Escape' && back()
     window.addEventListener('keydown', onKey)
     return () => {
       document.body.style.overflow = prev
       window.removeEventListener('keydown', onKey)
     }
-  }, [onClose])
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const onScroll = () => {
     const el = feed.current
@@ -45,7 +47,7 @@ export function Discover({ events, onOpen, onClose }: { events: DemoEvent[]; onO
   return (
     <div className="discover" role="dialog" aria-modal="true" aria-label="Discover events">
       <div className="disc-top">
-        <button className="disc-close" onClick={onClose} aria-label="Close Discover"><Icon name="back" /></button>
+        <button className="disc-close" onClick={back} aria-label="Close Discover"><Icon name="back" /></button>
         <strong>Discover</strong>
         <span className="disc-count">{events.length ? `${Math.min(index + 1, events.length)} / ${events.length}` : ''}</span>
       </div>

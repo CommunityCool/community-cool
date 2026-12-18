@@ -6,6 +6,7 @@ import { prizeById } from '../data/prizes'
 import type { LedgerEntry } from '../points'
 import { Icon } from './Icon'
 import { useBackStep } from '../useBackStep'
+import { fmtDay, fmtTime } from '../tz'
 
 export const kindLabel = { base: 'Checked in', stay: 'Stay bonus', code: 'Host code', follow: 'Follow-through bonus', demo: 'Demo boost' } as const
 const reasons = ['Points are missing', 'Wrong event or place', 'My stay bonus stopped early', 'Host code didn’t count', 'Something else']
@@ -37,7 +38,7 @@ export function PointsHistory({ onClose }: { onClose: () => void }) {
 
   const groups: { day: string; rows: Row[] }[] = []
   for (const r of rows) {
-    const day = new Date(r.at).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
+    const day = fmtDay(r.at, { weekday: 'long', month: 'short', day: 'numeric' })
     const g = groups.at(-1)
     if (g && g.day === day) g.rows.push(r)
     else groups.push({ day, rows: [r] })
@@ -81,7 +82,7 @@ export function PointsHistory({ onClose }: { onClose: () => void }) {
                     <span className="hist-text">
                       <strong>{r.label}</strong>
                       <span>{r.what}</span>
-                      <small>{new Date(r.at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}{r.where ? ' · ' + r.where : ''}</small>
+                      <small>{fmtTime(r.at)}{r.where ? ' · ' + r.where : ''}</small>
                     </span>
                     <b className={r.spend ? 'spend' : r.capped ? 'capped' : ''}>{r.pts > 0 ? '+' : ''}{r.pts}{r.capped ? ' (daily max)' : ''}</b>
                   </div>

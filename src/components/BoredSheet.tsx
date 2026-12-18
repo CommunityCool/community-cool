@@ -8,8 +8,9 @@ import { dayLabel, timeRange, type DemoEvent } from '../events'
 import { useEvents } from '../useEvents'
 import { EventImage } from './EventCover'
 import { Icon } from './Icon'
+import { fmtTime } from '../tz'
 
-const t = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+const t = (d: Date) => fmtTime(d)
 
 // "I'm bored": what's on in the next 2 hours, closest first (or the next 3 events).
 export function BoredSheet({ onOpen, onClose }: { onOpen: (e: DemoEvent) => void; onClose: () => void }) {

@@ -2,8 +2,10 @@ import { placeById } from '../data/places'
 import { currentCommunity } from '../community/sun-prairie'
 import { dayLabel, timeRange, type DemoEvent } from '../events'
 import { downloadIcs, googleCalendarUrl, type CalEvent } from '../calendar'
-import { updateDemo, useDemo } from '../demoState'
+import { useDemo } from '../demoState'
+import { answerNotif, notifAskedFor, notifOnFor, plansOf, updatePlans, type Who } from '../going'
 import { manualChoices, whenPhrase, type ManualReminder } from '../plans'
+import { kids } from '../data/family'
 import { useState } from 'react'
 import { EventImage } from './EventCover'
 import { rules } from '../rules'
@@ -21,17 +23,21 @@ const manualLabel: Record<ManualReminder, string> = { dayOf: 'Remind me day of',
 // Shown right after a teen taps "I'm going": reminders + Add to calendar.
 // Notifications (owner, Dec 2026): the first "I'm going" asks, nicely, to turn them on (iPhone only asks once).
 // On: reminders come by themselves (evening before + 1 hour before). Off: a reminder button for this event.
-export function GoingSheet({ event: e, onClose, onSettings }: { event: DemoEvent; onClose: () => void; onSettings: () => void }) {
+// who = 'mia': a parent's "Going with Mia" (chaperone mode); same sheet, the parent's own notification switch.
+export function GoingSheet({ event: e, who = 'teen', onClose, onSettings }: { event: DemoEvent; who?: Who; onClose: () => void; onSettings: () => void }) {
   const demo = useDemo()
+  const forMia = who === 'mia'
+  const miaName = kids[1].name.split(' ')[0]
+  const notifOn = notifOnFor(demo, who)
   const [tip, setTip] = useState(false)
   const now = Date.now()
   const started = now >= e.start.getTime()
   const cal = calEventFor(e)
-  const picked = demo.remindMe[e.id] ?? []
+  const picked = plansOf(demo, who).remindMe[e.id] ?? []
   const pick = (r: ManualReminder) => {
-    updateDemo((s) => {
-      const cur = s.remindMe[e.id] ?? []
-      return { ...s, remindMe: { ...s.remindMe, [e.id]: cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r] } }
+    updatePlans(who, (p) => {
+      const cur = p.remindMe[e.id] ?? []
+      return { ...p, remindMe: { ...p.remindMe, [e.id]: cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r] } }
     })
     setTip(true)
   }
@@ -42,19 +48,19 @@ export function GoingSheet({ event: e, onClose, onSettings }: { event: DemoEvent
         <div className="gs-head">
           <div className="gs-art"><EventImage event={e} /></div>
           <div>
-            <h2>You’re going! 🎉</h2>
+            <h2>{forMia ? `You’re going with ${miaName}! 🎉` : 'You’re going! 🎉'}</h2>
             <p className="muted">{e.title}<br />{dayLabel(e.start)} · {timeRange(e)}</p>
           </div>
         </div>
 
-        {!demo.notifAsked && !started ? (
+        {!notifAskedFor(demo, who) && !started ? (
           <div className="gs-remind gs-ask">
             <span className="gs-bell"><Icon name="bell" size={22} /></span>
             <div>
               <p><strong>Want a reminder before events?</strong> We’ll send one the evening before and 1 hour before. Nothing else spammy.</p>
               <div className="row">
-                <button className="btn primary sm" onClick={() => updateDemo((s) => ({ ...s, notifAsked: true, notif: { ...s.notif, on: true } }))}>Turn on notifications</button>
-                <button className="btn ghost sm" onClick={() => updateDemo((s) => ({ ...s, notifAsked: true }))}>Not now</button>
+                <button className="btn primary sm" onClick={() => answerNotif(who, true)}>Turn on notifications</button>
+                <button className="btn ghost sm" onClick={() => answerNotif(who, false)}>Not now</button>
               </div>
               <small className="muted">Demo: your iPhone would ask “Allow notifications?” next.</small>
             </div>
@@ -64,7 +70,7 @@ export function GoingSheet({ event: e, onClose, onSettings }: { event: DemoEvent
             <span className="gs-bell"><Icon name="bell" size={22} /></span>
             {started
               ? <p><strong>It’s already started</strong>, so no reminder. Head over and check in!</p>
-              : demo.notif.on
+              : notifOn
                 ? <p><strong>We’ll remind you</strong> {manualChoices(e, now).includes('dayBefore') ? 'the evening before and ' : ''}1 hour before. It’s {whenPhrase(e.start, now)}.</p>
                 : <div>
                     <p>It’s {whenPhrase(e.start, now)}.</p>
@@ -77,7 +83,9 @@ export function GoingSheet({ event: e, onClose, onSettings }: { event: DemoEvent
                     </div>
                     {tip && (
                       <p className="gs-tip">Turn on notifications to get reminders for every event automatically.{' '}
-                        <button className="linkish" onClick={() => { onClose(); onSettings() }}>Notification settings</button></p>
+                        {forMia
+                          ? <button className="linkish" onClick={() => answerNotif(who, true)}>Turn on notifications</button>
+                          : <button className="linkish" onClick={() => { onClose(); onSettings() }}>Notification settings</button>}</p>
                     )}
                   </div>}
           </div>
@@ -88,7 +96,7 @@ export function GoingSheet({ event: e, onClose, onSettings }: { event: DemoEvent
           <button className="btn primary" onClick={() => downloadIcs(cal)}><Icon name="calendar" size={20} /> Phone calendar</button>
           <a className="btn ghost" href={googleCalendarUrl(cal)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
         </div>
-        <p className="gs-follow"><Icon name="bolt" size={16} /> Check in when you get there for <strong>+{rules.followThroughBonus} follow-through bonus</strong>. {e.capacity ? 'Plans change? Take back “I’m going” so someone on the waitlist gets your spot.' : 'Plans change? No problem, there’s no penalty.'}</p>
+        <p className="gs-follow"><Icon name="bolt" size={16} /> {forMia ? <>Check in with {miaName} when you get there, and the points go to {miaName}.</> : <>Check in when you get there for <strong>+{rules.followThroughBonus} follow-through bonus</strong>.</>} {e.capacity ? 'Plans change? Take back “I’m going” so someone on the waitlist gets your spot.' : 'Plans change? No problem, there’s no penalty.'}</p>
         <p className="muted small">The calendar entry has its own 1-hour reminder too. Only you see your plans.</p>
 
         <button className="btn ghost gs-done" onClick={onClose}>Done</button>

@@ -104,3 +104,17 @@ test('"new one posted": only kinds you’ve been to, not switched off, about onc
   assert.equal(pickNewPosted(events, { now, triedCats: ['open-gym'], offCats: [], going: [], sent: [{ at: now - 86400000, ref: 'new:x' }] }), null)
   assert.equal(pickNewPosted(events, { now, triedCats: ['open-gym'], offCats: [], going: [], sent: [{ at: now - 8 * 86400000, ref: 'new:gym' }] }), null, 'never the same twice')
 })
+
+test('reminders switched on after their time are skipped, never sent late; previews say when they would arrive', async () => {
+  const { skipPassed, arrivesAt, dueReminder } = await import('../src/plans.ts')
+  const { zoned } = await import('../src/tz.ts')
+  const e = { id: 'x', title: 'X', start: zoned(2026, 11, 18, 19, 15), end: zoned(2026, 11, 18, 21, 0) }
+  const now = zoned(2026, 11, 18, 15, 0).getTime() // 3 PM the same day: the 7 PM evening-before reminder has passed
+  assert.equal(dueReminder(e, now, []), 'eve', 'without the fix it would pop right away')
+  const s = skipPassed({ remindersShown: [] as string[] }, [e], ['x'], now)
+  assert.deepEqual(s.remindersShown, ['x:eve'])
+  assert.equal(dueReminder(e, now, s.remindersShown), null)
+  assert.equal(dueReminder(e, zoned(2026, 11, 18, 18, 20).getTime(), s.remindersShown), 'hour', 'the 1-hour reminder still comes')
+  assert.equal(arrivesAt(zoned(2026, 11, 18, 18, 15).getTime(), now), 'Sample · this would arrive at 6:15 PM')
+  assert.equal(arrivesAt(zoned(2026, 11, 19, 19, 0).getTime(), now), 'Sample · this would arrive tomorrow at 7:00 PM')
+})

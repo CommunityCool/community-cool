@@ -50,6 +50,7 @@ function PrizeSheet({ prize, onClose, onDone }: { prize: Prize; onClose: () => v
           <li><Icon name={prize.kind === 'coupon' ? 'hash' : 'gift'} size={18} />
             {prize.kind === 'coupon' ? 'On-phone QR coupon, scanned at the business' : 'Pickup prize'}</li>
           <li><Icon name="pin" size={18} /> {prize.where}</li>
+          {prize.providerId === 'scoop' && <li><Icon name="clock" size={18} /> {demo.sponsorShop.name} · {demo.sponsorShop.address} · {demo.sponsorShop.hours}</li>}
           <li><Icon name="inbox" size={18} /> {n === 0 ? 'Sold out' : `${n} left`}{prize.limit ? ` · limit ${prize.limit} per teen` : ''}</li>
         </ul>
         {!confirm ? (
@@ -77,7 +78,9 @@ export function StoreScreen() {
   const [open, setOpen] = useState<Prize | null>(null)
   const [ticket, setTicket] = useState<Redemption | null>(null)
   const lvl = levelFor(demo.lifetimePoints)
-  const shown = prizes.filter((p) => group === 'all' || providerById[p.providerId].group === group)
+  // Prairie Scoops' Store prize: its stock is what the shop set in My shop (sponsor view).
+  const shopStock = demo.shopPrizes.find((x) => x.id === 'scoop')?.left
+  const shown = prizes.map((p) => (p.id === 'scoop' && shopStock !== undefined ? { ...p, stock: shopStock } : p)).filter((p) => group === 'all' || providerById[p.providerId].group === group)
   const mineList = [...demo.redemptions].reverse()
   const ready = demo.redemptions.filter((r) => r.status === 'ready').length
   const liveTicket = ticket ? demo.redemptions.find((r) => r.id === ticket.id) ?? ticket : null

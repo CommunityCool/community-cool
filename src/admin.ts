@@ -1,4 +1,5 @@
 import { at } from './dates.ts'
+import { dayNo } from './tz.ts'
 // Approver and Safety-team rules, written as plain functions so they can be
 // tested automatically (tests/admin.test.ts).
 import type { Submission } from './hostRules'
@@ -18,10 +19,7 @@ export function decide<S extends WithSubs>(s: S, id: string, orgId: string, appr
   return { ...s, submissions: s.submissions.map((x) => (x.id === id ? { ...x, status: approve ? 'approved' : 'rejected', note } : x)) }
 }
 
-const dayNumber = (t: number) => {
-  const d = new Date(t)
-  return Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000)
-}
+const dayNumber = (t: number) => dayNo(t) // Sun Prairie days
 
 // An approved submission becomes a normal event (its day counted from when it was sent).
 export function toSeed(sub: Submission, now: number): EventSeed {

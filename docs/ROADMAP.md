@@ -32,8 +32,8 @@ No chat, comments, or DMs. Only approved hosts post photos; kids can't post.
 Positive-only reactions (🔥 👏 ❤️ 🤩). Leaderboards are school totals only, never a student's name.
 Share/recap cards carry no name. Nudges: never in school hours or after 9 PM, max 1 a day, parents control the kinds.
 Kids are never named or tagged in photos. Host photos: wide shots, hands and activity only, never close-ups, all faces
-blurred automatically before posting. Parents choose a photo setting (extra layer), and any parent can remove a photo
-in one tap. Location is checked only once, when a kid taps Check in (host code as backup), never tracked after.
+blurred automatically before posting, and anyone can report a photo (it hides at once). No photo settings (owner,
+Dec 18 2026). Location is checked only once, when a kid taps Check in (host code as backup), never tracked after.
 Check-out happens when the event ends or the kid taps Check out. Show counts only, never names, for who's going or
 checked in. Teen profiles are minimal. Admins can remove content and suspend accounts.
 
@@ -91,11 +91,15 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   option + spot limit on the submit form, K–5 on the age dropdown, approval by the host's own organization,
   "Community Schools" rename, "Other" kinds and activities, place search + new places, plain cover fallback, no random
   cover numbers, editing / withdrawing / canceling with notifications and approver undo, reported photos for approvers
+- [x] Polish & My Shop batch (owner, Dec 18 2026): every time in Sun Prairie (Central) time incl. calendar links,
+  reminder line split from "Add to calendar", labeled previews and no late reminders, waitlist spot asks about
+  notifications, "Directions · Google Maps · Waze", swipe-back history fixed, spelled-out grades on list cards,
+  "Going with Mia", photo settings removed, centered H, sponsor Stats (fixes) + All time graph + My shop tab
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
-- Nothing is half-built. Both Dec 17 batches (**Kid & parent**, **Host, approver & sponsor**) are waiting for the
-  owner to test them on their phone. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
+- Nothing is half-built. The **Polish & My Shop** batch (Dec 18) and both Dec 17 batches (**Kid & parent**,
+  **Host, approver & sponsor**) are waiting for the owner to test them on their phone. The **compact-mode pass** (live since Dec 10 2026), the **Dec 12 polish** (away popup,
   collapsed reward track) and the **designed covers + school name** round (Dec 12 2026; owner tested it: all good) and
   the **header / holidays / leagues** fixes and the **subtle fixes** round (Dec 12 2026) are **waiting for the owner to test them** on their phone. Next session: ask how it went and fix anything they found before starting new work.
 - Every owner test so far has produced a short fix list (Phase 1.5 fixes, Phase 2 fixes + simplify, compact pass);
@@ -666,6 +670,25 @@ Detailed decisions behind every screen. Keep these current when behaviour change
 - Photo reports: `admin.photoReviewer` (host's org first; Community Cool after 48 h or for an org's own posts).
 - Checks: `tests/hostChanges.test.ts`, `tests/sponsor.test.ts`, `tests/covers.test.ts` (activities fit),
   `tests/e2e/hostsponsor.cjs`.
+
+### Polish & My Shop batch (owner, Dec 18 2026; full rules in CLAUDE.md "Polish & My Shop")
+- Central time: `src/tz.ts` (`wall`, `zoned`, `atTime`, `fmt…`, `centralStamp`); every screen and rule formats and
+  counts days through it. `npm test` runs with `TZ=America/Chicago`; `tests/tz.test.ts` uses exact UTC moments.
+- Swipe-back cause: the event page used the address in two ways (← went back one step only if the page had been
+  opened in this visit, otherwise it erased the step), and Discover had no step of its own, so a swipe from Discover
+  went to whatever step was behind Home. Now every full page pushes one numbered step (`useBackStep`, `pushStep`,
+  `history.state.ccDepth`), ← always steps back, and a link-opened event gets Home underneath.
+- Reminders: `skipPassed` marks reminders whose time already passed when they were switched on; previews carry
+  `sample` ("Sample · this would arrive at …", `sampleLine` with quiet hours). `NudgeCard` and the event page use it.
+- Going with Mia: `going.ts` (`who`, `plansOf`, `updatePlans`, `notifOnFor`, `answerNotif`), `miaPlans`,
+  `parentNotif`, `parentNotifAsked` in demo state (`VERSION` 5). `useNudges` sends Mia-plan reminders and checks to the
+  parent. `goingCount` adds both.
+- Photo settings removed: `PhotoSettingPicker`, `photoSettings`, `photoAsks`, the check-in badge and host counts.
+- Sponsor: tabs `stats` / `shop` (`roles.ts`); `SponsorStats`, `AllTime`, `MyShop` in `screens/SponsorScreen.tsx`;
+  `sponsor.ts` adds `exact`, `reach` (elementary/middle/high), `visits`, `allMonths`, `JOINED` (July 2026),
+  `ShopInfo` / `ShopPrize` (`sponsorShop`, `shopPrizes` in demo state). The Store's `scoop` prize is now the Kids'
+  sundae (300 pts) and takes its stock from `shopPrizes`. Chart colors checked with the dataviz palette validator.
+- Checks: `tests/tz.test.ts`, `tests/sponsor.test.ts`, `tests/plans.test.ts` (skipPassed), `tests/e2e/polish.cjs`.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

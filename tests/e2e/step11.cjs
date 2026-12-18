@@ -14,20 +14,21 @@ const as = async (p, r) => { await p.click('.viewing'); await p.click(`.role:has
   console.log('after reset role:', (await p.textContent('.viewing span')).trim(), '| banner:', !!(await p.$('.wait-banner')));
   // Core story
   await p.click('.wait-banner .btn'); await p.click('.consent'); await p.click('.approve .btn.primary');
-  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("behind")');
   await as(p, 'Teen'); await p.click('.tab:has-text("Explore")'); await p.click('.now-card:has-text("Hoops")'); await p.waitForTimeout(400);
   console.log('event stats:', (await p.textContent('.stats')).replace(/\s+/g, ' '));
   await p.click('.event-page .back'); await p.waitForTimeout(300);
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);
   if (await p.$('.ci-primer')) { await p.evaluate(() => document.querySelector('.ci-primer .btn.primary').click()); await p.waitForTimeout(1500); }
-  console.log('badge:', await p.textContent('.photo-badge'));
   for (let i = 0; i < 3; i++) { await p.click('.ci-sheet .demo-btn'); await p.waitForTimeout(250); }
   await p.click('.ci-sheet .linkish'); await p.fill('.ci-sheet .code-row input', (await p.textContent('.ci-sheet .peek strong')).trim()); await p.click('.ci-sheet .code-row .btn'); await p.waitForTimeout(400);
   await p.click('.ci-sheet .btn:has-text("Done")'); await p.waitForTimeout(1800);
   console.log('wallet after check-in:', (await p.textContent('.pts-chip')).trim());
   await p.click('.pts-chip'); await p.click('.me-tab:has-text("Settings")'); await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(2000);
   console.log('level up:', await p.textContent('.lu-card h2').catch(() => 'none')); if (await p.$('.lu-card')) await p.click('.lu-card .btn');
-  await p.click('.tab:has-text("Store")'); await p.click('.prize:has-text("Free single scoop")'); await p.click('.prize-sheet .btn.primary'); await p.click('.confirm .btn.primary'); await p.waitForTimeout(2600);
+  // the script taps it twice (the Kids' sundae costs 300 points)
+  await p.click('.me .demo-btn:has-text("past week")'); await p.waitForTimeout(2000);
+  if (await p.$('.lu-card')) await p.click('.lu-card .btn');
+  await p.click('.tab:has-text("Store")'); await p.click('.prize:has-text("Kids’ sundae")'); await p.click('.prize-sheet .btn.primary'); await p.click('.confirm .btn.primary'); await p.waitForTimeout(2600);
   console.log('coupon QR:', !!(await p.$('.qr-box svg')), '| live clock:', !!(await p.$('.live-clock')));
   await p.click('.ticket-sheet .btn.ghost');
   // District

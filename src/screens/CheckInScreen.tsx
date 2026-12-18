@@ -10,6 +10,7 @@ import { useNow } from '../useNow'
 import { EventImage } from '../components/EventCover'
 import { ActiveStay } from '../components/CheckInSheet'
 import { Icon } from '../components/Icon'
+import { fmtTime } from '../tz'
 
 export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent) => void; onOpen: (e: DemoEvent) => void }) {
   const demo = useDemo()
@@ -60,7 +61,7 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
               <div className="mini-art"><EventImage event={e} /></div>
               <span className="mini-text">
                 <strong>{e.title}</strong>
-                <small>{placeById[e.placeId].name} · until {e.end.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</small>
+                <small>{placeById[e.placeId].name} · until {fmtTime(e.end)}</small>
               </span>
             </button>
             {done ? (
@@ -82,7 +83,7 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
               <small>{placeById[e.placeId].name} · {timeRange(e)}</small>
             </span>
           </button>
-          <span className="opens">Opens {e.start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
+          <span className="opens">Opens {fmtTime(e.start)}</span>
         </div>
       ))}
 

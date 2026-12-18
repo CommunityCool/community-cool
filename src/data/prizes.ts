@@ -40,8 +40,9 @@ export const prizes: Prize[] = [
     where: 'Your school office', blurb: 'Red silicone wristband. Wear it to the next home game.' },
   { id: 'cocoa', title: 'Free hot cocoa', providerId: 'mug', kind: 'coupon', cost: 100, stock: 30, art: 'cup',
     where: 'Show the QR code at the counter', blurb: 'Any size hot cocoa, whipped cream included.' },
-  { id: 'scoop', title: 'Free single scoop', providerId: 'scoop', kind: 'coupon', cost: 150, stock: 25, art: 'icecream',
-    where: 'Show the QR code at the counter', blurb: 'One scoop of any flavor, cup or cone.' },
+  // Prairie Scoops' Store prize (owner, Dec 18 2026: the free single scoop is for events it sponsors). Stock: My shop.
+  { id: 'scoop', title: 'Kids’ sundae', providerId: 'scoop', kind: 'coupon', cost: 300, stock: 8, art: 'icecream',
+    where: 'Show the QR code at the counter', blurb: 'A small sundae with one topping, in a cup.' },
   { id: 'slice', title: 'Free slice + drink', providerId: 'slice', kind: 'coupon', cost: 200, stock: 20, art: 'pizza',
     where: 'Show the QR code at the counter', blurb: 'Any slice from the case and a fountain drink.' },
   { id: 'smoothie', title: 'Free small smoothie', providerId: 'sunny', kind: 'coupon', cost: 200, stock: 18, art: 'smoothie',

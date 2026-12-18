@@ -2,6 +2,7 @@
 // Plain functions, tested in tests/plans.test.ts. Only events with a limit use the waitlist and "Still going?".
 
 import type { CategoryId } from './data/categories'
+import { atTime, daysBetween, fmt, fmtTime, startOfDay, wall } from './tz.ts'
 
 type Ev = { id: string; title: string; start: Date; end: Date; capacity?: number; category?: CategoryId }
 
@@ -21,22 +22,22 @@ export const NEW_POSTED_EVERY_MS = 7 * 24 * 3600000
 export const allowed = (k: NotifKind, teen: NotifPrefs, parent: Record<NotifKind, boolean>) => teen.on && teen.kinds[k] && parent[k]
 
 // ---------- Reminder wording from the event's real date and time ----------
-const clock = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-const dayStart = (t: number) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime() }
-const daysApart = (a: number, b: number) => Math.round((dayStart(b) - dayStart(a)) / 86400000)
+// All in Sun Prairie (Central) time, whatever the phone is set to (src/tz.ts)
+const clock = (d: Date) => fmtTime(d)
+const daysApart = (a: number, b: number) => daysBetween(a, b)
 
 // "tonight at 7:15 PM", "today at 10:30 AM", "tomorrow at 4:00 PM", "Saturday at 1:00 PM"
 export function whenPhrase(start: Date, now: number) {
   const d = daysApart(now, start.getTime())
-  if (d === 0) return `${start.getHours() >= 17 ? 'tonight' : 'today'} at ${clock(start)}`
+  if (d === 0) return `${wall(start).h >= 17 ? 'tonight' : 'today'} at ${clock(start)}`
   if (d === 1) return `tomorrow at ${clock(start)}`
-  return `${start.toLocaleDateString('en-US', { weekday: 'long' })} at ${clock(start)}`
+  return `${fmt(start, { weekday: 'long' })} at ${clock(start)}`
 }
 
 export type ReminderSlot = 'eve' | 'hour'
 // The evening before (7 PM the day before) and 1 hour before.
 export function reminderTimes(e: Ev): Record<ReminderSlot, number> {
-  const eve = new Date(e.start); eve.setDate(eve.getDate() - 1); eve.setHours(19, 0, 0, 0)
+  const eve = atTime(e.start, 19, 0, -1)
   return { eve: eve.getTime(), hour: e.start.getTime() - 3600000 }
 }
 
@@ -48,6 +49,22 @@ export function dueReminder(e: Ev, now: number, sent: string[]): ReminderSlot | 
   if (now >= t.eve) return sent.includes(`${e.id}:eve`) ? null : 'eve'
   return null
 }
+
+// Reminders whose time had already passed when they were switched on (notifications turned on, or "I'm going"
+// tapped late) are skipped, never sent late (owner, Dec 18 2026: turning notifications on popped a reminder at once,
+// because the evening-before reminder's time had already gone by). Marks them as handled.
+export function skipPassed<S extends { remindersShown: string[] }>(s: S, events: Ev[], ids: string[], now: number): S {
+  const add: string[] = []
+  for (const e of events) {
+    if (!ids.includes(e.id)) continue
+    const t = reminderTimes(e)
+    for (const slot of ['eve', 'hour'] as const) if (now >= t[slot] && !s.remindersShown.includes(`${e.id}:${slot}`)) add.push(`${e.id}:${slot}`)
+  }
+  return add.length ? { ...s, remindersShown: [...s.remindersShown, ...add] } : s
+}
+
+// "Sample · this would arrive at 6:15 PM" (previews in the demo are labeled, so no one mistakes them for real ones)
+export const arrivesAt = (t: number, now: number) => `Sample · this would arrive ${daysApart(now, t) === 0 ? '' : daysApart(now, t) === 1 ? 'tomorrow ' : fmt(t, { weekday: 'long' }) + ' '}at ${fmtTime(t)}`
 
 export function reminderNotice(e: Ev, slot: ReminderSlot, now: number, placeName: string, who?: string) {
   const subject = who ? `${who} is going to ${e.title}` : e.title
@@ -72,7 +89,7 @@ export const limited = (e: Ev) => !!e.capacity
 export const NO_SHOW_LIMIT = 2
 export const confirmBy = (e: Ev, noShows: number) => e.start.getTime() - (noShows >= NO_SHOW_LIMIT ? 24 : 2) * 3600000
 // The check opens on the event day (or the day before, for a kid who must confirm earlier).
-export const checkOpens = (e: Ev, noShows: number) => dayStart(e.start.getTime()) - (noShows >= NO_SHOW_LIMIT ? 86400000 : 0)
+export const checkOpens = (e: Ev, noShows: number) => startOfDay(e.start).getTime() - (noShows >= NO_SHOW_LIMIT ? 86400000 : 0)
 
 export type PlanState = { going: string[]; waitlist: string[]; stillGoing: string[]; released: string[]; remindersShown: string[]; remindMe: Record<string, ManualReminder[]> }
 

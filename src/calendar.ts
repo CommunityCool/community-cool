@@ -1,7 +1,11 @@
 // "Add to calendar": a standard calendar file (.ics, works with Apple/Outlook/most phones)
 // with a reminder 1 hour before, and a Google Calendar link. Tested in tests/calendar.test.ts.
+// The .ics file uses exact UTC times (the same moment everywhere); the Google link uses Central time + ctz.
 // Formats: RFC 5545 (VEVENT + VALARM: ACTION, TRIGGER, DESCRIPTION) and Google's
 // calendar.google.com/calendar/render?action=TEMPLATE link (text, dates, details, location).
+
+import { centralStamp } from './tz.ts'
+import { sunPrairie } from './community/sun-prairie.ts'
 
 export type CalEvent = { id: string; title: string; start: Date; end: Date; place: string; about: string }
 
@@ -34,11 +38,15 @@ export function icsFor(e: CalEvent, now = new Date()): string {
   ].join('\r\n')
 }
 
+// Google: Sun Prairie wall-clock times plus ctz=America/Chicago, so the event lands at the right time
+// whatever time zone the person's phone or Google account uses (owner, Dec 18 2026).
+const central = (d: Date) => centralStamp(d)
 export function googleCalendarUrl(e: CalEvent): string {
   const q = new URLSearchParams({
     action: 'TEMPLATE',
     text: e.title,
-    dates: `${utc(e.start)}/${utc(e.end)}`,
+    dates: `${central(e.start)}/${central(e.end)}`,
+    ctz: sunPrairie.timeZone,
     details: e.about + '\n\nSample event from the Community Cool demo.',
     location: e.place,
   })

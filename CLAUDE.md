@@ -69,14 +69,18 @@ what's in progress and what's next. Build only what the owner asks for now.
 - **Photos**: only approved hosts post; every face is blurred or covered with an emoji before posting (no parent
   approval step); keep the "Faces blurred" label. Photos only on the event page (no parent Photos tab). Everyone
   (teens and parents) can tap **Report**: the photo is hidden at once with "Hidden while the Community Cool team
-  reviews it." and "Reviewed by the Community Cool team". There is no "no photos please" option or badge; parents can
-  still pick "photos from behind only".
-- **Back swipe**: every back-arrow page is a step in the browser history (event pages: `#event-…`; others:
-  `src/useBackStep.ts`), so the phone's own swipe from the left edge goes back, in Safari and from the Home Screen.
+  reviews it." and "Reviewed by the Community Cool team". **No photo settings at all** (owner, Dec 18 2026): no "no
+  photos" and no "photos from behind only", anywhere (parent, teen or host). In their place: "Every face is blurred
+  automatically, and anyone can report a photo."
+- **Back swipe**: every back-arrow page is exactly ONE step in the browser history (event pages: `#event-…`; Discover,
+  Points history, the host's edit page, the sponsor's All time: `src/useBackStep.ts`, steps numbered `ccDepth`), so the
+  phone's own swipe from the left edge goes back, in Safari and from the Home Screen. The ← always steps back (never
+  adds or replaces a step); an event opened from a link gets Home put underneath; from Home a swipe has nothing left.
+  `tests/e2e/polish.cjs` checks the owner's steps (Cardinals game → ← → Discover → swipe = Home).
   We don't add our own swipe: iPhone's edge swipe can't be turned off by a web page, so a second one would go back
   twice ([WebKit bug 149015](https://bugs.webkit.org/show_bug.cgi?id=149015)). Keep the ← arrow.
 - **Directions open your own map app**: iPhone/iPad `maps://?daddr=<address>`, Android `geo:0,0?q=lat,lng(Name)`,
-  computer Apple Maps on the web; "Other apps": Google Maps and Waze (`src/directions.ts`).
+  computer Apple Maps on the web; the line reads "Directions · Google Maps · Waze", each a link (`src/directions.ts`).
 - **Joining**: the teen types a parent's phone number; the parent gets a text with a link, makes an account and sees
   the request with the teen's name, school and grade. Or, together, the teen shows a 6-digit code. Demo only shows
   the wording (teen's "Waiting for parent approval" banner; "Sent from Jordan's phone to your number." on the parent's card).
@@ -84,17 +88,49 @@ what's in progress and what's next. Build only what the owner asks for now.
   cards and the event page. "Who it's for" filter row (Elementary, Middle, High, All ages): a teen's feed defaults to
   their own level + all ages (K–5-only hidden); a chaperone parent (Mia, 4th grade) defaults to elementary + all ages.
 
+## Polish & My Shop (owner, Dec 18 2026)
+- **Sun Prairie time**: every event date and time is Central (America/Chicago), whatever zone the phone is in
+  (`src/tz.ts`; the community file has `timeZone`). That includes reminder times, quiet hours, day chips, and "Add to
+  calendar": the Google Calendar link carries Central wall times plus `ctz=America/Chicago`; the .ics file uses exact UTC
+  times. Unit tests run with `TZ=America/Chicago`; test browsers follow their own zone unless localStorage `cc-tz` = `central`.
+- **Teen banner**: "Waiting for parent approval · In the demo, you can still try everything." (code line kept).
+- **Event page, two lines under "You're going"**: the bell line says what's really set: "No reminder · Set one",
+  "Reminder: day of" / "Reminder: the day before", or "Reminders on · 1 hour before" (notifications on). The calendar
+  line is always just "Add to calendar" (no checkmark, no "added" state).
+- **Reminders are never sent late**: a reminder whose time already passed when it was switched on (notifications turned
+  on, or "I'm going" tapped late) is skipped (`skipPassed`). Demo previews say so: "Sample · this would arrive at 6:15 PM"
+  (quiet hours push the time later).
+- **A spot off the waitlist** asks "Want a reminder before events?" if it's the first time going.
+- **Directions line**: "Directions · Google Maps · Waze", each a link (Directions = Apple Maps on iPhone).
+- **Explore list cards**: the gray row starts with the spelled-out age tag ("Grades 6–12", "All ages"), no category
+  label: "Grades 6–12 · 18 going · 2 spots left · Prize".
+- **"Going with Mia"** (parent, chaperone mode) on events Mia's grade allows: works like "I'm going" (counts toward
+  going, in the parent's plans on My kids, the same reminder sheet and question on the parent's own switch, waitlist and
+  "Still going?" for limited events). `going.ts` takes `who: 'teen' | 'mia'`; Mia's plans are `miaPlans` in the demo state.
+- **Viewing as**: every role letter is centered in its circle.
+- **Sponsor: two tabs, Stats and My shop.** "Under 5" only for counts of kids (kids reached, came in, with a parent,
+  going); events, items, visits and logo views are exact. "45 kids came into your shop · 17 with a parent" counts each
+  kid once a month. "Your logo was seen 2,570 times by kids and parents." "Who you reached" bar: Elementary · Middle ·
+  High (no parents), colors from the validated chart palette with a legend. **All time** (small button by the month
+  arrows): its own page with ←, one line graph month by month since the sponsor joined (July 2026), switch: Kids
+  reached · Came into your shop · Free items given · Visits (repeat visits count) · Logo seen; the total above; the current
+  month marked "so far". **My shop**: shop card (initials, name, address, hours, Edit; "Kids see this on your prizes, so
+  they know where and when to pick up."), big "Scan a prize code", "Prizes you offer" (name, where used, how many left,
+  Edit = add stock; "Add a prize"), "Events you're sponsoring" (date, prizes set aside, kids going). The Store's
+  Prairie Scoops prize is now the **Kids' sundae** (300 points, 8 in stock, shows the shop's address and hours); the free
+  single scoop is for events it sponsors.
+
 ## Host, approver & sponsor rules (owner, Dec 17 2026)
 - **Roles in the real app**: people only see the roles they actually have, never grayed-out ones. Several roles show
   together, like "Parent · Host"; someone with one role gets no role menu at all. (The demo's "Viewing as" menu can
   switch to every role, including **Sponsor**, only because it's a demo.)
 - **Sponsor view** (made-up shop **Prairie Scoops**, ice cream; `screens/SponsorScreen.tsx`, numbers in
-  `src/sponsor.ts`): one compact screen with a month picker; kids reached (change vs last month), came into your shop
-  (prizes redeemed at the counter) and how many with a parent, free items given (average per event), events
-  sponsored (and how many upcoming), "Your logo was seen X times", middle vs high school split, prize stock left with
-  a "lasts about X" estimate. Buttons: **Scan prize code** (simulated) and **Add prize stock**. Footer "Totals only ·
-  no kid names or photos"; **any number under 5 shows as "Under 5"**. Future ideas (don't build yet): busiest
-  days/times at the counter, which events brought the most visits, a printable monthly summary, comparing prizes.
+  `src/sponsor.ts`): **Stats** tab with a month picker; kids reached (change vs last month), kids who came into your
+  shop and how many with a parent, free items given (average per event), events sponsored (and how many upcoming),
+  the logo line, "Who you reached", free scoops left with a "lasts about X" estimate, and **All time**. Scanning and
+  stock live on **My shop** (details under Polish & My Shop above). Footer "Totals only · no kid names or photos";
+  **any count of kids under 5 shows as "Under 5"**. Future ideas (don't build yet): busiest days/times at the
+  counter, which events brought the most visits, a printable monthly summary, comparing prizes.
 - **Host prize option**: "Offering a prize" checkbox, then "What's the prize?", "How many?" and "Provided by" (Our
   organization, or a sponsor such as Prairie Scoops). The form now has a **Spot limit** field. The count must cover
   the full limit (warning in the same style as "Add a short description"); with no limit it explains that prizes
@@ -117,8 +153,8 @@ what's in progress and what's next. Build only what the owner asks for now.
 - **Reported photos**: reports go first to the approver of the organization the host belongs to ("Reported photos" on
   To approve: Keep / Remove). The owner (**Community Cool team**, the Safety tab) is the backstop: anything not
   handled within **48 hours**, and reports about an organization's own staff (photos the organization posted itself).
-  Kids and parents only ever see "Reviewed by the Community Cool team". Hosts see a "from behind only" count, never a
-  "no photos" line (that option is gone).
+  Kids and parents only ever see "Reviewed by the Community Cool team". Hosts see no photo-preference counts (the
+  photo settings are gone). Submit-form promise: "I'll follow the photo rules (faces are blurred automatically, no names)".
 
 ## 3. Working with the owner
 - The owner has never coded and tests on their iPhone. Explain things in plain words.
@@ -136,7 +172,7 @@ what's in progress and what's next. Build only what the owner asks for now.
   (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
   `header.cjs` checks the solid header on every tab for all four roles; `livecorner`, `popup`, `swipe`,
   `checkinagain`, `safearea` check the Dec 12 subtle fixes; `brand` checks the branding pass; `kidparent` checks the
-  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch).
+  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch; `polish` checks the polish & My Shop batch).
 - Covers keep the top-right LIVE-badge corner free of text; full-screen top rows add `env(safe-area-inset-top)`;
   bottom sheets close by swiping down (`src/sheetDrag.ts`); points never pay twice for one event (check in again).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.

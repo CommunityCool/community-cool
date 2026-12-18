@@ -15,6 +15,7 @@ export type Community = {
   state: string
   mapCenter: { lat: number; lng: number }
   mapZoom: number
+  timeZone: string // every event time is shown and worked out in this zone (owner, Dec 18 2026)
   approvers: ApproverOrg[]
 }
 
@@ -25,6 +26,7 @@ export const sunPrairie: Community = {
   // Middle of the event places (from OpenStreetMap)
   mapCenter: { lat: 43.1785, lng: -89.2330 },
   mapZoom: 13,
+  timeZone: 'America/Chicago', // Central time
   approvers: [
     { id: 'city', name: 'City of Sun Prairie', approves: ['parade', 'festival'] },
     { id: 'district', name: 'Sun Prairie Area School District', approves: ['sports', 'school'] },

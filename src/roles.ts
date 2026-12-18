@@ -8,7 +8,7 @@ export type TabId =
   | 'kids' | 'events'
   | 'my-events' | 'submit' | 'code'
   | 'queue' | 'reports'
-  | 'shop'
+  | 'stats' | 'shop'
 
 export type Tab = { id: TabId; label: string; icon: string; comingIn: string }
 
@@ -42,6 +42,7 @@ export const tabsByRole: Record<Role, Tab[]> = {
     { id: 'reports', label: 'Safety', icon: 'shield', comingIn: 'Step 10' },
   ],
   sponsor: [
-    { id: 'shop', label: 'My shop', icon: 'gift', comingIn: 'Sponsor batch' },
+    { id: 'stats', label: 'Stats', icon: 'chart', comingIn: 'Sponsor batch' },
+    { id: 'shop', label: 'My shop', icon: 'store', comingIn: 'Sponsor batch' },
   ],
 }

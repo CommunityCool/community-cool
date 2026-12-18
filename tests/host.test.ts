@@ -1,7 +1,7 @@
 // Automatic checks for host rules. Run with: npm test
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { approverFor, photoAsks, suggestScene } from '../src/hostRules.ts'
+import { approverFor, suggestScene } from '../src/hostRules.ts'
 import { sunPrairie } from '../src/community/sun-prairie.ts'
 import { categories } from '../src/data/categories.ts'
 
@@ -25,10 +25,4 @@ test('approval goes to the host’s own organization, whatever the kind of event
   const { samplePending } = await import('../src/data/samplePending.ts')
   for (const s of samplePending(Date.now())) assert.equal(s.approverId, hostById[s.hostId].orgId, s.id)
   assert.ok(!sunPrairie.approvers.some((a) => /Community Ed/.test(a.name)), 'renamed to Community Schools')
-})
-
-test('no-photo count includes the teen only when checked in with that setting', () => {
-  const base = photoAsks('hoops-night', false, 'group')
-  assert.equal(photoAsks('hoops-night', true, 'group').back, base.back)
-  assert.equal(photoAsks('hoops-night', true, 'back').back, base.back + 1)
 })

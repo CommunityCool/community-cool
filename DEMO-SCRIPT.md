@@ -32,7 +32,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 |---|---|
 | "This is what an 8th grader sees." | Start as **Teen**. Point out the **Waiting for your parent** banner (tap its **X** to hide it for the rest of the demo; **Reset demo** brings it back). |
 | "Before a teen can use it, a parent says yes." | **Parent view** on the banner (or **Viewing as → Parent** if you hid it) → tick **I'm Jordan's parent** → **Approve**. |
-| "Parents choose how their child can appear in photos." | Under Jordan, pick **Photos from behind only**. |
+| "Every face in a photo is blurred automatically, and anyone can report a photo." | Point at that line under Jordan. |
 | "And they can get a check-out alert." | Tick **Alert me when Jordan checks out**. |
 | "Now back to the teen." | **Viewing as → Teen** → **Explore**. Tap the pink **Discover** button and swipe up through a few events, like the video apps teens already use. |
 | "Every kind of event has its own look, so you can tell them apart at a glance." | Back on **Explore**, point at the small squares in the list: a court for open gym, a blueprint grid for workshops, trail-map lines for parks, a book cover for the library, paint for art, a scoreboard for games. Each shows its icon and a word like **HOOPS** or **ROBOTICS**. No stock photos: the only real photos are the host's photos *from* the event. |
@@ -40,7 +40,6 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "Only numbers, never names. No comments, no messages." | Point at **23 checked in / 41 going** and the safety notes on the page. |
 | "They really have to be there. And we're upfront about location." | **Check in** tab → **Hoops Night → Check in** → the **We only check your location when you tap Check in** screen → **OK, check my location** → **Checked in!** (If you tapped I'm going on Hoops first, a **+10 follow-through bonus** is added.) |
 | "No drive-by points: you have to stay 10 minutes." | Point at **Stay 10 min to lock in your points** and its countdown: **+50 waiting**, nothing paid yet. |
-| "The host's screen shows who asked for photos from behind only." | Point at the **Photos from behind only** note. |
 | "Staying longer earns more." | Tap **Demo: skip ahead 15 min** → the **+50 locks in** (plus the first stay bonus). Tap it twice more → **+30** stay bonus in all. |
 | "If a host offers a prize, there's one for everyone who checks in." | On **Teen Video Game Tournament**: **Prize for everyone who checks in: arcade token pack**. It's full, so the button says **Join waitlist**; tap it, then **Demo: someone gives their spot back**. |
 | "The host shows a code that changes every minute." | Tap **Demo helper: peek at the host's screen**, type the code → **+25 locked in** (before 10 min it says **+25 added · locks in at 10 min**). |
@@ -50,7 +49,7 @@ Everything in the demo is **sample data**. Nothing is sent anywhere; it all stay
 | "One points number to spend, and a level that never goes down." | Tap the lime points chip → **Me → Rewards** (your points + the **First check-in** badge), then the **Progress** tab (level + **1-week streak**). |
 | "Streaks are weekly, not daily: one event a week keeps it going. No pressure to be on the app every day." | **Settings** tab → tap **Demo: add a past week of activity** twice → level-up, **3-week streak**, more badges unlock. |
 | "Every point is accounted for, and a teen can flag a mistake." | **See full history** → every point with what, when, where → **Something's wrong?** → pick a reason → **Send**. |
-| "And they can spend them locally." | **Store** → **Free single scoop** → **Redeem** → QR coupon with a live clock. |
+| "And they can spend them locally." | **Store** → **Kids' sundae** (shows the shop's address and hours) → **Redeem** → QR coupon with a live clock. |
 
 ---
 
@@ -60,7 +59,9 @@ What they care about: **student safety, privacy, parent control, and fit with sc
 
 1. **Parent controls.** As **Parent**, show **My kids**:
    - Approval card: what the app does and never does.
-   - Photo settings for each child.
+   - "Every face is blurred automatically, and anyone can report a photo."
+   - **Going with Mia:** on an all-ages event, tap **Going with Mia**: it counts toward going, shows up under Mia on
+     My kids, and offers reminders just like a teen's **I'm going**.
    - **Mia (4th grade), chaperone mode:** tap **Check in with Mia** at **Family Build Hour**. Points go to Mia,
      and teen-only events don't appear for her.
 2. **Photo reports.** Open any event with host photos → **Report** under a photo → it's hidden right away ("Hidden while the Community Cool team reviews it").
@@ -112,10 +113,13 @@ What they care about: **foot traffic from local teens, and their brand next to s
    screenshot can't be passed around."
 3. Tap **Demo: the business scans it** → **Used ✓**.
 4. "Teens earn points by showing up at real community events, then spend them at your counter."
-5. **Viewing as → Sponsor**: the made-up ice cream shop **Prairie Scoops** sees one screen of monthly totals (kids
-   reached, visits to the shop, free items, events sponsored, logo views, middle vs high school, prize stock). Use the
-   arrows to see past months. Tap **Scan prize code → Demo: scan a sample code**. Point at "Totals only · no kid names
-   or photos" and the "Under 5" numbers: "Small numbers are hidden so no kid can be picked out."
+5. **Viewing as → Sponsor**: the made-up ice cream shop **Prairie Scoops** has two tabs. **Stats**: monthly totals
+   (kids reached, kids who came into the shop and how many with a parent, free items, events sponsored, logo views,
+   "Who you reached": elementary · middle · high). Use the arrows for past months, or tap **All time** for one line
+   graph since they joined (switch between the five numbers; swipe back or ← to return). **My shop**: their address and
+   hours (kids see these on the prizes), **Scan a prize code → Demo: scan a sample code**, the prizes they offer with
+   how many are left (**Edit** to add stock, **Add a prize**), and the events they're sponsoring. Point at "Totals only ·
+   no kid names or photos": "Counts of kids under 5 show as 'Under 5' so no kid can be picked out."
 6. Be clear: **the sponsor names in the demo are made up.**
 
 ## Phase 1.5 add-ons (2–3 minutes, any audience)

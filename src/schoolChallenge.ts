@@ -7,6 +7,7 @@
 
 import type { League, School } from './community/sun-prairie.ts'
 import { mondayOf } from './progress.ts'
+import { atTime } from './tz.ts'
 
 const WEEK = 7 * 24 * 3600 * 1000
 
@@ -80,6 +81,5 @@ export const pct = (share: number) => `${Math.round(share * 100)}%`
 
 // When the challenge resets (next Monday 12:00 AM)
 export function resetsAt(now: number) {
-  const m = mondayOf(now)
-  return new Date(m.getFullYear(), m.getMonth(), m.getDate() + 7).getTime()
+  return atTime(mondayOf(now), 0, 0, 7).getTime()
 }

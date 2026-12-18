@@ -1,16 +1,15 @@
-// "N days from today at HH:MM" as a real date (sample data is written this way).
-export function at(day: number, hhmm: string) {
+import { atTime, wall } from './tz.ts'
+
+// "N days from today at HH:MM" in Sun Prairie (Central) time, as a real date (sample data is written this way).
+export function at(day: number, hhmm: string, now: Date | number = Date.now()) {
   const [h, m] = hhmm.split(':').map(Number)
-  const d = new Date()
-  d.setHours(h, m, 0, 0)
-  d.setDate(d.getDate() + day)
-  return d
+  return atTime(now, h, m, day)
 }
 
 // Sample events never land on these holidays (owner, Dec 2026: real parents and teens see the demo).
 // Month-day; add more here if needed.
 export const HOLIDAYS = ['12-24', '12-25', '12-31', '01-01']
-const mmdd = (d: Date) => `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const mmdd = (d: Date) => { const w = wall(d); return `${String(w.mo + 1).padStart(2, '0')}-${String(w.d).padStart(2, '0')}` }
 export const isHoliday = (d: Date) => HOLIDAYS.includes(mmdd(d))
 
 // A sample event's "days from today", moved to the nearest ordinary day if it lands on a holiday
@@ -18,10 +17,7 @@ export const isHoliday = (d: Date) => HOLIDAYS.includes(mmdd(d))
 // Dec 31 → Dec 30, Jan 1 → Jan 2.
 export function ordinaryDay(day: number, now: Date | number = new Date()): number {
   const holiday = (n: number) => {
-    const d = new Date(now)
-    d.setHours(12, 0, 0, 0)
-    d.setDate(d.getDate() + n)
-    return isHoliday(d)
+    return isHoliday(atTime(now, 12, 0, n))
   }
   if (day < 1 || !holiday(day)) return day
   for (let k = 1; k < 7; k++) {

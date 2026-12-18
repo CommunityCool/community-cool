@@ -15,15 +15,14 @@ export type SentNudge = { kind: NudgeKind; at: number; ref: string }
 export type QuietHours = { schoolDays: number[]; schoolFrom: number; schoolUntil: number; nightFrom: number; morningUntil: number }
 
 export { notifKinds as nudgeKinds } from './plans.ts'
+import { fmtTime, minutesOfDay, wall } from './tz.ts'
 export const allOn: NudgePrefs = { reminders: true, stillGoing: true, newPosted: true }
 
-const minutesOfDay = (d: Date) => d.getHours() * 60 + d.getMinutes()
-
+// Quiet hours are Sun Prairie (Central) school hours and nights, whatever the phone is set to
 export function quietReason(t: number, q: QuietHours): 'school' | 'night' | null {
-  const d = new Date(t)
-  const m = minutesOfDay(d)
+  const m = minutesOfDay(t)
   if (m >= q.nightFrom || m < q.morningUntil) return 'night'
-  if (q.schoolDays.includes(d.getDay()) && m >= q.schoolFrom && m < q.schoolUntil) return 'school'
+  if (q.schoolDays.includes(wall(t).dow) && m >= q.schoolFrom && m < q.schoolUntil) return 'school'
   return null
 }
 
@@ -46,7 +45,7 @@ export function canSend(kind: NudgeKind, now: number, sent: SentNudge[], prefs: 
 
 export const whyText = (v: Verdict) => {
   if (v.ok) return 'Can send now'
-  const until = v.until ? new Date(v.until).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : ''
+  const until = v.until ? fmtTime(v.until) : ''
   return {
     off: 'Turned off',
     school: `Quiet: school hours, until ${until}`,

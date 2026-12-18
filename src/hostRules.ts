@@ -38,14 +38,6 @@ export function approverFor(c: Community, host: { orgId: string }) {
   return c.approvers.find((a) => a.id === host.orgId)
 }
 
-// How many people checked in here asked hosts not to photograph them (counts only, no names).
-export function photoAsks(eventId: string, teenHere: boolean, teenSetting: string) {
-  let h = 5
-  for (const ch of eventId) h = (h * 31 + ch.charCodeAt(0)) % 997
-  const back = 1 + (h % 2) + (teenHere && teenSetting === 'back' ? 1 : 0)
-  return { back }
-}
-
 export type Submission = {
   id: string
   hostId: string

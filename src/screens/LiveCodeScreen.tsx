@@ -2,7 +2,6 @@ import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { isLive, timeRange, type DemoEvent } from '../events'
 import { currentMinute, hostCodeFor } from '../points'
-import { photoAsks } from '../hostRules'
 import { useDemo } from '../demoState'
 import { useNow } from '../useNow'
 import { rules } from '../rules'
@@ -35,8 +34,6 @@ export function LiveCodeScreen() {
 
   const code = hostCodeFor(e.id, currentMinute(now))
   const secs = 60 - Math.floor((now / 1000) % 60)
-  const teenHere = !!demo.checkins[e.id] && demo.checkins[e.id].endedAt === null
-  const asks = photoAsks(e.id, teenHere, demo.photoSettings.jordan)
   const here = hereNow(e, demo, now)
   const R = 54, C = 2 * Math.PI * R
 
@@ -66,11 +63,6 @@ export function LiveCodeScreen() {
       <div className="host-counts big">
         <span><strong>{here}</strong> checked in</span>
         <span><strong>{goingCount(e, demo)}</strong> going</span>
-      </div>
-      <div className="asks-card">
-        <Icon name="image" size={22} />
-        <p><strong>{asks.back} here asked for photos from behind only</strong>.<br />
-          <span className="muted small">Counts only. Their check-in screen shows a “Photos from behind only” badge.</span></p>
       </div>
       <button className="btn ghost wide" onClick={() => setPosting(e)}><Icon name="image" size={18} /> Post a photo</button>
 

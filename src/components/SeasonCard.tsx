@@ -5,8 +5,9 @@ import { makeCode } from '../store'
 import { RECAP_OPENS_DAYS_BEFORE_END } from '../season'
 import { Icon } from './Icon'
 import { RecapCard } from './RecapCard'
+import { fmtDay } from '../tz'
 
-const short = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+const short = (t: number) => fmtDay(t, { month: 'short', day: 'numeric' })
 
 // The season's look comes from the season file (src/seasons/<name>.ts) as CSS variables.
 export const seasonVars = (look: { a: string; b: string; deep: string; glow: string }) =>

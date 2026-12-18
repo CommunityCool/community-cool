@@ -20,6 +20,7 @@ export function PhoneNotice({ onOpen }: { onOpen: (eventId: string) => void }) {
           <span className="notice-top"><b>COMMUNITY COOL</b><small>now · sample</small></span>
           <strong>{n.title}</strong>
           <span>{n.body}</span>
+          {n.sample && <small className="notice-sample">{n.sample}</small>}
         </span>
       </button>
       <button className="notice-x" onClick={() => setN(null)} aria-label="Dismiss"><Icon name="x" size={16} /></button>

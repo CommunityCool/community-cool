@@ -1,5 +1,6 @@
 import { useProgress } from '../useProgress'
 import { Icon } from './Icon'
+import { fmtDay } from '../tz'
 
 // Weekly streak: go to at least one event each week (Monday–Sunday). Not daily, on purpose.
 export function StreakCard({ compact = false }: { compact?: boolean }) {
@@ -24,7 +25,7 @@ export function StreakCard({ compact = false }: { compact?: boolean }) {
           {streak.weeks.map((w) => (
             <li key={w.monday.getTime()} className={(w.done ? 'done' : '') + (w.current ? ' cur' : '')}>
               <span>{w.done ? <Icon name="check" size={18} /> : ''}</span>
-              <small>{w.current ? 'This wk' : w.monday.toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</small>
+              <small>{w.current ? 'This wk' : fmtDay(w.monday, { month: 'numeric', day: 'numeric' })}</small>
             </li>
           ))}
         </ol>
