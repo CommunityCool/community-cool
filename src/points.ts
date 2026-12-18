@@ -2,6 +2,7 @@
 // automatically (see tests/points.test.ts). All numbers come from rules.ts.
 
 import { levels, rules } from './rules.ts'
+import { t } from './i18n.ts'
 
 export type CheckIn = {
   eventId: string
@@ -82,9 +83,9 @@ export type CheckInResult<S> = { ok: true; state: S; got: number } | { ok: false
 // (Saying "I'm going" and not coming costs nothing.) Points are pending until lock-in (see lockIn).
 export function checkIn<S extends PointsState>(s: S, e: Ev, now: number, opts: { going?: boolean } = {}): CheckInResult<S> {
   const old = s.checkins[e.id]
-  if (old && old.endedAt === null) return { ok: false, reason: 'You already checked in to this event. One check-in per event.' }
-  if (now < e.start.getTime()) return { ok: false, reason: 'Check-in opens when the event starts.' }
-  if (now >= e.end.getTime()) return { ok: false, reason: 'This event is over.' }
+  if (old && old.endedAt === null) return { ok: false, reason: t('You already checked in to this event. One check-in per event.') }
+  if (now < e.start.getTime()) return { ok: false, reason: t('Check-in opens when the event starts.') }
+  if (now >= e.end.getTime()) return { ok: false, reason: t('This event is over.') }
   // Checking back in after a check-out, while the event is still on.
   if (old && isLocked(old)) {
     // Points already locked in: they stay, and are never given again. The stay bonus continues from here.
@@ -131,7 +132,7 @@ const codeMatches = (e: Ev, code: string, now: number) =>
 export function checkInWithCode<S extends PointsState>(s: S, e: Ev, code: string, now: number, opts: { going?: boolean } = {}): CheckInResult<S> {
   const old = s.checkins[e.id]
   if ((!old || old.endedAt !== null) && now >= e.start.getTime() && now < e.end.getTime() && !codeMatches(e, code, now))
-    return { ok: false, reason: 'That code doesn’t match. Codes change every minute, so check the host’s screen again.' }
+    return { ok: false, reason: t('That code doesn’t match. Codes change every minute, so check the host’s screen again.') }
   const r = checkIn(s, e, now, opts)
   if (!r.ok) return r
   const c = r.state.checkins[e.id]
@@ -184,12 +185,12 @@ export function enterHostCode<S extends PointsState>(s0: S, e: Ev, code: string,
   // Past the 10-minute mark? Lock the check-in points first, so the code counts right away.
   const [s, lockedNow] = c0 && c0.endedAt === null && !c0.code && codeMatches(e, code, now) ? lockIn(s0, e, now) : [s0, 0]
   const c = s.checkins[e.id]
-  if (!c) return { ok: false, reason: 'Check in first.' }
-  if (c.code) return { ok: false, reason: 'You already got the host code bonus here.' }
-  if (c.endedAt !== null || now >= endOf(c, e)) return { ok: false, reason: 'Your check-in has ended.' }
+  if (!c) return { ok: false, reason: t('Check in first.') }
+  if (c.code) return { ok: false, reason: t('You already got the host code bonus here.') }
+  if (c.endedAt !== null || now >= endOf(c, e)) return { ok: false, reason: t('Your check-in has ended.') }
   // The code changes every minute; the one from the minute before still works.
   if (!codeMatches(e, code, now))
-    return { ok: false, reason: 'That code doesn’t match. Codes change every minute, so check the host’s screen again.' }
+    return { ok: false, reason: t('That code doesn’t match. Codes change every minute, so check the host’s screen again.') }
   if (!isLocked(c)) {
     const pending = [...(c.pending ?? []), { kind: 'code' as const, asked: rules.hostCodeBonus }]
     return { ok: true, state: { ...s, checkins: { ...s.checkins, [e.id]: { ...c, code: true, pending } } }, got: 0 }

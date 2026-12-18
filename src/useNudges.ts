@@ -9,6 +9,8 @@ import { placeById } from './data/places'
 import { allowed, arrivesAt, confirmBy, dueReminder, manualTime, needsStillGoing, noShows, pickNewPosted, releaseUnconfirmed, reminderNotice, skipPassed } from './plans'
 import { categoryById } from './data/categories'
 import type { CategoryId } from './data/categories'
+import { fixHour } from './plans'
+import { t } from './i18n'
 
 // Sends the sample phone notifications by themselves (owner, Dec 2026: only three kinds; see src/plans.ts):
 // reminders (evening before + 1 hour before), "Still going?" checks, and "new one posted" (about 1 a week).
@@ -28,7 +30,7 @@ const miaMissed = (d: DemoState, events: DemoEvent[], now = Date.now()) =>
 export const sampleLine = (t: number, now = Date.now()) => arrivesAt(nextAllowed(Math.max(now, t), quietHours), now)
 
 export function stillGoingNotice(e: DemoEvent, by: number, sample?: string) {
-  return { sample, title: `Still going to ${e.title}?`, body: `Tap Yes or Can’t make it by ${clock(by)}, or your spot goes to someone on the waitlist.`, eventId: e.id }
+  return { sample, title: t('Still going to {event}?', { event: e.title }), body: fixHour(t('Tap Yes or Can’t make it by {time}, or your spot goes to someone on the waitlist.', { time: clock(by) })), eventId: e.id }
 }
 
 // Categories the teen has checked into before (real check-ins and the demo's past-week visits).
@@ -40,7 +42,7 @@ export const triedCats = (d: DemoState, events: DemoEvent[]) => {
 }
 
 export function newPostedNotice(e: DemoEvent) {
-  return { title: `New ${categoryById[e.category].label.toLowerCase()} posted`, body: `${e.title} · ${fmt(e.start, { weekday: 'short' })} ${clock(e.start.getTime())}`, eventId: e.id }
+  return { title: t('New {kind} posted', { kind: t(categoryById[e.category].label).toLowerCase() }), body: `${e.title} · ${fmt(e.start, { weekday: 'short' })} ${clock(e.start.getTime())}`, eventId: e.id }
 }
 
 export function useNudges(events: DemoEvent[]) {

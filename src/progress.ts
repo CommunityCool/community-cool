@@ -52,8 +52,33 @@ export function weeklyStreak(times: number[], now: number): Streak {
   return { count, thisWeekDone, best, weeks, endsAt: addWeeks(thisMonday, 1) }
 }
 
+// ---------- Welcome back (owner, Dec 18 2026) ----------
+// A check-in after 2 or more whole weeks with no check-in (the weekly streak broke) is a comeback.
+// Only the first check-in of that week counts; it can happen again on a later comeback.
+export const COMEBACK_GAP_WEEKS = 2
+export function isComeback(times: number[], t: number) {
+  const before = times.filter((x) => x < t)
+  if (!before.length) return false
+  const lastWeek = mondayOf(Math.max(...before)).getTime()
+  return lastWeek <= addWeeks(mondayOf(t), -(COMEBACK_GAP_WEEKS + 1)).getTime()
+}
+export const comebacks = (times: number[]) => times.filter((t) => isComeback(times, t)).length
+
+// Demo helper: one sample visit 3 weeks ago, so the next check-in is a comeback. Only when nothing in the last 2 weeks.
+export function canAddBreak(times: number[], now: number) {
+  const from = addWeeks(mondayOf(now), -COMEBACK_GAP_WEEKS).getTime()
+  return !times.some((t) => t >= from)
+}
+export function addBreak<S extends PointsState>(s: S, now: number): S {
+  const at = atTime(addWeeks(mondayOf(now), -(COMEBACK_GAP_WEEKS + 1)), 16, 0, 1).getTime() // Tuesday, 4 PM
+  const v = pastWeekVisits[0]
+  const line: LedgerEntry = { eventId: 'past', title: v.title, placeId: v.placeId, category: v.category, past: true, at, kind: 'base', asked: v.base, got: v.base }
+  const ledger = [...s.ledger, line].sort((a, b) => a.at - b.at)
+  return { ...s, lifetimePoints: s.lifetimePoints + v.base, walletPoints: s.walletPoints + v.base, ledger }
+}
+
 // ---------- Badges ----------
-export type BadgeId = 'first' | 'code' | 'explorer' | 'streak3' | 'stayer' | 'prize'
+export type BadgeId = 'first' | 'code' | 'explorer' | 'streak3' | 'stayer' | 'prize' | 'welcome'
 export type Badge = { id: BadgeId; name: string; how: string; have: number; need: number; earned: boolean }
 
 export function badgesFor(s: PointsState & { redemptions: { at: number }[] }, visits: Visit[], streak: Streak): Badge[] {
@@ -69,6 +94,8 @@ export function badgesFor(s: PointsState & { redemptions: { at: number }[] }, vi
     { id: 'streak3', name: 'On a roll', how: 'Go to an event 3 weeks in a row', have: Math.min(Math.max(streak.best, streak.count), 3), need: 3 },
     { id: 'stayer', name: 'Stayed till the end', how: `Earn the full +${rules.maxStayBonus} stay bonus`, have: fullStay ? 1 : 0, need: 1 },
     { id: 'prize', name: 'First prize', how: 'Redeem a prize in the Store', have: Math.min(s.redemptions.length, 1), need: 1 },
+    // can be earned again on a later comeback: have = how many times
+    { id: 'welcome', name: 'Welcome back', how: 'Come back to an event after a break', have: comebacks(visits.map((v) => v.at)), need: 1 },
   ]
   return list.map((b) => ({ ...b, earned: b.have >= b.need }))
 }

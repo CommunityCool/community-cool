@@ -13,6 +13,9 @@ export function hereNow(e: DemoEvent, demo: DemoState, now = Date.now()) {
   return n
 }
 
+// After the event ends (owner, Dec 18 2026): "checked in" = everyone who came, the demo teen and Mia included.
+export const checkedInTotal = (e: DemoEvent, demo: DemoState) => e.checkedIn + (demo.checkins[e.id] ? 1 : 0) + (demo.mia.checkins[e.id] ? 1 : 0)
+
 // A spot someone got from the waitlist replaces the kid who gave it back; a spot given back goes to
 // the next kid on the waitlist (limited events), so the count stays the same.
 // Counts the teen's "I'm going" and a parent's "Going with Mia" (owner, Dec 18 2026).

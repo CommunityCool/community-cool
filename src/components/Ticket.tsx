@@ -7,8 +7,9 @@ import { useNow } from '../useNow'
 import { PrizeArt } from './PrizeArt'
 import { Icon } from './Icon'
 import { fmt, fmtDay } from '../tz'
+import { t } from '../i18n'
 
-const when = (t: number) => fmt(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+const when = (ms: number) => fmt(ms, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 // What the teen shows: a pickup ticket, or a QR coupon the business scans.
 export function Ticket({ r }: { r: Redemption }) {
@@ -32,38 +33,38 @@ export function Ticket({ r }: { r: Redemption }) {
       <div className="tk-top">
         <PrizeArt id={prize.art} color={prov.color} className="tk-art" />
         <div>
-          <strong>{prize.title}</strong>
-          <span>{prov.name}{prov.sponsor ? ' · sample sponsor' : ''}</span>
+          <strong>{t(prize.title)}</strong>
+          <span>{t(prov.name)}{prov.sponsor ? t(' · sample sponsor') : ''}</span>
         </div>
       </div>
 
       {prize.kind === 'coupon' ? (
         <div className="tk-qr">
-          <div className="qr-box" aria-label={`QR code ${r.code}`} dangerouslySetInnerHTML={{ __html: qr }} />
+          <div className="qr-box" aria-label={t('QR code {code}', { code: r.code })} dangerouslySetInnerHTML={{ __html: qr }} />
           <p className="tk-code">{r.code}</p>
-          {!used && <p className="live-clock"><span className="live-dot" /> Live {fmt(now, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</p>}
+          {!used && <p className="live-clock"><span className="live-dot" /> {t('Live {time}', { time: fmt(now, { hour: 'numeric', minute: '2-digit', second: '2-digit' }) })}</p>}
         </div>
       ) : (
         <div className="tk-pickup">
-          <span className="muted small">Pickup code</span>
+          <span className="muted small">{t('Pickup code')}</span>
           <p className="tk-code big">{r.code}</p>
         </div>
       )}
 
       <ul className="tk-facts">
-        <li><Icon name="pin" size={18} /> {prize.where}</li>
+        <li><Icon name="pin" size={18} /> {t(prize.where)}</li>
         {prize.kind === 'coupon'
-          ? <li><Icon name="calendar" size={18} /> Good until {fmtDay(expires, { month: 'short', day: 'numeric' })} · one use</li>
-          : <li><Icon name="calendar" size={18} /> Redeemed {when(r.at)}</li>}
+          ? <li><Icon name="calendar" size={18} /> {t('Good until {date} · one use', { date: fmtDay(expires, { month: 'short', day: 'numeric' }) })}</li>
+          : <li><Icon name="calendar" size={18} /> {t('Redeemed {when}', { when: when(r.at) })}</li>}
       </ul>
 
       {used ? (
-        <p className="tk-status done"><Icon name="check" size={18} /> {prize.kind === 'coupon' ? 'Used' : 'Picked up'} · {when(r.usedAt!)}</p>
+        <p className="tk-status done"><Icon name="check" size={18} /> {prize.kind === 'coupon' ? t('Used') : t('Picked up')} · {when(r.usedAt!)}</p>
       ) : (
         <>
-          <p className="tk-status ready">{prize.kind === 'coupon' ? 'Ready to use. Show this screen at the counter.' : 'Ready for pickup. Show this screen to staff.'}</p>
+          <p className="tk-status ready">{prize.kind === 'coupon' ? t('Ready to use. Show this screen at the counter.') : t('Ready for pickup. Show this screen to staff.')}</p>
           <button className="btn demo-btn" onClick={() => updateDemo((s) => markUsed(s, r.id, Date.now()))}>
-            {prize.kind === 'coupon' ? 'Demo: the business scans it' : 'Demo: staff marks it picked up'}
+            {prize.kind === 'coupon' ? t('Demo: the business scans it') : t('Demo: staff marks it picked up')}
           </button>
         </>
       )}

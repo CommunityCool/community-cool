@@ -17,8 +17,13 @@ import { SeasonMini } from '../components/SeasonCard'
 import { defaultLevels, levels, matchesLevels, type Level } from '../ages'
 import { kids } from '../data/family'
 import { addDays, fmt, fmtTime, wall } from '../tz'
+import { getLang, t, tn } from '../i18n'
 
 type DayPick = 'all' | 'weekend' | number // number = days from today
+
+// The list card's gray row is already full: Español uses the short "quedan 2" (English unchanged).
+const spotsShort = (left: number | null) =>
+  getLang() === 'es' && left ? tn(left, 'One left', '{n} left') : spotsLabel(left)
 
 export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; onSeason?: () => void }) {
   const now = new Date()
@@ -70,18 +75,18 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
 
   return (
     <div className="explore">
-      <h1 className="sr-only">What’s happening in {currentCommunity.name}</h1>
+      <h1 className="sr-only">{t('What’s happening in {city}', { city: currentCommunity.name })}</h1>
 
       <div className={'explore-actions' + (teen ? ' two' : '')}>
         <button className="discover-btn" onClick={() => setDiscover(true)}>
           <span className="disc-btn-icon"><Icon name="play" size={20} /></span>
-          <span><strong>Discover</strong><small>Swipe events</small></span>
+          <span><strong>{t('Discover')}</strong><small>{t('Swipe events')}</small></span>
           {!teen && <Icon name="chevron" size={20} />}
         </button>
         {teen && (
           <button className="bored-btn" onClick={() => setBored(true)}>
             <span className="disc-btn-icon"><Icon name="shuffle" size={20} /></span>
-            <span><strong>I’m bored</strong><small>Next 2 hours</small></span>
+            <span><strong>{t('I’m bored')}</strong><small>{t('Next 2 hours')}</small></span>
           </button>
         )}
       </div>
@@ -89,17 +94,17 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
       {bored && <BoredSheet onOpen={onOpen} onClose={() => setBored(false)} />}
 
       {live.length > 0 && (
-        <section aria-label="Happening now">
-          <h2 className="section-label"><span className="live-dot" /> Happening now</h2>
+        <section aria-label={t('Happening now')}>
+          <h2 className="section-label"><span className="live-dot" /> {t('Happening now')}</h2>
           <div className="now-rail">
             {live.map((e) => (
               <button key={e.id} className="now-card" onClick={() => onOpen(e)}>
                 <div className="now-img">
                   <EventImage event={e} />
-                  <span className="live-tag">LIVE</span>
+                  <span className="live-tag">{t('LIVE')}</span>
                 </div>
                 <span className="now-title">{e.title}</span>
-                <span className="now-meta">{hereNow(e, demo)} here now · ends {fmtTime(e.end)}</span>
+                <span className="now-meta">{t('{n} here now · ends {time}', { n: hereNow(e, demo), time: fmtTime(e.end) })}</span>
               </button>
             ))}
           </div>
@@ -107,49 +112,49 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
       )}
 
       {/* One row: Filter (categories) + days. Compact mode, owner's standing design rule. */}
-      <div className="chips days" role="group" aria-label="Pick a day">
-        <button className={'chip filter-chip' + (cat !== 'all' || lvChanged ? ' on' : '')} onClick={() => setFiltering(true)} aria-label={cat === 'all' ? 'Filter by category' : `Category: ${categories.find((c) => c.id === cat)?.label}. Change filter`}>
-          <Icon name={cat === 'all' ? 'filter' : categoryIcon[cat]} size={16} /> {cat === 'all' ? 'Filter' : categories.find((c) => c.id === cat)?.label}
+      <div className="chips days" role="group" aria-label={t('Pick a day')}>
+        <button className={'chip filter-chip' + (cat !== 'all' || lvChanged ? ' on' : '')} onClick={() => setFiltering(true)} aria-label={cat === 'all' ? t('Filter by category') : t('Category: {cat}. Change filter', { cat: t(categories.find((c) => c.id === cat)?.label ?? '') })}>
+          <Icon name={cat === 'all' ? 'filter' : categoryIcon[cat]} size={16} /> {cat === 'all' ? t('Filter') : t(categories.find((c) => c.id === cat)?.label ?? '')}
         </button>
-        <button className={'chip' + (day === 'all' ? ' on' : '')} onClick={() => setDay('all')}>All</button>
-        <button className={'chip' + (day === 'weekend' ? ' on' : '')} onClick={() => setDay('weekend')}>Weekend</button>
+        <button className={'chip' + (day === 'all' ? ' on' : '')} onClick={() => setDay('all')}>{t('All')}</button>
+        <button className={'chip' + (day === 'weekend' ? ' on' : '')} onClick={() => setDay('weekend')}>{t('Weekend')}</button>
         {days.map((d, i) => (
           <button key={i} className={'chip day' + (day === i ? ' on' : '')} onClick={() => setDay(i)}>
-            <small>{i === 0 ? 'Today' : fmt(d, { weekday: 'short' })}</small>
+            <small>{i === 0 ? t('Today') : fmt(d, { weekday: 'short' })}</small>
             <strong>{wall(d).d}</strong>
           </button>
         ))}
       </div>
 
       {filtering && (
-        <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="Filter by category" onClick={() => setFiltering(false)}>
+        <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label={t('Filter by category')} onClick={() => setFiltering(false)}>
           <div className="sheet filter-sheet" onClick={(e) => e.stopPropagation()}>
-            <h2>Filter</h2>
-            <div className="chips wrap who-row" role="group" aria-label="Who it’s for">
-              <small className="muted">Who it’s for</small>
+            <h2>{t('Filter')}</h2>
+            <div className="chips wrap who-row" role="group" aria-label={t('Who it’s for')}>
+              <small className="muted">{t('Who it’s for')}</small>
               {levels.map((l) => {
                 const on = lv.includes(l.id)
-                return <button key={l.id} className={'chip sm' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setLv((v) => (on ? v.filter((x) => x !== l.id) : [...v, l.id]))}>{l.label}</button>
+                return <button key={l.id} className={'chip sm' + (on ? ' on' : '')} aria-pressed={on} onClick={() => setLv((v) => (on ? v.filter((x) => x !== l.id) : [...v, l.id]))}>{t(l.label)}</button>
               })}
             </div>
-            <div className="chips wrap" role="group" aria-label="Pick a category">
-              <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => { setCat('all'); setFiltering(false) }}>Everything</button>
+            <div className="chips wrap" role="group" aria-label={t('Pick a category')}>
+              <button className={'chip' + (cat === 'all' ? ' on' : '')} onClick={() => { setCat('all'); setFiltering(false) }}>{t('Everything')}</button>
               {categories.map((c) => (
                 <button key={c.id} className={'chip' + (cat === c.id ? ' on' : '')} onClick={() => { setCat(c.id); setFiltering(false) }}>
-                  <Icon name={categoryIcon[c.id]} size={16} /> {c.label}
+                  <Icon name={categoryIcon[c.id]} size={16} /> {t(c.label)}
                 </button>
               ))}
             </div>
-            <button className="btn ghost" onClick={() => setFiltering(false)}>Done</button>
+            <button className="btn ghost" onClick={() => setFiltering(false)}>{t('Done')}</button>
           </div>
         </div>
       )}
 
       {groups.length === 0 && (
         <div className="empty">
-          <p><strong>Nothing here yet.</strong></p>
-          <p className="muted">Try another day or category.</p>
-          <button className="btn ghost" onClick={() => { setDay('all'); setCat('all'); setLv([]) }}>Show everything</button>
+          <p><strong>{t('Nothing here yet.')}</strong></p>
+          <p className="muted">{t('Try another day or category.')}</p>
+          <button className="btn ghost" onClick={() => { setDay('all'); setCat('all'); setLv([]) }}>{t('Show everything')}</button>
         </div>
       )}
 
@@ -166,15 +171,15 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
                   <button className="ev-row" onClick={() => onOpen(e)}>
                     <div className="ev-thumb"><EventImage event={e} /></div>
                     <span className="ev-text">
-                      <small className={liveNow ? 'ev-when live' : 'ev-when'}>{e.canceled ? <span className="ev-canceled">CANCELED · </span> : null}{liveNow ? 'LIVE NOW' : timeRange(e)}</small>
+                      <small className={liveNow ? 'ev-when live' : 'ev-when'}>{e.canceled ? <span className="ev-canceled">{t('CANCELED')} · </span> : null}{liveNow ? t('LIVE NOW') : timeRange(e)}</small>
                       <strong>{e.title}</strong>
                       <span className="ev-place">{placeById[e.placeId].name}</span>
                       <span className="ev-foot">
-                        <span className="ev-age">{e.grades}</span>
-                        <span>{liveNow ? `${hereNow(e, demo)} here · ` : ''}{goingCount(e, demo)} going</span>
-                        {mine && <span className="ev-mine"><Icon name="tick" size={13} /> You’re going</span>}
-                        {spotsLabel(spotsLeft(e.capacity, goingCount(e, demo))) && <span className={'ev-spots' + (spotsLeft(e.capacity, goingCount(e, demo)) === 0 ? ' full' : '')}>{spotsLabel(spotsLeft(e.capacity, goingCount(e, demo)))}</span>}
-                        {e.prize && <span className="ev-prize"><Icon name="gift" size={13} /> Prize</span>}
+                        <span className="ev-age">{t(e.grades)}</span>
+                        <span>{liveNow ? `${t('{n} here', { n: hereNow(e, demo) })} · ` : ''}{t('{n} going', { n: goingCount(e, demo) })}</span>
+                        {mine && <span className="ev-mine"><Icon name="tick" size={13} /> {t('You’re going')}</span>}
+                        {spotsShort(spotsLeft(e.capacity, goingCount(e, demo))) && <span className={'ev-spots' + (spotsLeft(e.capacity, goingCount(e, demo)) === 0 ? ' full' : '')}>{spotsShort(spotsLeft(e.capacity, goingCount(e, demo)))}</span>}
+                        {e.prize && <span className="ev-prize"><Icon name="gift" size={13} /> {t('Prize')}</span>}
                       </span>
                     </span>
                   </button>

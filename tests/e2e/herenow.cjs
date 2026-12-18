@@ -17,9 +17,9 @@ let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log((c ? 'ok   ' 
   ok(/^27 here now/.test(girls[1]), 'Happening now: ' + girls.join(' — '));
   ok((await cards()).every(([, m]) => !/^0 here now/.test(m)), 'every live card has a count: ' + (await cards()).map(([, m]) => m.split(' ·')[0]).join(', '));
   await p.screenshot({ path: out + 'herenow-explore.png' });
-  const here = async () => +(await p.textContent('.stat:has-text("checked in") strong'));
+  const here = async () => +(await p.textContent('.stat:has-text("here now") strong'));
   await p.goto(URL + '#event-girls-bball'); await p.waitForTimeout(800);
-  ok(await here() === 27, 'event page: 27 checked in');
+  ok(await here() === 27, 'event page: 27 here now');
   await p.click('.ep-actions .btn.primary'); await p.waitForTimeout(400);
   await p.click('.ci-primer .btn.primary'); await quiet();
   await p.click('.ci-sheet .stay-actions .btn.ghost'); await quiet(); await p.click('.ci-sheet .stay-actions .btn.primary'); await p.waitForTimeout(500);

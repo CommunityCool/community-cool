@@ -11,6 +11,7 @@ import { EventImage } from '../components/EventCover'
 import { ActiveStay } from '../components/CheckInSheet'
 import { Icon } from '../components/Icon'
 import { fmtTime } from '../tz'
+import { t } from '../i18n'
 
 export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent) => void; onOpen: (e: DemoEvent) => void }) {
   const demo = useDemo()
@@ -23,36 +24,36 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
 
   return (
     <div className="checkin">
-      <h1 className="page-title">Check in</h1>
+      <h1 className="page-title">{t('Check in')}</h1>
       {demo.role === 'teen' && <StreakCard compact />}
 
       <div className="today-card">
         <div className="today-top">
-          <span>Today</span>
-          <strong>{today} <small>/ {rules.dailyMax} pts</small></strong>
+          <span>{t('Today')}</span>
+          <strong>{today} <small>{t('/ {n} pts', { n: rules.dailyMax })}</small></strong>
         </div>
         <div className="bar"><span style={{ width: `${Math.min(100, (today / rules.dailyMax) * 100)}%` }} /></div>
-        <p className="muted small">Wallet: {demo.walletPoints} pts to spend in the Store</p>
+        <p className="muted small">{t('Wallet: {n} pts to spend in the Store', { n: demo.walletPoints })}</p>
       </div>
 
-      <div className="seg" role="radiogroup" aria-label="How to confirm you're there">
+      <div className="seg" role="radiogroup" aria-label={t('How to confirm you’re there')}>
         <button role="radio" aria-checked={demo.locationMode === 'pretend'} className={demo.locationMode === 'pretend' ? 'on' : ''}
-          onClick={() => updateDemo((s) => ({ ...s, locationMode: 'pretend' }))}>Pretend I’m there</button>
+          onClick={() => updateDemo((s) => ({ ...s, locationMode: 'pretend' }))}>{t('Pretend I’m there')}</button>
         <button role="radio" aria-checked={demo.locationMode === 'gps'} className={demo.locationMode === 'gps' ? 'on' : ''}
-          onClick={() => updateDemo((s) => ({ ...s, locationMode: 'gps' }))}>Real GPS</button>
+          onClick={() => updateDemo((s) => ({ ...s, locationMode: 'gps' }))}>{t('Real GPS')}</button>
       </div>
       <p className="muted small mode-note">
         {demo.locationMode === 'pretend'
-          ? 'Demo mode: check-in works from anywhere, so you can show it in a meeting.'
-          : `Uses your phone’s location. Check-in only works within about ${Math.round(rules.checkInRadiusMeters * 3.281)} ft of the event, during event hours.`}
+          ? t('Demo mode: check-in works from anywhere, so you can show it in a meeting.')
+          : t('Uses your phone’s location. Check-in only works within about {ft} ft of the event, during event hours.', { ft: Math.round(rules.checkInRadiusMeters * 3.281) })}
       </p>
 
       {activeHere.map((e) => (
         <div key={e.id} className="card-pad"><ActiveStay e={e} /></div>
       ))}
 
-      <h2 className="section-label"><span className="live-dot" /> Happening now</h2>
-      {live.length === 0 && <p className="muted">Nothing is happening right now. Sample events run between 8 AM and 9 PM.</p>}
+      <h2 className="section-label"><span className="live-dot" /> {t('Happening now')}</h2>
+      {live.length === 0 && <p className="muted">{t('Nothing is happening right now. Sample events run between 8 AM and 9 PM.')}</p>}
       {live.map((e) => {
         const done = !!demo.checkins[e.id]
         return (
@@ -61,19 +62,19 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
               <div className="mini-art"><EventImage event={e} /></div>
               <span className="mini-text">
                 <strong>{e.title}</strong>
-                <small>{placeById[e.placeId].name} · until {fmtTime(e.end)}</small>
+                <small>{placeById[e.placeId].name} · {t('until {time}', { time: fmtTime(e.end) })}</small>
               </span>
             </button>
             {done ? (
-              <span className="done-chip"><Icon name="check" size={16} /> Done</span>
+              <span className="done-chip"><Icon name="check" size={16} /> {t('Done')}</span>
             ) : (
-              <button className="btn primary small-btn" onClick={() => onCheckIn(e)}>Check in</button>
+              <button className="btn primary small-btn" onClick={() => onCheckIn(e)}>{t('Check in')}</button>
             )}
           </div>
         )
       })}
 
-      {later.length > 0 && <h2 className="section-label">Later today</h2>}
+      {later.length > 0 && <h2 className="section-label">{t('Later today')}</h2>}
       {later.map((e) => (
         <div key={e.id} className="ci-row">
           <button className="ci-info" onClick={() => onOpen(e)}>
@@ -83,20 +84,19 @@ export function CheckInScreen({ onCheckIn, onOpen }: { onCheckIn: (e: DemoEvent)
               <small>{placeById[e.placeId].name} · {timeRange(e)}</small>
             </span>
           </button>
-          <span className="opens">Opens {fmtTime(e.start)}</span>
+          <span className="opens">{t('Opens {time}', { time: fmtTime(e.start) })}</span>
         </div>
       ))}
 
       <div className="rules-card">
-        <h2>How points work</h2>
+        <h2>{t('How points work')}</h2>
         <ul>
-          <li><strong>+{rules.basePoints}</strong> for checking in (same for every event)</li>
-          <li><strong>+{rules.bonusPer15Min}</strong> for every 15 minutes you stay, up to +{rules.maxStayBonus}</li>
-          <li><strong>+{rules.hostCodeBonus}</strong> if you enter the host’s code (optional)</li>
-          <li>One check-in per event · up to <strong>{rules.dailyMax}</strong> points a day</li>
+          <li><strong>+{rules.basePoints}</strong> {t('for checking in (same for every event)')}</li>
+          <li><strong>+{rules.bonusPer15Min}</strong> {t('for every 15 minutes you stay, up to +{n}', { n: rules.maxStayBonus })}</li>
+          <li><strong>+{rules.hostCodeBonus}</strong> {t('if you enter the host’s code (optional)')}</li>
+          <li>{t('One check-in per event · up to {n} points a day', { n: rules.dailyMax })}</li>
         </ul>
-        <p className="muted small rules-note">Anything handed out at an event (stickers, drinks…) is for every kid there, app or not.
-          Only for app users: points, badges, School Challenge credit and Store prizes.</p>
+        <p className="muted small rules-note">{t('Anything handed out at an event (stickers, drinks…) is for every kid there, app or not. Only for app users: points, badges, School Challenge credit and Store prizes.')}</p>
       </div>
     </div>
   )

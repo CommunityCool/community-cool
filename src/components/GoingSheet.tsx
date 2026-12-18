@@ -10,6 +10,7 @@ import { useState } from 'react'
 import { EventImage } from './EventCover'
 import { rules } from '../rules'
 import { Icon } from './Icon'
+import { t } from '../i18n'
 
 export const calEventFor = (e: DemoEvent): CalEvent => {
   const p = placeById[e.placeId]
@@ -33,6 +34,7 @@ export function GoingSheet({ event: e, who = 'teen', onClose, onSettings }: { ev
   const now = Date.now()
   const started = now >= e.start.getTime()
   const cal = calEventFor(e)
+  const follow = t('Check in when you get there for {bonus}.').split('{bonus}')
   const picked = plansOf(demo, who).remindMe[e.id] ?? []
   const pick = (r: ManualReminder) => {
     updatePlans(who, (p) => {
@@ -42,13 +44,13 @@ export function GoingSheet({ event: e, who = 'teen', onClose, onSettings }: { ev
     setTip(true)
   }
   return (
-    <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="You’re going" onClick={onClose}>
+    <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label={t('You’re going')} onClick={onClose}>
       <div className="sheet going-sheet" onClick={(ev) => ev.stopPropagation()}>
         <div className="grabber" />
         <div className="gs-head">
           <div className="gs-art"><EventImage event={e} /></div>
           <div>
-            <h2>{forMia ? `You’re going with ${miaName}! 🎉` : 'You’re going! 🎉'}</h2>
+            <h2>{forMia ? t('You’re going with {name}! 🎉', { name: miaName }) : t('You’re going! 🎉')}</h2>
             <p className="muted">{e.title}<br />{dayLabel(e.start)} · {timeRange(e)}</p>
           </div>
         </div>
@@ -57,49 +59,51 @@ export function GoingSheet({ event: e, who = 'teen', onClose, onSettings }: { ev
           <div className="gs-remind gs-ask">
             <span className="gs-bell"><Icon name="bell" size={22} /></span>
             <div>
-              <p><strong>Want a reminder before events?</strong> We’ll send one the evening before and 1 hour before. Nothing else spammy.</p>
+              <p><strong>{t('Want a reminder before events?')}</strong> {t('We’ll send one the evening before and 1 hour before. Nothing else spammy.')}</p>
               <div className="row">
-                <button className="btn primary sm" onClick={() => answerNotif(who, true)}>Turn on notifications</button>
-                <button className="btn ghost sm" onClick={() => answerNotif(who, false)}>Not now</button>
+                <button className="btn primary sm" onClick={() => answerNotif(who, true)}>{t('Turn on notifications')}</button>
+                <button className="btn ghost sm" onClick={() => answerNotif(who, false)}>{t('Not now')}</button>
               </div>
-              <small className="muted">Demo: your iPhone would ask “Allow notifications?” next.</small>
+              <small className="muted">{t('Demo: your iPhone would ask “Allow notifications?” next.')}</small>
             </div>
           </div>
         ) : (
           <div className="gs-remind">
             <span className="gs-bell"><Icon name="bell" size={22} /></span>
             {started
-              ? <p><strong>It’s already started</strong>, so no reminder. Head over and check in!</p>
+              ? <p><strong>{t('It’s already started')}</strong>{t(', so no reminder. Head over and check in!')}</p>
               : notifOn
-                ? <p><strong>We’ll remind you</strong> {manualChoices(e, now).includes('dayBefore') ? 'the evening before and ' : ''}1 hour before. It’s {whenPhrase(e.start, now)}.</p>
+                ? <p><strong>{t('We’ll remind you')}</strong> {manualChoices(e, now).includes('dayBefore')
+                    ? t('the evening before and 1 hour before. It’s {when}.', { when: whenPhrase(e.start, now) })
+                    : t('1 hour before. It’s {when}.', { when: whenPhrase(e.start, now) })}</p>
                 : <div>
-                    <p>It’s {whenPhrase(e.start, now)}.</p>
+                    <p>{t('It’s {when}.', { when: whenPhrase(e.start, now) })}</p>
                     <div className="row gs-manual">
                       {manualChoices(e, now).map((r) => (
                         <button key={r} className={'btn sm ' + (picked.includes(r) ? 'going-on' : 'ghost')} aria-pressed={picked.includes(r)} onClick={() => pick(r)}>
-                          {picked.includes(r) && <Icon name="check" size={14} />} {manualLabel[r]}
+                          {picked.includes(r) && <Icon name="check" size={14} />} {t(manualLabel[r])}
                         </button>
                       ))}
                     </div>
                     {tip && (
-                      <p className="gs-tip">Turn on notifications to get reminders for every event automatically.{' '}
+                      <p className="gs-tip">{t('Turn on notifications to get reminders for every event automatically.')}{' '}
                         {forMia
-                          ? <button className="linkish" onClick={() => answerNotif(who, true)}>Turn on notifications</button>
-                          : <button className="linkish" onClick={() => { onClose(); onSettings() }}>Notification settings</button>}</p>
+                          ? <button className="linkish" onClick={() => answerNotif(who, true)}>{t('Turn on notifications')}</button>
+                          : <button className="linkish" onClick={() => { onClose(); onSettings() }}>{t('Notification settings')}</button>}</p>
                     )}
                   </div>}
           </div>
         )}
 
-        <h3 className="gs-h3">Add to calendar</h3>
+        <h3 className="gs-h3">{t('Add to calendar')}</h3>
         <div className="gs-cal">
-          <button className="btn primary" onClick={() => downloadIcs(cal)}><Icon name="calendar" size={20} /> Phone calendar</button>
+          <button className="btn primary" onClick={() => downloadIcs(cal)}><Icon name="calendar" size={20} /> {t('Phone calendar')}</button>
           <a className="btn ghost" href={googleCalendarUrl(cal)} target="_blank" rel="noopener noreferrer">Google Calendar</a>
         </div>
-        <p className="gs-follow"><Icon name="bolt" size={16} /> {forMia ? <>Check in with {miaName} when you get there, and the points go to {miaName}.</> : <>Check in when you get there for <strong>+{rules.followThroughBonus} follow-through bonus</strong>.</>} {e.capacity ? 'Plans change? Take back “I’m going” so someone on the waitlist gets your spot.' : 'Plans change? No problem, there’s no penalty.'}</p>
-        <p className="muted small">The calendar entry has its own 1-hour reminder too. Only you see your plans.</p>
+        <p className="gs-follow"><Icon name="bolt" size={16} /> {forMia ? t('Check in with {name} when you get there, and the points go to {name}.', { name: miaName }) : <>{follow[0]}<strong>{t('+{n} follow-through bonus', { n: rules.followThroughBonus })}</strong>{follow[1]}</>} {e.capacity ? t('Plans change? Take back “I’m going” so someone on the waitlist gets your spot.') : t('Plans change? No problem, there’s no penalty.')}</p>
+        <p className="muted small">{t('The calendar entry has its own 1-hour reminder too. Only you see your plans.')}</p>
 
-        <button className="btn ghost gs-done" onClick={onClose}>Done</button>
+        <button className="btn ghost gs-done" onClick={onClose}>{t('Done')}</button>
       </div>
     </div>
   )

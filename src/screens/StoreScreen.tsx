@@ -7,6 +7,7 @@ import { celebrate } from '../celebrate'
 import { PrizeArt } from '../components/PrizeArt'
 import { Ticket } from '../components/Ticket'
 import { Icon } from '../components/Icon'
+import { t } from '../i18n'
 
 const groups: { id: Provider['group'] | 'all'; label: string }[] = [
   { id: 'all', label: 'All' },
@@ -33,36 +34,36 @@ function PrizeSheet({ prize, onClose, onDone }: { prize: Prize; onClose: () => v
     })
     const r = res as ReturnType<typeof redeem<DemoState>> | null
     if (r?.ok) {
-      celebrate(0, prize.title, 'Redeemed!')
+      celebrate(0, t(prize.title), t('Redeemed!'))
       onDone(r.redemption)
     }
   }
 
   return (
-    <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label={prize.title} onClick={onClose}>
+    <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label={t(prize.title)} onClick={onClose}>
       <div className="sheet prize-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="grabber" />
         <PrizeArt id={prize.art} color={prov.color} className="ps-art" />
-        <p className="ps-prov">{prov.name}{prov.sponsor && <span className="sample">sample sponsor</span>}</p>
-        <h2>{prize.title}</h2>
-        <p className="muted">{prize.blurb}</p>
+        <p className="ps-prov">{t(prov.name)}{prov.sponsor && <span className="sample">{t('sample sponsor')}</span>}</p>
+        <h2>{t(prize.title)}</h2>
+        <p className="muted">{t(prize.blurb)}</p>
         <ul className="tk-facts">
           <li><Icon name={prize.kind === 'coupon' ? 'hash' : 'gift'} size={18} />
-            {prize.kind === 'coupon' ? 'On-phone QR coupon, scanned at the business' : 'Pickup prize'}</li>
-          <li><Icon name="pin" size={18} /> {prize.where}</li>
+            {prize.kind === 'coupon' ? t('On-phone QR coupon, scanned at the business') : t('Pickup prize')}</li>
+          <li><Icon name="pin" size={18} /> {t(prize.where)}</li>
           {prize.providerId === 'scoop' && <li><Icon name="clock" size={18} /> {demo.sponsorShop.name} · {demo.sponsorShop.address} · {demo.sponsorShop.hours}</li>}
-          <li><Icon name="inbox" size={18} /> {n === 0 ? 'Sold out' : `${n} left`}{prize.limit ? ` · limit ${prize.limit} per teen` : ''}</li>
+          <li><Icon name="inbox" size={18} /> {n === 0 ? t('Sold out') : t('{n} left', { n })}{prize.limit ? t(' · limit {n} per teen', { n: prize.limit }) : ''}</li>
         </ul>
         {!confirm ? (
           <button className="btn primary big wide" disabled={!!why} onClick={() => setConfirm(true)}>
-            {why ?? <><Icon name="bolt" size={18} /> Redeem for {prize.cost} pts</>}
+            {why ?? <><Icon name="bolt" size={18} /> {t('Redeem for {n} pts', { n: prize.cost })}</>}
           </button>
         ) : (
           <div className="confirm">
-            <p><strong>Spend {prize.cost} pts?</strong> Your wallet goes from {demo.walletPoints} to {demo.walletPoints - prize.cost}. Your level stays the same.</p>
+            <p><strong>{t('Spend {n} pts?', { n: prize.cost })}</strong> {t('Your wallet goes from {from} to {to}. Your level stays the same.', { from: demo.walletPoints, to: demo.walletPoints - prize.cost })}</p>
             <div className="row">
-              <button className="btn ghost" onClick={() => setConfirm(false)}>Cancel</button>
-              <button className="btn primary" onClick={doRedeem}>Redeem</button>
+              <button className="btn ghost" onClick={() => setConfirm(false)}>{t('Cancel')}</button>
+              <button className="btn primary" onClick={doRedeem}>{t('Redeem')}</button>
             </div>
           </div>
         )}
@@ -89,24 +90,24 @@ export function StoreScreen() {
     <div className="store">
       <div className="store-head">
         <div>
-          <span className="muted small">Your points</span>
-          <strong><Icon name="bolt" size={26} /> {demo.walletPoints.toLocaleString()} pts</strong>
+          <span className="muted small">{t('Your points')}</span>
+          <strong><Icon name="bolt" size={26} /> {t('{n} pts', { n: demo.walletPoints.toLocaleString() })}</strong>
         </div>
-        <span className="muted small lvl-note">Level {lvl.number} · {lvl.name}<br />Spending never lowers your level</span>
+        <span className="muted small lvl-note">{t('Level {n} · {level}', { n: lvl.number, level: t(lvl.name) })}<br />{t('Spending never lowers your level')}</span>
       </div>
 
       <div className="seg">
-        <button className={view === 'prizes' ? 'on' : ''} onClick={() => setView('prizes')}>Prizes</button>
+        <button className={view === 'prizes' ? 'on' : ''} onClick={() => setView('prizes')}>{t('Prizes')}</button>
         <button className={view === 'mine' ? 'on' : ''} onClick={() => setView('mine')}>
-          My prizes{ready > 0 ? ` (${ready})` : ''}
+          {t('My prizes')}{ready > 0 ? ` (${ready})` : ''}
         </button>
       </div>
 
       {view === 'prizes' && (
         <>
-          <div className="chips" role="group" aria-label="Who offers it">
+          <div className="chips" role="group" aria-label={t('Who offers it')}>
             {groups.map((g) => (
-              <button key={g.id} className={'chip' + (group === g.id ? ' on' : '')} onClick={() => setGroup(g.id)}>{g.label}</button>
+              <button key={g.id} className={'chip' + (group === g.id ? ' on' : '')} onClick={() => setGroup(g.id)}>{t(g.label)}</button>
             ))}
           </div>
           <div className="prize-grid">
@@ -117,11 +118,11 @@ export function StoreScreen() {
                 <button key={p.id} className={'prize' + (why ? ' dim' : '')} onClick={() => setOpen(p)}>
                   <span className="prize-art-wrap">
                     <PrizeArt id={p.art} color={prov.color} className="prize-art" />
-                    <span className="kind">{p.kind === 'coupon' ? 'QR coupon' : 'Pickup'}</span>
+                    <span className="kind">{p.kind === 'coupon' ? t('QR coupon') : t('Pickup')}</span>
                   </span>
                   <span className="prize-body">
-                    <small>{prov.name}</small>
-                    <strong>{p.title}</strong>
+                    <small>{t(prov.name)}</small>
+                    <strong>{t(p.title)}</strong>
                     <span className="cost"><Icon name="bolt" size={14} /> {p.cost}</span>
                     {why && <em>{why}</em>}
                   </span>
@@ -129,14 +130,14 @@ export function StoreScreen() {
               )
             })}
           </div>
-          <p className="muted small">Sponsors shown are made-up sample businesses for this demo.</p>
+          <p className="muted small">{t('Sponsors shown are made-up sample businesses for this demo.')}</p>
         </>
       )}
 
       {view === 'mine' && (
         <div className="mine">
           {mineList.length === 0 && (
-            <div className="empty"><p><strong>No prizes yet.</strong></p><p className="muted">Earn points at events, then come back.</p></div>
+            <div className="empty"><p><strong>{t('No prizes yet.')}</strong></p><p className="muted">{t('Earn points at events, then come back.')}</p></div>
           )}
           {mineList.map((r) => {
             const p = prizeById[r.prizeId]
@@ -145,9 +146,9 @@ export function StoreScreen() {
               <button key={r.id} className="mini-card" onClick={() => setTicket(r)}>
                 <PrizeArt id={p.art} color={prov.color} className="mini-art" />
                 <span className="mini-text">
-                  <strong>{p.title}</strong>
-                  <small>{prov.name} · {p.kind === 'coupon' ? 'QR coupon' : 'Pickup'}</small>
-                  <small className={r.status === 'used' ? 'muted' : 'mini-count'}>{r.status === 'used' ? (p.kind === 'coupon' ? 'Used' : 'Picked up') : 'Ready'}</small>
+                  <strong>{t(p.title)}</strong>
+                  <small>{t(prov.name)} · {p.kind === 'coupon' ? t('QR coupon') : t('Pickup')}</small>
+                  <small className={r.status === 'used' ? 'muted' : 'mini-count'}>{r.status === 'used' ? (p.kind === 'coupon' ? t('Used') : t('Picked up')) : t('Ready')}</small>
                 </span>
               </button>
             )
@@ -157,11 +158,11 @@ export function StoreScreen() {
 
       {open && <PrizeSheet prize={open} onClose={() => setOpen(null)} onDone={(r) => { setOpen(null); setTicket(r); setView('mine') }} />}
       {liveTicket && (
-        <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="Your prize" onClick={() => setTicket(null)}>
+        <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label={t('Your prize')} onClick={() => setTicket(null)}>
           <div className="sheet ticket-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="grabber" />
             <Ticket r={liveTicket} />
-            <button className="btn ghost wide" onClick={() => setTicket(null)}>Close</button>
+            <button className="btn ghost wide" onClick={() => setTicket(null)}>{t('Close')}</button>
           </div>
         </div>
       )}

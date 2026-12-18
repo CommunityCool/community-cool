@@ -11,6 +11,7 @@ import { celebrate } from './celebrate'
 import { placeById } from './data/places'
 import type { DemoEvent } from './events'
 import { fmtTime } from './tz.ts'
+import { t } from './i18n.ts'
 
 const clock = (t: number) => fmtTime(t)
 const kidName = { jordan: 'Jordan', mia: 'Mia' } as const
@@ -20,7 +21,7 @@ function sendAlerts(alerts: ParentAlert[], events: DemoEvent[]) {
     const e = events.find((x) => x.id === a.eventId)
     if (!e) continue
     showNotice({
-      title: `To ${kidName[a.kid]}’s parent: ${kidName[a.kid]} ${leftWords[a.reason]} ${e.title} at ${clock(a.at)}`,
+      title: t('To {kid}’s parent: {kid} {left} {title} at {time}', { kid: kidName[a.kid], left: t(leftWords[a.reason]), title: e.title, time: clock(a.at) }),
       body: placeById[e.placeId].name,
       eventId: e.id,
     })
@@ -38,7 +39,7 @@ export function endCheckIn(e: DemoEvent, reason: EndReason, events: DemoEvent[] 
     if (a) alerts.push(a)
     return n2
   })
-  if (gained > 0) celebrate(gained, 'Stay bonus')
+  if (gained > 0) celebrate(gained, t('Stay bonus'))
   sendAlerts(alerts, events)
 }
 
@@ -72,7 +73,7 @@ export function autoEnd(events: DemoEvent[], away: Record<string, number> = {}) 
     }
     return next
   })
-  if (gained > 0) celebrate(gained, 'Stay bonus')
+  if (gained > 0) celebrate(gained, t('Stay bonus'))
   celebrateAway(awayGot, events)
   sendAlerts(alerts, events)
 }
@@ -80,10 +81,10 @@ export function autoEnd(events: DemoEvent[], away: Record<string, number> = {}) 
 // One popup per event that ended while the app was closed: "While you were away: +30 from Hoops Night".
 function celebrateAway(got: Record<string, number>, events: DemoEvent[]) {
   for (const [id, n] of Object.entries(got)) {
-    if (n > 0) celebrate(n, awayLabel(n, events.find((e) => e.id === id)?.title ?? 'your last event'), 'While you were away')
+    if (n > 0) celebrate(n, awayLabel(n, events.find((e) => e.id === id)?.title ?? t('your last event')), t('While you were away'))
   }
 }
-export const awayLabel = (n: number, title: string) => `+${n} from ${title}`
+export const awayLabel = (n: number, title: string) => t('+{n} from {title}', { n, title })
 
 // Lock in (if 10 min are up), stay bonus, prizes. `label` says what the celebration shows.
 export function settleOne(e: DemoEvent, run: (s: DemoState) => DemoState = (s) => s) {
@@ -98,8 +99,8 @@ export function settleOne(e: DemoEvent, run: (s: DemoState) => DemoState = (s) =
     stay = sg + (wasLocked ? lg : 0)
     return n
   })
-  if (locked > 0) celebrate(locked, 'Points locked in!')
-  if (stay > 0) celebrate(stay, 'Stay bonus')
+  if (locked > 0) celebrate(locked, t('Points locked in!'))
+  if (stay > 0) celebrate(stay, t('Stay bonus'))
 }
 
 export function tick(events: DemoEvent[]) {
@@ -129,8 +130,8 @@ export function tick(events: DemoEvent[]) {
     }
     return next
   })
-  if (locked > 0) celebrate(locked, 'Points locked in!')
-  if (stay > 0) celebrate(stay, 'Stay bonus')
-  if (miaGot > 0) celebrate(miaGot, 'Mia’s points')
+  if (locked > 0) celebrate(locked, t('Points locked in!'))
+  if (stay > 0) celebrate(stay, t('Stay bonus'))
+  if (miaGot > 0) celebrate(miaGot, t('Mia’s points'))
   autoEnd(events, away)
 }

@@ -363,6 +363,7 @@ button { font: inherit; color: inherit; }
 .receipt .tot { border-top: 1px solid var(--line); padding-top: 8px; color: var(--ink); font-weight: 700; }
 .receipt .tot strong { color: var(--lime); font-size: 18px; }
 .cap-note { margin: 0; background: #ff3d8b22; border: 1.5px solid var(--pink); border-radius: 14px; padding: 10px 12px; font-weight: 600; font-size: 14px; }
+.welcome-back { margin: 0; display: flex; align-items: center; gap: 8px; background: #3dffb01f; border: 1.5px solid #3dffb0; border-radius: 14px; padding: 8px 12px; font-weight: 700; font-size: 14px; }
 .stay-actions .btn { flex: 1; }
 
 /* Points celebration */
@@ -1394,3 +1395,10 @@ h1, h2, h3, .page-title, .logo { font-stretch: 108%; letter-spacing: -0.02em; }
 /* Month picker + "All time" on one row at 375–390px */
 .sp-month-row .sp-month strong { white-space: nowrap; font-size: 15px; }
 .sp-month-row .sp-month .icon-btn { width: 34px; }
+/* Language (Me → Settings, and the Viewing as menu) */
+.lang-pick { margin-bottom: 14px; }
+.lang-pick .seg button { min-height: 40px; }
+.lang-note { margin: 6px 2px 0; }
+.sheet .lang-pick { margin: 6px 0 12px; }
+.sheet .lang-pick .me-h2 { font-size: 13px; margin: 0 0 6px; }
+.ep-tr { margin: -4px 0 10px; } .ep-tr .linkish { font-size: inherit; }

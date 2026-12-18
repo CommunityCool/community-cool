@@ -3,6 +3,7 @@
 
 import type { CategoryId } from './data/categories'
 import { atTime, daysBetween, fmt, fmtTime, startOfDay, wall } from './tz.ts'
+import { getLang, t } from './i18n.ts'
 
 type Ev = { id: string; title: string; start: Date; end: Date; capacity?: number; category?: CategoryId }
 
@@ -26,12 +27,17 @@ export const allowed = (k: NotifKind, teen: NotifPrefs, parent: Record<NotifKind
 const clock = (d: Date) => fmtTime(d)
 const daysApart = (a: number, b: number) => daysBetween(a, b)
 
+// Spanish: "a las 2:00" but "a la 1:00" (one o'clock is singular). English is left as it is.
+export const fixHour = (s: string) => (getLang() === 'es' ? s.replace(/\blas 1:/g, 'la 1:') : s)
+
 // "tonight at 7:15 PM", "today at 10:30 AM", "tomorrow at 4:00 PM", "Saturday at 1:00 PM"
+// Español: "esta noche a las 7:15 p. m.", "mañana a las 4:00 p. m.", "el sábado a la 1:00 p. m."
 export function whenPhrase(start: Date, now: number) {
   const d = daysApart(now, start.getTime())
-  if (d === 0) return `${wall(start).h >= 17 ? 'tonight' : 'today'} at ${clock(start)}`
-  if (d === 1) return `tomorrow at ${clock(start)}`
-  return `${fmt(start, { weekday: 'long' })} at ${clock(start)}`
+  const time = clock(start)
+  if (d === 0) return fixHour(wall(start).h >= 17 ? t('tonight at {time}', { time }) : t('today at {time}', { time }))
+  if (d === 1) return fixHour(t('tomorrow at {time}', { time }))
+  return fixHour(t('{day} at {time}', { day: fmt(start, { weekday: 'long' }), time }))
 }
 
 export type ReminderSlot = 'eve' | 'hour'
@@ -64,13 +70,18 @@ export function skipPassed<S extends { remindersShown: string[] }>(s: S, events:
 }
 
 // "Sample · this would arrive at 6:15 PM" (previews in the demo are labeled, so no one mistakes them for real ones)
-export const arrivesAt = (t: number, now: number) => `Sample · this would arrive ${daysApart(now, t) === 0 ? '' : daysApart(now, t) === 1 ? 'tomorrow ' : fmt(t, { weekday: 'long' }) + ' '}at ${fmtTime(t)}`
+export const arrivesAt = (at: number, now: number) => {
+  const d = daysApart(now, at), time = fmtTime(at)
+  return fixHour(d === 0 ? t('Sample · this would arrive at {time}', { time })
+    : d === 1 ? t('Sample · this would arrive tomorrow at {time}', { time })
+    : t('Sample · this would arrive {day} at {time}', { day: fmt(at, { weekday: 'long' }), time }))
+}
 
 export function reminderNotice(e: Ev, slot: ReminderSlot, now: number, placeName: string, who?: string) {
-  const subject = who ? `${who} is going to ${e.title}` : e.title
+  const v = { name: who ?? '', event: e.title, when: whenPhrase(e.start, now) }
   return slot === 'hour'
-    ? { title: who ? `Reminder: ${subject} in 1 hour` : `${e.title} starts in 1 hour`, body: `${cap(whenPhrase(e.start, now))} · ${placeName}`, eventId: e.id }
-    : { title: who ? `Reminder: ${subject} ${whenPhrase(e.start, now)}` : `${e.title} is ${whenPhrase(e.start, now)}`, body: `${placeName} · Tap to see the details.`, eventId: e.id }
+    ? { title: who ? t('Reminder: {name} is going to {event} in 1 hour', v) : t('{event} starts in 1 hour', v), body: `${cap(v.when)} · ${placeName}`, eventId: e.id }
+    : { title: who ? t('Reminder: {name} is going to {event} {when}', v) : t('{event} is {when}', v), body: `${placeName} · ${t('Tap to see the details.')}`, eventId: e.id }
 }
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 
