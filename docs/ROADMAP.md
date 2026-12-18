@@ -95,6 +95,8 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   reminder line split from "Add to calendar", labeled previews and no late reminders, waitlist spot asks about
   notifications, "Directions · Google Maps · Waze", swipe-back history fixed, spelled-out grades on list cards,
   "Going with Mia", photo settings removed, centered H, sponsor Stats (fixes) + All time graph + My shop tab
+- [x] Here now count fix (owner, Dec 18 2026): every sample event has a realistic "here now" number (Cardinals Girls
+  Basketball game: 27), so no live event shows "0 here now"; shown only while live
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
@@ -689,6 +691,15 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   `ShopInfo` / `ShopPrize` (`sponsorShop`, `shopPrizes` in demo state). The Store's `scoop` prize is now the Kids'
   sundae (300 pts) and takes its stock from `shopPrizes`. Chart colors checked with the dataviz palette validator.
 - Checks: `tests/tz.test.ts`, `tests/sponsor.test.ts`, `tests/plans.test.ts` (skipPassed), `tests/e2e/polish.cjs`.
+
+### Here now counts (owner, Dec 18 2026)
+- Every event seed's `checkedIn` is a realistic sample "here now" count (more for games and big community events,
+  fewer for small library and Parks & Rec programs), never above its spot limit or its going count. Cardinals Girls
+  Basketball (`girls-bball`): 27. Approved host submissions start with 6 (or their spot limit, if smaller).
+- One number everywhere: `hereNow` (`src/counts.ts`) feeds the Happening now card, the Explore list, the event page,
+  Discover and the host's My events, and each shows it only while the event is live (Central time).
+  Checking in adds 1, checking out takes it back, "Check in again" reuses the same check-in (so only +1).
+- Checks: `tests/hereNow.test.ts`, `tests/e2e/herenow.cjs`.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

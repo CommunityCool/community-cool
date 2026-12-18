@@ -2,7 +2,7 @@
 // the demo teen (and Mia, when a parent checked her in) while their check-in is active.
 import type { DemoEvent } from './events'
 import type { DemoState } from './demoState'
-import { isActive } from './points'
+import { isActive } from './points.ts'
 
 export function hereNow(e: DemoEvent, demo: DemoState, now = Date.now()) {
   let n = e.checkedIn
