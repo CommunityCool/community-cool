@@ -10,11 +10,13 @@ import { markUsed } from '../store'
 import { fmt, fmtDay, wall } from '../tz'
 import { useBackStep } from '../useBackStep'
 import { Icon } from '../components/Icon'
-import { t } from '../i18n'
+import { getLang, t } from '../i18n'
 
 // Sponsor view (owner, Dec 17–18 2026): the made-up shop "Prairie Scoops", two tabs: Stats and My shop.
 // Never kid names or photos; a count of 1–4 kids shows as "Fewer than 5" (0 is 0).
 const monthName = (d: Date) => fmt(d, { month: 'long', year: 'numeric' })
+// The month picker in Spanish: "dic 2026 (en curso)" fits where "December 2026 (so far)" does
+const pickerMonth = (d: Date) => (getLang() === 'es' ? fmt(d, { month: 'short', year: 'numeric' }) : monthName(d))
 
 // ---------- Stats ----------
 export function SponsorStats() {
@@ -46,7 +48,7 @@ export function SponsorStats() {
       <div className="sp-month-row">
         <div className="sp-month" role="group" aria-label={t('Month')}>
           <button className="icon-btn" aria-label={t('Earlier month')} disabled={offset >= monthsSinceJoined(now)} onClick={() => setOffset(offset + 1)}><Icon name="back" size={18} /></button>
-          <strong>{monthName(s.month)}{s.partial ? ' ' + t('(so far)') : ''}</strong>
+          <strong>{pickerMonth(s.month)}{s.partial ? ' ' + t('(so far)') : ''}</strong>
           <button className="icon-btn flip" aria-label={t('Later month')} disabled={offset === 0} onClick={() => setOffset(offset - 1)}><Icon name="back" size={18} /></button>
         </div>
         <button className="btn sm ghost sp-all" onClick={() => setAllTime(true)}><Icon name="chart" size={16} /> {t('All time')}</button>

@@ -97,6 +97,9 @@ checked in. Teen profiles are minimal. Admins can remove content and suspend acc
   "Going with Mia", photo settings removed, centered H, sponsor Stats (fixes) + All time graph + My shop tab
 - [x] Here now count fix (owner, Dec 18 2026): every sample event has a realistic "here now" number (Cardinals Girls
   Basketball game: 27), so no live event shows "0 here now"; shown only while live
+- [x] Spanish and polish (owner, Dec 18 2026): English / Español for every view (Me → Settings → Language, phone
+  language on first open, tú for teens and usted for adults, Spanish dates, sample descriptions with "Traducido
+  automáticamente · Ver original"); Welcome back badge; "here now" on the event page while live; "Fewer than 5"
 - [x] Project notes (Dec 2026): this roadmap split out of CLAUDE.md; CLAUDE.md is now a short "start here" file.
 
 ### In progress
@@ -700,6 +703,20 @@ Detailed decisions behind every screen. Keep these current when behaviour change
   Discover and the host's My events, and each shows it only while the event is live (Central time).
   Checking in adds 1, checking out takes it back, "Check in again" reuses the same check-in (so only +1).
 - Checks: `tests/hereNow.test.ts`, `tests/e2e/herenow.cjs`.
+
+### Spanish and polish (owner, Dec 18 2026; full rules in CLAUDE.md "Spanish & polish")
+- `src/i18n.ts`: `t()`, `tn()`, `useLang`, `setLang`, `setFormal`, `locale`, `fixEs`; Spanish in `src/i18n/`
+  (`common`, `teenBrowse`, `teenPoints`, `parentShell`, `staff`, merged in `es.ts`; `eventBlurbs.ts` for descriptions).
+  App re-renders (and remounts the screen) on a language change. Dates: `fmt` uses `es-US` and RAE "p. m." with
+  no-break spaces so a time never splits across lines. `LanguagePicker` on Me → Settings and in the Viewing as menu.
+- Welcome back: `isComeback`, `comebacks`, `canAddBreak`, `addBreak` (`src/progress.ts`), badge id `welcome` (×N when
+  earned again; earned when the check-in's points lock in, like the other check-in badges).
+- Counts: `checkedInTotal` (`src/counts.ts`) after the event; `fewer5`, `SMALL_NOTE` (`src/sponsor.ts`).
+- Checks: `tests/i18n.test.ts` (every `t()` has Spanish, same Spanish across areas, placeholders, dates),
+  `tests/progress.test.ts` (Welcome back), `tests/sponsor.test.ts`, `tests/e2e/spanish.cjs` (every view in Spanish:
+  leftover English, overflow, wrapping vs English, screenshots `screenshots/es-*.png`).
+- Later: a native speaker review of the Spanish; real automatic translation for host-written text (descriptions,
+  photo captions) before launch.
 
 ### Host view (screens/HostEvents.tsx, SubmitScreen.tsx, LiveCodeScreen.tsx, components/PostPhotos.tsx)
 - Sample host: Coach Dana M. ("Approved host · adult 18+"). Her events: Hoops Night (live), Futsal, Kickball.

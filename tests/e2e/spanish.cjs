@@ -51,6 +51,9 @@ async function scan(p) {
       if (!vis(el) || !el.textContent.trim() || el.children.length > 3 || el.closest('.sr-only')) continue;
       const cs = getComputedStyle(el);
       const clips = cs.overflowX === 'hidden' || cs.overflowX === 'clip' || cs.textOverflow === 'ellipsis';
+      const boxy = /block|flex|grid/.test(cs.display) && el.clientWidth > 0 && cs.overflowX === 'visible';
+      if (boxy && el.scrollWidth > el.clientWidth + 2 && !el.closest('.cover, .ev-cover, .now-img, .event-cover, svg, .leaflet-container, .now-rail, .chips, .sr-only'))
+        cut.push('spills out of ' + el.className + ': ' + el.textContent.trim().slice(0, 50));
       if (clips && el.scrollWidth > el.clientWidth + 1 && !el.closest('.cover, .ev-cover, .now-img, .event-cover, svg, .leaflet-container')) cut.push(el.className + ': ' + el.textContent.trim().slice(0, 50));
     }
     return { english: [...english], wide, cut };
@@ -103,12 +106,14 @@ const sizes = (p) => p.evaluate(() => [...document.querySelectorAll('.tab, .chip
 
   for (const s of screens) {
     let en = null;
-    try { const p = await page('en'); await s.go(p); en = await sizes(p); await p.close(); } catch (e) { console.log('     (english run of ' + s.name + ' skipped: ' + e.message.split('\n')[0] + ')'); }
+    let enCut = new Set();
+    try { const p = await page('en'); await s.go(p); en = await sizes(p); enCut = new Set((await scan(p)).cut.map((c) => c.split(':')[0])); await p.close(); } catch (e) { console.log('     (english run of ' + s.name + ' skipped: ' + e.message.split('\n')[0] + ')'); }
     const p = await page('es');
     try { await s.go(p); } catch (e) { ok(false, s.name + ': could not open (' + e.message.split('\n')[0] + ')'); await p.close(); continue; }
     const r = await scan(p); const es = await sizes(p);
     await p.screenshot({ path: out + 'es-' + s.name + '.png', fullPage: s.name.startsWith('event') || /tab1$|me\d/.test(s.name) });
     ok(r.english.length === 0, `${s.name}: no English left` + (r.english.length ? '\n       ' + r.english.join('\n       ') : ''));
+    r.cut = r.cut.filter((c) => !enCut.has(c.split(':')[0])); // only what Spanish made worse
     ok(!r.wide && r.cut.length === 0, `${s.name}: nothing overflows or gets cut off` + (r.wide ? ' (page wider than phone)' : '') + (r.cut.length ? '\n       ' + r.cut.join('\n       ') : ''));
     if (en && en.length === es.length) {
       const wrapped = es.map((x, i) => (x && en[i] && x[0] > en[i][0] + 3 ? `${en[i][1]} → ${x[1]} (${en[i][0]}→${x[0]}px)` : null)).filter(Boolean);

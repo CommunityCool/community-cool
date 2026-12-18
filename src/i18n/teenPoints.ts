@@ -250,7 +250,7 @@ export const teenPoints: Record<string, Es> = {
   'Check in at any event this winter': 'Haz check-in en cualquier evento este invierno',
   'Snow Day': 'Día de nieve',
   'Go to an event on a Saturday or Sunday': 'Ve a un evento un sábado o domingo',
-  'Warm-Up': 'Calentamiento',
+  'Warm-Up': 'Calentando',
   'Go to 5 events this winter': 'Ve a 5 eventos este invierno',
   'Winter Wanderer': 'Explorador de invierno',
   'Visit 4 different places this winter': 'Visita 4 lugares diferentes este invierno',

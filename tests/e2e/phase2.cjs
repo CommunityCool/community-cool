@@ -126,7 +126,7 @@ const ok = (c, m) => console.log((c ? 'ok: ' : 'FAIL: ') + m);
   console.log('rewards points:', (await p.textContent('.wallet-card')).replace(/\s+/g, ' '));
   ok(/Your points/.test(await p.textContent('.wallet-card')) && !/wallet|lifetime/i.test(await p.textContent('.me')), 'Rewards shows just "points"');
   console.log('winter badges:', await p.$$eval('.sc-badge.earned strong', l => l.map(x => x.textContent)));
-  ok(await p.$$eval('.badge', l => l.length) === 6 && await p.$$eval('.sc-badge', l => l.length) === 5, 'regular + winter badges on Rewards');
+  ok(await p.$$eval('.badge', l => l.length) === 7 && await p.$$eval('.sc-badge', l => l.length) === 5, 'regular + winter badges on Rewards');
   await p.screenshot({ path: out + 'p2-rewards.png' });
   // points chip opens Rewards; season tile opens Progress at the season card
   await p.click('.tab:has-text("Explore")'); await p.waitForTimeout(300);
