@@ -107,6 +107,9 @@ what's in progress and what's next. Build only what the owner asks for now.
 - **"Going with Mia"** (parent, chaperone mode) on events Mia's grade allows: works like "I'm going" (counts toward
   going, in the parent's plans on My kids, the same reminder sheet and question on the parent's own switch, waitlist and
   "Still going?" for limited events). `going.ts` takes `who: 'teen' | 'mia'`; Mia's plans are `miaPlans` in the demo state.
+- **Here now** (owner, Dec 18 2026): no live event ever shows "0 here now". Each sample event has a realistic count
+  in `checkedIn` (Cardinals Girls Basketball: 27), never above its spot limit; the same `hereNow` number shows
+  everywhere and only while the event is live; check-in +1, check-out −1, "Check in again" doesn't add a second.
 - **Viewing as**: every role letter is centered in its circle.
 - **Sponsor: two tabs, Stats and My shop.** "Under 5" only for counts of kids (kids reached, came in, with a parent,
   going); events, items, visits and logo views are exact. "45 kids came into your shop · 17 with a parent" counts each
@@ -172,7 +175,7 @@ what's in progress and what's next. Build only what the owner asks for now.
   (see "How we test and publish" in the roadmap; `step0.cjs` is obsolete; `covers.cjs` checks the designed covers;
   `header.cjs` checks the solid header on every tab for all four roles; `livecorner`, `popup`, `swipe`,
   `checkinagain`, `safearea` check the Dec 12 subtle fixes; `brand` checks the branding pass; `kidparent` checks the
-  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch; `polish` checks the polish & My Shop batch).
+  kid & parent batch; `hostsponsor` checks the host, approver & sponsor batch; `polish` checks the polish & My Shop batch; `herenow` checks the here-now counts).
 - Covers keep the top-right LIVE-badge corner free of text; full-screen top rows add `env(safe-area-inset-top)`;
   bottom sheets close by swiping down (`src/sheetDrag.ts`); points never pay twice for one event (check in again).
 - Run `npm test` and `npm run build`, check for console errors, and re-run the e2e checks for any screen you touched.
