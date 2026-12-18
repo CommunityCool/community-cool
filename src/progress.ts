@@ -4,6 +4,7 @@
 import { rules } from './rules.ts'
 import type { CategoryId } from './data/categories'
 import type { LedgerEntry, PointsState } from './points'
+import { atTime, wall } from './tz.ts'
 
 // ---------- Visits (one per check-in) ----------
 export type Visit = { at: number; eventId: string; category?: CategoryId }
@@ -16,13 +17,10 @@ export function visitsFrom(ledger: LedgerEntry[], categoryOf: (eventId: string) 
 
 // ---------- Weekly streak (weeks run Monday to Sunday) ----------
 export function mondayOf(t: number): Date {
-  const d = new Date(t)
-  d.setHours(0, 0, 0, 0)
-  d.setDate(d.getDate() - ((d.getDay() + 6) % 7))
-  return d
+  return atTime(t, 0, 0, -((wall(t).dow + 6) % 7))
 }
-const addWeeks = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7 * n)
-const key = (d: Date) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`
+const addWeeks = (d: Date, n: number) => atTime(d, 0, 0, 7 * n)
+const key = (d: Date) => { const w = wall(d); return `${w.y}-${w.mo + 1}-${w.d}` }
 
 export type Streak = {
   count: number // weeks in a row with at least one event (still alive if this week isn't done yet)
@@ -94,7 +92,7 @@ export function addPastWeek<S extends PointsState>(s: S, now: number): S {
   const days = [1, 3, 5] // Tue, Thu, Sat of that week
   const lines: LedgerEntry[] = []
   pastWeekVisits.forEach((v, i) => {
-    const at = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + days[i], 16, 0).getTime()
+    const at = atTime(monday, 16, 0, days[i]).getTime()
     const base = { eventId: 'past', title: v.title, placeId: v.placeId, category: v.category, past: true }
     lines.push({ ...base, at, kind: 'base', asked: v.base, got: v.base })
     if (v.stay) lines.push({ ...base, at: at + 90 * 60000, kind: 'stay', asked: v.stay, got: v.stay })

@@ -5,7 +5,7 @@
 // - Cancel: a reason from a list; everyone going gets "Canceled — sorry!" with the reason. The event stays
 //   marked "Canceled" for the rest of that day, then disappears.
 // - After the start: only the description can change.
-const sameDay = (a: Date, b: Date) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+import { atTime, fmtDay, fmtTime, hm, sameDay } from './tz.ts'
 
 export type EventEdit = { title?: string; blurb?: string; placeId?: string; dayShift?: number; start?: string; end?: string }
 export type Cancel = { reason: string; at: number }
@@ -16,13 +16,10 @@ export const cancelReasons = ['Weather', 'Not enough people signed up', 'Host is
 
 type Ev = { id: string; title: string; blurb: string; placeId: string; start: Date; end: Date }
 
-const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+// Sun Prairie (Central) time
 const withTime = (d: Date, t: string, shift = 0) => {
-  const x = new Date(d)
-  x.setDate(x.getDate() + shift)
   const [h, m] = t.split(':').map(Number)
-  x.setHours(h, m, 0, 0)
-  return x
+  return atTime(d, h, m, shift)
 }
 
 // An event with the host's edits applied.
@@ -45,8 +42,8 @@ export const editable = (e: { start: Date }, now: number) =>
 // Canceled events stay (marked "Canceled") for the rest of the day they were canceled, then disappear.
 export const canceledShows = (c: Cancel, now: number) => sameDay(new Date(c.at), new Date(now))
 
-const nice = (d: Date) => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })
-const day = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+const nice = (d: Date) => fmtTime(d)
+const day = (d: Date) => fmtDay(d)
 
 // The one-line notice for people going: "Time changed: now 6:30 PM". Empty when nothing they need to know changed.
 export function changeNotice(before: Ev, after: Ev, placeName: (id: string) => string): string {

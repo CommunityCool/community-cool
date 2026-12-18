@@ -9,9 +9,10 @@ import { updateDemo, useDemo, type DemoState } from '../demoState'
 import { useEvents } from '../useEvents'
 import { PhotoArt } from '../components/PhotoArt'
 import { Icon } from '../components/Icon'
+import { fmt } from '../tz'
 
 const WHO = 'Safety team'
-const time = (t: number) => new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+const time = (t: number) => fmt(t, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 const log = (s: DemoState, what: string): DemoState => ({ ...s, audit: [...s.audit, { at: Date.now(), who: WHO, what }] })
 
 export function SafetyScreen() {

@@ -11,13 +11,14 @@ import type { Removal } from './family'
 import type { HostPhoto, Submission } from './hostRules'
 import type { AuditEntry } from './admin'
 import { samplePending, sampleRemovals } from './data/samplePending'
-import type { KidId, PhotoSetting } from './data/family'
+import type { KidId } from './data/family'
 import type { ParentAlert } from './family'
 import { defaultLook, type AvatarLook } from './avatars'
 import { allOn, type NudgePrefs, type SentNudge } from './nudges'
-import { notifOff, type ManualReminder, type NotifPrefs } from './plans'
+import { notifOff, type ManualReminder, type NotifPrefs, type PlanState } from './plans'
 import type { Cancel, ChangeAlert, EventEdit, InboxNote } from './hostChanges'
 import { registerPlaces, type Place } from './data/places'
+import { startingShop, startingShopPrizes, type ShopInfo, type ShopPrize } from './sponsor'
 
 export type DemoState = {
   version: number
@@ -33,7 +34,6 @@ export type DemoState = {
   redemptions: Redemption[] // prizes redeemed in the Store
   teenStatus: 'pending' | 'approved' | 'not-now' // the parent's answer to Jordan's account request
   approvalBannerHidden: boolean // demo: the teen closed the "waiting for approval" banner (Reset shows it again)
-  photoSettings: Record<KidId, PhotoSetting> // chosen by the parent
   mia: PointsState // the younger child's points (earned through chaperone mode)
   removals: Removal[] // parents' photo removal requests
   submissions: Submission[] // events hosts sent for approval
@@ -70,16 +70,25 @@ export type DemoState = {
   inbox: InboxNote[] // notifications waiting for the teen or the parent (shown when that role is open)
   addedPlaces: Place[] // new places hosts typed in (approved: true once an approver adds it to the list)
   sponsorScans: number // prize codes scanned at Prairie Scoops' counter during the demo
-  sponsorStockAdded: number // prize stock Prairie Scoops added during the demo
+  sponsorShop: ShopInfo // My shop: name, address and hours (kids see them on the shop's prizes)
+  shopPrizes: ShopPrize[] // My shop: prizes for sponsored events and in the Store, with how many are left
+  // Polish & My Shop batch (owner, Dec 18 2026)
+  miaPlans: MiaPlans // "Going with Mia": the parent's plans for the younger child (works like the teen's "I'm going")
+  parentNotif: { on: boolean } // the parent's own notifications (reminders for events they're going to with Mia)
+  parentNotifAsked: boolean // the friendly "turn on notifications?" prompt was shown to the parent
 }
+
+export type MiaPlans = PlanState & { freedFor: string[] }
+export const noPlans: MiaPlans = { going: [], waitlist: [], stillGoing: [], released: [], remindersShown: [], remindMe: {}, freedFor: [] }
 
 export type SeasonClaim = { season: string; step: number; code: string; at: number }
 
 export type PointReport = { key: string; reason: string; at: number }
 
 const STORAGE_KEY = 'community-cool-demo'
-// 2: check-ins save their end time (Phase 2 fixes). 3: kid & parent batch (waitlist, notifications, photo reports). 4: host, approver & sponsor batch. Older saves start fresh.
-const VERSION = 4
+// 2: check-ins save their end time (Phase 2 fixes). 3: kid & parent batch (waitlist, notifications, photo reports). 4: host, approver & sponsor batch.
+// 5: polish & My Shop batch (Going with Mia, no photo settings, sponsor shop). Older saves start fresh.
+const VERSION = 5
 
 const startingState: DemoState = {
   version: VERSION,
@@ -95,7 +104,6 @@ const startingState: DemoState = {
   redemptions: [],
   teenStatus: 'pending',
   approvalBannerHidden: false,
-  photoSettings: { jordan: 'group', mia: 'back' },
   mia: { lifetimePoints: 0, walletPoints: 0, checkins: {}, ledger: [] },
   removals: sampleRemovals(Date.now()),
   submissions: samplePending(Date.now()),
@@ -129,7 +137,11 @@ const startingState: DemoState = {
   inbox: [],
   addedPlaces: [],
   sponsorScans: 0,
-  sponsorStockAdded: 0,
+  sponsorShop: startingShop,
+  shopPrizes: startingShopPrizes,
+  miaPlans: noPlans,
+  parentNotif: { on: false },
+  parentNotifAsked: false,
 }
 
 function withPlaces(s: DemoState) { registerPlaces(s.addedPlaces); return s }

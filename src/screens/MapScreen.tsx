@@ -11,6 +11,7 @@ import { categoryIcon } from '../scenes'
 import { Icon } from '../components/Icon'
 import { goingCount } from '../counts'
 import { useDemo } from '../demoState'
+import { addDays } from '../tz'
 
 type When = 'now' | 'today' | 'tomorrow' | 'week' | 'all'
 const whenOptions: { id: When; label: string }[] = [
@@ -26,9 +27,7 @@ function matchesWhen(e: DemoEvent, w: When, now: Date) {
   if (w === 'now') return isLive(e, now)
   if (w === 'today') return sameDay(e.start, now)
   if (w === 'tomorrow') {
-    const t = new Date(now)
-    t.setDate(now.getDate() + 1)
-    return sameDay(e.start, t)
+    return sameDay(e.start, addDays(now, 1))
   }
   if (w === 'week') return e.start.getTime() < now.getTime() + 7 * 86400000
   return true

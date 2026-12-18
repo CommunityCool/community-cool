@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import type { DemoEvent } from '../events'
 import { sceneFor } from '../data/photos'
-import { photoAsks } from '../hostRules'
-import { updateDemo, useDemo } from '../demoState'
+import { updateDemo } from '../demoState'
 import { PhotoArt } from './PhotoArt'
 import { Icon } from './Icon'
 
@@ -16,13 +15,10 @@ const checks = [
 // Host photo posting, with the "shoot wide, no faces" rules up front.
 // The demo uses drawn sample shots instead of the real camera, so no real photos are ever used.
 export function PostPhotos({ e, onClose }: { e: DemoEvent; onClose: () => void }) {
-  const demo = useDemo()
   const scene = sceneFor(e)
   const [pick, setPick] = useState<number | null>(null)
   const [caption, setCaption] = useState(captions[0])
   const [ok, setOk] = useState<boolean[]>(checks.map(() => false))
-  const teenHere = !!demo.checkins[e.id] && demo.checkins[e.id].endedAt === null
-  const asks = photoAsks(e.id, teenHere, demo.photoSettings.jordan)
   const ready = pick !== null && ok.every(Boolean)
   const [blurring, setBlurring] = useState(false)
 
@@ -56,7 +52,6 @@ export function PostPhotos({ e, onClose }: { e: DemoEvent; onClose: () => void }
             <li><Icon name="lock" size={16} /> Tagging or naming anyone (there’s no way to, on purpose)</li>
           </ul>
         </div>
-        <p className="asks"><Icon name="image" size={18} /> Here now: <strong>{asks.back} from behind only</strong>. You see counts, never names; their check-in screen shows a badge.</p>
 
         <h3 className="ps-h3">Pick a photo <span className="muted small">(demo: sample shots, not your camera)</span></h3>
         <div className="roll">

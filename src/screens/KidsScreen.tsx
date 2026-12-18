@@ -2,7 +2,7 @@ import { schools } from '../community/sun-prairie'
 import { useEvents } from '../useEvents'
 import { useState } from 'react'
 import { kids, OWN_ACCOUNT_FROM_GRADE } from '../data/family'
-import { isLive, type DemoEvent } from '../events'
+import { dayLabel, isLive, type DemoEvent } from '../events'
 import { gradesAllow } from '../family'
 import { checkOut, isActive, levelFor, skipAhead, stayMinutes } from '../points'
 import { placeById } from '../data/places'
@@ -12,13 +12,13 @@ import { checkInMia } from '../chaperone'
 import { useNow } from '../useNow'
 import { Avatar } from '../components/Avatar'
 import { Icon } from '../components/Icon'
-import { PhotoSettingPicker } from '../components/PhotoSettingPicker'
 import { LeftAlerts } from '../components/LeftAlerts'
 import { NudgeSettings } from '../components/NudgeSettings'
+import { fmt } from '../tz'
 
 const jordan = kids[0]
 const mia = kids[1]
-const time = (t: number) => new Date(t).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+const time = (t: number) => fmt(t, { weekday: 'short', hour: 'numeric', minute: '2-digit' })
 
 function ApproveCard() {
   const [ok, setOk] = useState(false)
@@ -92,7 +92,7 @@ function JordanCard({ events }: { events: DemoEvent[] }) {
         <h3>Prizes</h3>
         <ul className="kid-list">{demo.redemptions.slice(-3).reverse().map((r) => <li key={r.id}><strong>{prizeById[r.prizeId].title}</strong><span>{r.status === 'used' ? 'Used' : 'Ready'}</span></li>)}</ul>
       </>)}
-      <PhotoSettingPicker kid="jordan" name={jordan.name} />
+      <p className="fine photo-rule"><Icon name="shield" size={14} /> Every face is blurred automatically, and anyone can report a photo.</p>
       <LeftAlerts kid="jordan" name={jordan.name} />
       <NudgeSettings name={jordan.name} />
     </section>
@@ -106,6 +106,7 @@ function MiaCard({ events }: { events: DemoEvent[] }) {
   const okNow = events.filter((e) => isLive(e, new Date(now)) && gradesAllow(e.grades, mia.grade))
   const active = events.find((e) => { const c = demo.mia.checkins[e.id]; return c && isActive(c, e, now) })
   const done = (id: string) => !!demo.mia.checkins[id]
+  const miaGoing = demo.miaPlans.going.map((id) => events.find((e) => e.id === id)).filter((e): e is DemoEvent => !!e && e.end > new Date(now))
   return (
     <section className="kid-card">
       <div className="kid-head">
@@ -148,7 +149,11 @@ function MiaCard({ events }: { events: DemoEvent[] }) {
           <p className="fine">Teen-only events (grades 6–12) don’t show here.</p>
         </>
       )}
-      <PhotoSettingPicker kid="mia" name={mia.name} />
+      {miaGoing.length > 0 && (<>
+        <h3>Going with {mia.name.split(' ')[0]}</h3>
+        <ul className="kid-list">{miaGoing.slice(0, 3).map((e) => <li key={e.id}><strong>{e.title}</strong><span>{placeById[e.placeId].name} · {dayLabel(e.start)}</span></li>)}</ul>
+      </>)}
+      <p className="fine photo-rule"><Icon name="shield" size={14} /> Every face is blurred automatically, and anyone can report a photo.</p>
     </section>
   )
 }

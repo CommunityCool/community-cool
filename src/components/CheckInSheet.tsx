@@ -1,4 +1,3 @@
-import { photoSettings } from '../data/family'
 import { useEffect, useId, useState, type FormEvent } from 'react'
 import { rules } from '../rules'
 import { placeById } from '../data/places'
@@ -190,8 +189,6 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
   const pts = (k: string) => (waiting(k) ? `+${(c.pending ?? []).filter((p) => p.kind === k).reduce((t, p) => t + p.asked, 0)} · locks in at ${rules.lockInMinutes} min` : `+${got(k)}`)
   const capped = earnedToday(demo, now) >= rules.dailyMax
   const secsLeftOnCode = 60 - Math.floor((now / 1000) % 60)
-  // The parent's photo setting, shown on the check-in so the host can see it (never the name)
-  const photoBadge = photoSettings.find((o) => o.id === demo.photoSettings.jordan)?.badge
 
   function submitCode(ev: FormEvent) {
     ev.preventDefault()
@@ -222,7 +219,6 @@ export function ActiveStay({ e, onClose }: { e: DemoEvent; onClose?: () => void 
         <div>
           <h2>{active ? 'You’re checked in!' : 'Check-in complete'}</h2>
           <p className="muted">{e.title} · {place.name}</p>
-          {photoBadge && <span className="photo-badge"><Icon name="image" size={14} /> {photoBadge}</span>}
         </div>
       </div>
 

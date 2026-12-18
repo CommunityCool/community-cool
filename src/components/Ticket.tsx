@@ -6,8 +6,9 @@ import { updateDemo } from '../demoState'
 import { useNow } from '../useNow'
 import { PrizeArt } from './PrizeArt'
 import { Icon } from './Icon'
+import { fmt, fmtDay } from '../tz'
 
-const when = (t: number) => new Date(t).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+const when = (t: number) => fmt(t, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
 
 // What the teen shows: a pickup ticket, or a QR coupon the business scans.
 export function Ticket({ r }: { r: Redemption }) {
@@ -40,7 +41,7 @@ export function Ticket({ r }: { r: Redemption }) {
         <div className="tk-qr">
           <div className="qr-box" aria-label={`QR code ${r.code}`} dangerouslySetInnerHTML={{ __html: qr }} />
           <p className="tk-code">{r.code}</p>
-          {!used && <p className="live-clock"><span className="live-dot" /> Live {new Date(now).toLocaleTimeString()}</p>}
+          {!used && <p className="live-clock"><span className="live-dot" /> Live {fmt(now, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}</p>}
         </div>
       ) : (
         <div className="tk-pickup">
@@ -52,7 +53,7 @@ export function Ticket({ r }: { r: Redemption }) {
       <ul className="tk-facts">
         <li><Icon name="pin" size={18} /> {prize.where}</li>
         {prize.kind === 'coupon'
-          ? <li><Icon name="calendar" size={18} /> Good until {new Date(expires).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} · one use</li>
+          ? <li><Icon name="calendar" size={18} /> Good until {fmtDay(expires, { month: 'short', day: 'numeric' })} · one use</li>
           : <li><Icon name="calendar" size={18} /> Redeemed {when(r.at)}</li>}
       </ul>
 

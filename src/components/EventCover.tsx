@@ -5,6 +5,7 @@ import { teams } from '../community/sun-prairie'
 import { clock, coverStyleFor, fitSize, shortTitle, tileWord, variant, type CoverStyle, type Game } from '../covers'
 import { categoryIcon } from '../scenes'
 import { Icon } from './Icon'
+import { daysBetween, fmtDay, wall } from '../tz'
 import type { SceneId } from '../scenes'
 
 // What a cover needs to know about an event (sample events, submissions and previews all fit).
@@ -31,12 +32,10 @@ export function EventImage({ event, className }: { event: CoverEvent; className?
 const upper = (s: string) => s.toUpperCase()
 
 function dayWord(d: Date, now = new Date()) {
-  const t = new Date(now)
-  t.setHours(0, 0, 0, 0)
-  const days = Math.round((new Date(d).setHours(0, 0, 0, 0) - t.getTime()) / 86400000)
-  if (days === 0) return d.getHours() >= 17 ? 'TONIGHT' : 'TODAY'
+  const days = daysBetween(now, d)
+  if (days === 0) return wall(d).h >= 17 ? 'TONIGHT' : 'TODAY'
   if (days === 1) return 'TOMORROW'
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).toUpperCase()
+  return fmtDay(d).toUpperCase()
 }
 
 function timeSpan(e: CoverEvent) {

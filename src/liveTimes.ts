@@ -3,17 +3,15 @@
 // (8 AM to 9 PM). Outside those hours they're scheduled at a normal time instead
 // (later today before 8 AM, tomorrow after 9 PM). Tested in tests/liveTimes.test.ts.
 
+import { atTime } from './tz.ts'
+
 export const OPEN_HOUR = 8
 export const CLOSE_HOUR = 21
 const EVENING_HOUR = 18 // where they go when it's too early or too late
 const Q = 15 * 60000
 
-const at = (base: Date, dayOffset: number, hour: number) => {
-  const d = new Date(base)
-  d.setDate(d.getDate() + dayOffset)
-  d.setHours(hour, 0, 0, 0)
-  return d.getTime()
-}
+// Sun Prairie (Central) hours, whatever the phone's time zone
+const at = (base: Date, dayOffset: number, hour: number) => atTime(base, hour, 0, dayOffset).getTime()
 const floorQ = (t: number) => Math.floor(t / Q) * Q
 const ceilQ = (t: number) => Math.ceil(t / Q) * Q
 

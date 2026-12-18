@@ -10,8 +10,9 @@ import { showNotice } from './notice'
 import { celebrate } from './celebrate'
 import { placeById } from './data/places'
 import type { DemoEvent } from './events'
+import { fmtTime } from './tz.ts'
 
-const clock = (t: number) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+const clock = (t: number) => fmtTime(t)
 const kidName = { jordan: 'Jordan', mia: 'Mia' } as const
 
 function sendAlerts(alerts: ParentAlert[], events: DemoEvent[]) {

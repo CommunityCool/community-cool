@@ -1,14 +1,14 @@
 import { updateDemo, useDemo } from '../demoState'
 import { quietHours } from '../community/sun-prairie'
 import { canSend, whyText } from '../nudges'
-import { notifKinds, reminderNotice, type NotifKind } from '../plans'
+import { checkOpens, notifKinds, reminderNotice, reminderTimes, type NotifKind } from '../plans'
 import { categories } from '../data/categories'
 import { placeById } from '../data/places'
 import { categoryIcon } from '../scenes'
 import { useEvents } from '../useEvents'
 import { showNotice } from '../notice'
 import { quietText } from './NudgeSettings'
-import { newPostedNotice, stillGoingNotice, triedCats } from '../useNudges'
+import { newPostedNotice, sampleLine, stillGoingNotice, triedCats } from '../useNudges'
 import { Icon } from './Icon'
 
 // Me → Settings → Notifications (owner, Dec 2026): one on/off switch and the three kinds.
@@ -22,10 +22,17 @@ export function NudgeCard() {
   const set = (f: (p: typeof n) => typeof n) => updateDemo((s) => ({ ...s, notif: f(s.notif), notifAsked: true }))
   const preview = (k: NotifKind) => {
     const e = upcoming.find((x) => demo.going.includes(x.id)) ?? upcoming[0]
-    if (k === 'reminders') return reminderNotice(e, 'hour', now, placeById[e.placeId].name)
-    if (k === 'stillGoing') { const l = upcoming.find((x) => x.capacity) ?? e; return stillGoingNotice(l, l.start.getTime() - 2 * 3600000) }
+    // Previews are labeled "Sample · this would arrive at …" (owner, Dec 18 2026), in Sun Prairie time.
+    if (k === 'reminders') {
+      const t = reminderTimes(e).hour
+      return { ...reminderNotice(e, 'hour', t, placeById[e.placeId].name), sample: sampleLine(t, now) }
+    }
+    if (k === 'stillGoing') {
+      const l = upcoming.find((x) => x.capacity) ?? e
+      return stillGoingNotice(l, l.start.getTime() - 2 * 3600000, sampleLine(checkOpens(l, 0), now))
+    }
     const tried = triedCats(demo, events)
-    return newPostedNotice(upcoming.find((x) => tried.includes(x.category)) ?? e)
+    return { ...newPostedNotice(upcoming.find((x) => tried.includes(x.category)) ?? e), sample: 'Sample · this would arrive when a new one is posted' }
   }
   const status = canSend('reminders', now, demo.nudgesSent, demo.nudgePrefs, quietHours)
   const tried = triedCats(demo, events)

@@ -20,17 +20,10 @@ export const kids: Kid[] = [
 // "chaperone mode": a parent checks in for them and the points go to the child.
 export const OWN_ACCOUNT_FROM_GRADE = 6
 
-// "No photos" was removed (owner, Dec 2026): every face is blurred or covered before posting, and anyone can Report.
-export type PhotoSetting = 'group' | 'back'
-
-export const photoSettings: { id: PhotoSetting; label: string; detail: string; badge: string }[] = [
-  { id: 'group', label: 'Wide group shots are OK', detail: 'Can appear small in a wide shot of the activity. Never named or tagged.', badge: '' },
-  { id: 'back', label: 'Only from behind or far away', detail: 'Hosts keep faces out: backs, hands, or far across the room.', badge: 'Photos from behind only' },
-]
+// Photo settings were removed (owner, Dec 18 2026): every face is blurred automatically, and anyone can report a photo.
 
 export const removalReasons = [
   'My child is in this photo',
-  'My child’s photo setting wasn’t followed',
   'Someone could be recognized (face, name, jersey number)',
   'Something else',
 ]

@@ -5,14 +5,13 @@ import { updateDemo, useDemo } from '../demoState'
 import { applyEdit, cancelReasons, changeNotice, editable, notesFor, type EventEdit } from '../hostChanges'
 import { goingCount } from '../counts'
 import { Icon } from './Icon'
+import { addDays, dayNo, fmtDay, hm } from '../tz'
 
 const times = Array.from({ length: 27 }, (_, i) => {
   const m = 8 * 60 + i * 30
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 })
 const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-const hm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-const dayNo = (d: Date) => Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime() / 86400000)
 
 // Host edits an approved event (live right away) or cancels it (owner, Dec 17 2026). After the start,
 // only the description can change.
@@ -32,9 +31,8 @@ export function EditEventSheet({ e, onClose, onSaved }: { e: DemoEvent; onClose:
   const teenGoing = demo.going.includes(e.id) || demo.waitlist.includes(e.id)
   const going = goingCount(e, demo)
   const days = Array.from({ length: 15 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() + i)
-    return { shift: dayNo(d) - dayNo(e.start), label: d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) }
+    const d = addDays(Date.now(), i)
+    return { shift: dayNo(d) - dayNo(e.start), label: fmtDay(d) }
   })
   const bad = end <= start || title.trim().length < 4 || blurb.trim().length < 10
 

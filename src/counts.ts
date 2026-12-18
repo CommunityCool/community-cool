@@ -13,7 +13,10 @@ export function hereNow(e: DemoEvent, demo: DemoState, now = Date.now()) {
   return n
 }
 
-// A spot the teen got from the waitlist replaces the kid who gave it back; a spot the teen gave back goes to
+// A spot someone got from the waitlist replaces the kid who gave it back; a spot given back goes to
 // the next kid on the waitlist (limited events), so the count stays the same.
-export const goingCount = (e: DemoEvent, demo: DemoState) =>
-  e.going + (demo.going.includes(e.id) ? 1 : 0) - (demo.freedFor.includes(e.id) ? 1 : 0) + (e.capacity && demo.released.includes(e.id) && !demo.going.includes(e.id) ? 1 : 0)
+// Counts the teen's "I'm going" and a parent's "Going with Mia" (owner, Dec 18 2026).
+type Plans = { going: string[]; released: string[]; freedFor: string[] }
+const mine = (e: DemoEvent, p: Plans) =>
+  (p.going.includes(e.id) ? 1 : 0) - (p.freedFor.includes(e.id) ? 1 : 0) + (e.capacity && p.released.includes(e.id) && !p.going.includes(e.id) ? 1 : 0)
+export const goingCount = (e: DemoEvent, demo: DemoState) => e.going + mine(e, demo) + mine(e, demo.miaPlans)

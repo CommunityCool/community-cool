@@ -13,14 +13,11 @@ import { updateDemo, useDemo } from '../demoState'
 import { EventImage } from '../components/EventCover'
 import { Icon } from '../components/Icon'
 import type { Submission } from '../hostRules'
+import { addDays, fmtDay } from '../tz'
 
 const reasons = ['Not free or not public', 'Wrong place or time', 'Not a good fit for teens', 'Needs more details']
 const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-const when = (s: Submission) => {
-  const d = new Date(s.at)
-  d.setDate(d.getDate() + s.day)
-  return `${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${nice(s.start)} – ${nice(s.end)}`
-}
+const when = (s: Submission) => `${fmtDay(addDays(s.at, s.day))} · ${nice(s.start)} – ${nice(s.end)}`
 const ago = (t: number) => {
   const m = Math.max(1, Math.round((Date.now() - t) / 60000))
   return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} hr ago`

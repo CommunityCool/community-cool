@@ -8,6 +8,7 @@ import { Icon } from './Icon'
 import { currentCommunity } from '../community/sun-prairie'
 import { seasonVars } from './SeasonCard'
 import { useSeason } from '../useSeason'
+import { wall } from '../tz'
 
 // "Your Winter in Sun Prairie": a phone-screen-shaped card made to be screenshotted and shared.
 // No name on it (just the avatar), so it's safe to post anywhere.
@@ -15,7 +16,7 @@ export function RecapCard({ recap: r, onClose }: { recap: Recap; onClose: () => 
   const demo = useDemo()
   const s = currentSeason
   const w = seasonWindow(s, Date.now())
-  const years = `${new Date(w.start).getFullYear()}–${String(new Date(w.end - 1).getFullYear()).slice(2)}`
+  const years = `${wall(w.start).y}–${String(wall(w.end - 1).y).slice(2)}`
   const { track } = useSeason()
   const look = usableLook(demo.avatarLook, levelFor(demo.lifetimePoints).index, track.steps)
   const hours = r.minutesOut >= 120 ? `${Math.round(r.minutesOut / 60)}` : null

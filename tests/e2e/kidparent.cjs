@@ -31,6 +31,8 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   ok(/spot opened up/i.test(await p.textContent('.notice-text')), 'notice: a spot opened up');
   ok(/You’re going/.test(await p.textContent('.ep-actions')), 'moved from waitlist to going');
   await p.click('.notice-x').catch(() => {});
+  // first time going: the spot also asks about notifications (Polish & My Shop batch); answer later, on "I'm going"
+  if (await p.$('.going-sheet')) { await p.click('.gs-done'); await p.waitForTimeout(300); }
 
   // 3. Still going? preview → Can't make it gives the spot back
   await p.click('text=Demo: preview the “Still going?” check'); await p.waitForTimeout(500);
@@ -58,6 +60,7 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   ok(await p.evaluate(() => { const r = document.querySelector('#notif-settings')?.getBoundingClientRect(); return !!r && r.top < innerHeight }), 'tip button opens Me → Notifications');
   await p.click('.nc-main'); await p.waitForTimeout(200);
   await open('volley-open');
+  ok(/Reminders on · 1 hour before/.test(await p.textContent('.ep-plan')), 'bell line: "Reminders on · 1 hour before"');
   await p.click('.cal-link'); await p.waitForTimeout(400);
   ok(/evening before and 1 hour before|1 hour before/.test(await p.textContent('.going-sheet')) && !(await p.$('.gs-manual')), 'notifications on: automatic reminders, no buttons');
   await p.click('.gs-done'); await p.waitForTimeout(300);
@@ -66,11 +69,11 @@ const ok = (c, m) => console.log((c ? 'ok   ' : 'FAIL ') + m);
   const st = await p.evaluate(() => JSON.parse(localStorage.getItem('community-cool-demo')));
   ok(!st.going.includes('volley-open') && !st.remindMe['volley-open'] && !st.remindersShown.some(r => String(r).startsWith('volley-open:')), 'taking back Going clears the reminder');
 
-  // 5. Directions + Other apps
+  // 5. Directions · Google Maps · Waze (each a link)
   const href = await p.getAttribute('.facts a:has-text("Directions")', 'href');
   ok(href.startsWith('maps://?daddr='), 'iPhone directions open Apple Maps (maps://): ' + href.slice(0, 40));
-  await p.click('.facts button:has-text("Other apps")'); await p.waitForTimeout(150);
-  ok(/google\.com\/maps\/dir/.test(await p.getAttribute('.other-maps a >> nth=0', 'href')) && /waze\.com/.test(await p.getAttribute('.other-maps a >> nth=1', 'href')), 'Other apps: Google Maps and Waze');
+  ok((await p.textContent('.dir-line')).trim() === 'Directions · Google Maps · Waze', 'line reads "Directions · Google Maps · Waze"');
+  ok(/google\.com\/maps\/dir/.test(await p.getAttribute('.dir-line a >> nth=1', 'href')) && /waze\.com/.test(await p.getAttribute('.dir-line a >> nth=2', 'href')), 'Google Maps and Waze links');
 
   // 6. Report a photo hides it right away
   await open('hoops-night');

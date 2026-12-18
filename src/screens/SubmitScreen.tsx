@@ -15,6 +15,7 @@ import { hostById } from '../data/hosts'
 import { prizeLabel, prizeProblem } from '../eventExtras'
 import { Icon } from '../components/Icon'
 import { HOST_ID } from './HostEvents'
+import { addDays, fmtDay } from '../tz'
 
 const gradeOptions: AgeTag[] = ['Grades 6–12', 'Grades 6–8', 'Grades 9–12', 'Grades K–5', 'All ages']
 // Who provides a prize: the host's own organization, or a sponsor (sample sponsors from the Store)
@@ -26,7 +27,7 @@ const times = Array.from({ length: 27 }, (_, i) => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
 })
 const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-const promises = ['It’s free and open to the public', 'It’s at a public place', 'I’ll follow the photo rules (wide shots, no faces, no names)']
+const promises = ['It’s free and open to the public', 'It’s at a public place', 'I’ll follow the photo rules (faces are blurred automatically, no names)']
 
 // Submit a new event, or (editing) change one that's still waiting for approval.
 export function SubmitScreen({ onDone, editing, onClose }: { onDone: () => void; editing?: Submission; onClose?: () => void }) {
@@ -88,9 +89,7 @@ export function SubmitScreen({ onDone, editing, onClose }: { onDone: () => void;
   ].filter(Boolean) as string[]
 
   const days = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date()
-    d.setDate(d.getDate() + i + 1)
-    return { i: i + 1, label: d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) }
+    return { i: i + 1, label: fmtDay(addDays(Date.now(), i + 1)) }
   })
   const actList = (Object.keys(scenes) as SceneId[]).filter((id) => offered.includes(id) && scenes[id].label.toLowerCase().includes(actQ.trim().toLowerCase()))
   const placeList = searchPlaces(placeQ).slice(0, placeQ ? 6 : 4)

@@ -13,15 +13,13 @@ import { goingCount, hereNow } from '../counts'
 import { EditEventSheet } from '../components/EditEventSheet'
 import { SubmitScreen } from './SubmitScreen'
 import type { Submission } from '../hostRules'
+import { addDays, fmtDay } from '../tz'
+import { useBackStep } from '../useBackStep'
 
 export const HOST_ID = 'dana'
 
 const nice = (t: string) => new Date(`2000-01-01T${t}`).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-const subDay = (at: number, day: number) => {
-  const d = new Date(at)
-  d.setDate(d.getDate() + day)
-  return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
-}
+const subDay = (at: number, day: number) => fmtDay(addDays(at, day))
 
 export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; onOpen: (e: DemoEvent) => void; onSubmit: () => void }) {
   const demo = useDemo()
@@ -104,10 +102,18 @@ export function HostEvents({ onCode, onOpen, onSubmit }: { onCode: () => void; o
       {editing && <EditEventSheet e={editing} onClose={() => setEditing(null)} onSaved={(m) => { setEditing(null); setSaved(m) }} />}
       {saved && <div className="toast" role="status" onClick={() => setSaved(null)}>{saved}</div>}
       {editingSub && (
-        <div className="overlay edit-page" role="dialog" aria-modal="true" aria-label="Edit your event">
-          <SubmitScreen editing={editingSub} onDone={() => setEditingSub(null)} onClose={() => setEditingSub(null)} />
-        </div>
+        <EditSubPage sub={editingSub} onClose={() => setEditingSub(null)} />
       )}
+    </div>
+  )
+}
+
+// Editing a pending event is a full page, so it's one step in the history (the phone's swipe-back closes it).
+function EditSubPage({ sub, onClose }: { sub: Submission; onClose: () => void }) {
+  const back = useBackStep(onClose)
+  return (
+    <div className="overlay edit-page" role="dialog" aria-modal="true" aria-label="Edit your event">
+      <SubmitScreen editing={sub} onDone={back} onClose={back} />
     </div>
   )
 }

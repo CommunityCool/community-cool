@@ -22,6 +22,7 @@ import { NudgeCard } from '../components/NudgeCard'
 import { LevelBadge, levelColors } from '../components/LevelBadge'
 import { Icon } from '../components/Icon'
 import { SchoolLink } from '../components/SchoolChallenge'
+import { fmt } from '../tz'
 
 
 export type MeTab = 'progress' | 'rewards' | 'settings'
@@ -178,7 +179,7 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
       <ul className="activity">
         {recent.map((l, i) => (
           <li key={i}>
-            <span><strong>{kindLabel[l.kind]}</strong><small>{l.kind === 'demo' ? 'Demo helper' : (l.title ?? title(l.eventId))} · {new Date(l.at).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</small></span>
+            <span><strong>{kindLabel[l.kind]}</strong><small>{l.kind === 'demo' ? 'Demo helper' : (l.title ?? title(l.eventId))} · {fmt(l.at, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}</small></span>
             <b className={l.got < l.asked ? 'capped' : ''}>+{l.got}{l.got < l.asked ? ' (daily max)' : ''}</b>
           </li>
         ))}
@@ -196,7 +197,8 @@ export function MeScreen({ onStore, tab, onTab }: { onStore: () => void; tab: Me
         <h2 className="me-h2">Privacy</h2>
         <p><Icon name="shield" size={16} /> Account approved by your parent</p>
         <p><Icon name="shield" size={16} /> Only you and your parent see this page. Other teens never see your name.</p>
-        <p><Icon name="shield" size={16} /> No chat, no DMs, no comments, no photos of you.</p>
+        <p><Icon name="shield" size={16} /> No chat, no DMs, no comments.</p>
+        <p><Icon name="shield" size={16} /> Every face is blurred automatically, and anyone can report a photo.</p>
       </section>
 
       <h2 className="me-h2">Demo helpers</h2>

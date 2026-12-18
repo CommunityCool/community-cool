@@ -22,13 +22,14 @@ import { StoreScreen } from './screens/StoreScreen'
 import { KidsScreen } from './screens/KidsScreen'
 import { HostEvents } from './screens/HostEvents'
 import { SubmitScreen } from './screens/SubmitScreen'
-import { SponsorScreen } from './screens/SponsorScreen'
+import { MyShop, SponsorStats } from './screens/SponsorScreen'
 import { LiveCodeScreen } from './screens/LiveCodeScreen'
 import { QueueScreen } from './screens/QueueScreen'
 import { SafetyScreen } from './screens/SafetyScreen'
 import { LevelUp } from './components/LevelUp'
 import { DeskNote } from './components/DeskNote'
-import { onGoing } from './going'
+import { onGoing, type Who } from './going'
+import { pushStep } from './useBackStep'
 import { GoingSheet } from './components/GoingSheet'
 import { useNudges } from './useNudges'
 import { PhoneNotice } from './components/PhoneNotice'
@@ -50,11 +51,18 @@ export default function App() {
 
   // The open event lives in the address (#event-<id>), so the phone's
   // back gesture closes it, and a link can open an event directly.
+  // It is one step in the history, like every full page (src/useBackStep.ts): ← steps back, never adds a step.
   const events = useEvents()
   const readHash = () => (location.hash.startsWith('#event-') ? location.hash.slice(7) : null)
   const [openId, setOpenId] = useState<string | null>(readHash)
   useEffect(() => installSheetDrag(), []) // swipe down to close any bottom sheet
   useEffect(() => {
+    // Opened straight from a link (#event-…): put Home underneath, so ← and the swipe go back Home.
+    const id = readHash()
+    if (id && !history.state?.ccEvent) {
+      history.replaceState(null, '', location.pathname + location.search)
+      pushStep({ ccEvent: id }, '#event-' + id)
+    }
     // Swipe right from the left edge = the phone's own "back" (iPhone Safari, Home Screen app, Android),
     // which steps back through this history, so the event page closes. Listen to both events: on some iPhones
     // only one of them fires after a swipe.
@@ -64,14 +72,15 @@ export default function App() {
     return () => { window.removeEventListener('hashchange', onHash); window.removeEventListener('popstate', onHash) }
   }, [])
   const openEvent = events.find((e) => e.id === openId)
-  const [openedHere, setOpenedHere] = useState(false)
   function open(id: string) {
-    setOpenedHere(true)
-    location.hash = 'event-' + id
+    // Another event opened from on top of one (e.g. a notification) takes its place: still one step.
+    if (history.state?.ccEvent) history.replaceState({ ...history.state, ccEvent: id }, '', '#event-' + id)
+    else pushStep({ ccEvent: id }, '#event-' + id)
+    setOpenId(id)
   }
   function close() {
-    if (openedHere) history.back()
-    else history.replaceState(null, '', location.pathname + location.search)
+    if (history.state?.ccEvent) history.back()
+    else history.replaceState(history.state, '', location.pathname + location.search)
     setOpenId(null)
   }
   useEffect(() => {
@@ -98,7 +107,8 @@ export default function App() {
 
   // "I'm going" → reminder + Add to calendar sheet (teens)
   const [goingId, setGoingId] = useState<string | null>(null)
-  useEffect(() => onGoing(setGoingId), [])
+  const [goingWho, setGoingWho] = useState<Who>('teen') // 'mia': a parent's "Going with Mia"
+  useEffect(() => onGoing((id, who) => { setGoingWho(who); setGoingId(id) }), [])
   const goingEvent = events.find((e) => e.id === goingId)
 
   // Sample notifications: "I'm going" reminders + nudges, following the nudge rules (src/nudges.ts)
@@ -194,7 +204,7 @@ export default function App() {
         {demo.role === 'teen' && demo.teenStatus !== 'approved' && !demo.approvalBannerHidden && tab.id !== 'map' && (
           <div className="wait-banner">
             <p><strong>{demo.teenStatus === 'pending' ? 'Waiting for parent approval' : 'Your parent said “not now.”'}</strong>
-              <span> · demo still works</span>
+              <span> · In the demo, you can still try everything.</span>
               {demo.teenStatus === 'pending' && <small className="wait-how">We texted your parent a link to approve. Together? Show them code <b className="mono">482 913</b>.</small>}</p>
             <button className="btn sm" onClick={() => pickRole('parent')}>Parent view</button>
             <button className="banner-x" aria-label="Hide this message (demo)" onClick={() => updateDemo((d) => ({ ...d, approvalBannerHidden: true }))}><Icon name="x" size={16} /></button>
@@ -204,8 +214,10 @@ export default function App() {
           <Explore onOpen={(e) => open(e.id)} onSeason={() => openMe('progress', '.me .season-card')} />
         ) : tab.id === 'map' ? (
           <MapScreen onOpen={(e) => open(e.id)} />
+        ) : tab.id === 'stats' ? (
+          <SponsorStats />
         ) : tab.id === 'shop' ? (
-          <SponsorScreen />
+          <MyShop />
         ) : tab.id === 'queue' ? (
           <QueueScreen />
         ) : tab.id === 'reports' ? (
@@ -237,7 +249,7 @@ export default function App() {
 
 
       {checkInEvent && <CheckInSheet key={checkInEvent.id} event={checkInEvent} again={checkInAgain} onClose={() => setCheckInId(null)} />}
-      {goingEvent && demo.role === 'teen' && <GoingSheet event={goingEvent} onClose={() => setGoingId(null)} onSettings={() => { if (openId) close(); openMe('settings', '#notif-settings') }} />}
+      {goingEvent && demo.role === (goingWho === 'mia' ? 'parent' : 'teen') && <GoingSheet event={goingEvent} who={goingWho} onClose={() => setGoingId(null)} onSettings={() => { if (openId) close(); openMe('settings', '#notif-settings') }} />}
       <PhoneNotice onOpen={open} />
       {newBadge && <BadgePop id={newBadge} onClose={() => setNewBadge(null)} onSee={() => { setNewBadge(null); openMe('rewards') }} />}
       <Burst />

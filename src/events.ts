@@ -3,6 +3,7 @@
 import { eventSeeds, type EventSeed } from './data/events'
 import { liveWindow } from './liveTimes'
 import { at, ordinaryDay } from './dates'
+import { addDays, fmtDay, fmtTime, sameDay as sameTzDay } from './tz'
 export { at }
 
 export type DemoEvent = EventSeed & { start: Date; end: Date }
@@ -17,26 +18,22 @@ export function buildEvents(now = new Date(), extra: EventSeed[] = []): DemoEven
         const { start, end } = liveWindow(now, e.when.minutesIn, e.when.minutesLeft)
         return { ...e, start, end }
       }
-      return { ...e, start: at(e.when.day, e.when.start), end: at(e.when.day, e.when.end) }
+      return { ...e, start: at(e.when.day, e.when.start, now), end: at(e.when.day, e.when.end, now) }
     })
     .sort((a, b) => a.start.getTime() - b.start.getTime())
 }
 
 export const isLive = (e: DemoEvent, now = new Date()) => e.start <= now && now < e.end
 
-export function sameDay(a: Date, b: Date) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
-}
+// Days and times are Sun Prairie (Central) time, whatever the phone is set to (src/tz.ts)
+export const sameDay = (a: Date, b: Date) => sameTzDay(a, b)
 
 export function dayLabel(d: Date, now = new Date()) {
-  const tomorrow = new Date(now)
-  tomorrow.setDate(now.getDate() + 1)
   if (sameDay(d, now)) return 'Today'
-  if (sameDay(d, tomorrow)) return 'Tomorrow'
-  return d.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })
+  if (sameDay(d, addDays(now, 1))) return 'Tomorrow'
+  return fmtDay(d, { weekday: 'long', month: 'short', day: 'numeric' })
 }
 
-export function timeRange(e: DemoEvent) {
-  const f = (d: Date) => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-  return `${f(e.start)} – ${f(e.end)}`
+export function timeRange(e: { start: Date; end: Date }) {
+  return `${fmtTime(e.start)} – ${fmtTime(e.end)}`
 }

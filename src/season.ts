@@ -5,6 +5,7 @@
 import { weeklyStreak } from './progress.ts'
 import type { LedgerEntry } from './points'
 import { winter } from './seasons/winter.ts'
+import { wall, zoned } from './tz.ts'
 
 export type SeasonBadgeDef = {
   id: string; name: string; how: string; icon: string; need: number
@@ -31,11 +32,11 @@ export const RECAP_OPENS_DAYS_BEFORE_END = 7
 
 // The season's dates around `now` (the most recent start on or before now).
 export function seasonWindow(s: Season, now: number) {
-  const d = new Date(now)
-  let y = d.getFullYear()
-  if (d.getMonth() < s.startMonth) y-- // e.g. January belongs to the winter that started last December
-  const start = new Date(y, s.startMonth, 1)
-  const end = new Date(y, s.startMonth + s.lengthMonths, 1) // first moment after the season
+  const w = wall(now)
+  let y = w.y
+  if (w.mo < s.startMonth) y-- // e.g. January belongs to the winter that started last December
+  const start = zoned(y, s.startMonth, 1)
+  const end = zoned(y, s.startMonth + s.lengthMonths, 1) // first moment after the season
   return { start: start.getTime(), end: end.getTime() }
 }
 
@@ -79,7 +80,7 @@ export function seasonVisits(ledger: LedgerEntry[], s: Season, now: number, plac
 
 export function seasonBadges(s: Season, visits: Visit[], now: number) {
   const places = new Set(visits.map((v) => v.placeId).filter(Boolean)).size
-  const weekend = visits.filter((v) => [0, 6].includes(new Date(v.at).getDay())).length
+  const weekend = visits.filter((v) => [0, 6].includes(wall(v.at).dow)).length
   const streak = weeklyStreak(visits.map((v) => v.at), now)
   const have = (m: SeasonBadgeDef['measure']) =>
     m === 'visits' ? visits.length : m === 'weekend' ? weekend : m === 'places' ? places : Math.max(streak.best, streak.count)

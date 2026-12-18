@@ -5,6 +5,7 @@ import { kids } from '../data/family'
 import { mondayOf } from '../progress'
 import { activeLeagues, challengeTable, lastWeekTable, leagueOf, pct, resetsAt, schoolsIn, type SchoolRow } from '../schoolChallenge'
 import { Icon } from './Icon'
+import { fmtDay } from '../tz'
 
 const mySchool = kids.find((k) => k.id === 'jordan')!.school
 // Each user sees their own school's league by default (Jordan: Middle School).
@@ -86,7 +87,7 @@ export function ChallengeSheet({ onClose }: { onClose: () => void }) {
   const shown = activeLeagues(leagues, schools)
   const leagueName = leagues.find((l) => l.id === league)?.name ?? ''
   const top = Math.max(...rows.map((r) => r.share), 0.01)
-  const week = mondayOf(now).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  const week = fmtDay(mondayOf(now), { month: 'short', day: 'numeric' })
   return (
     <div className="overlay sheet-wrap" role="dialog" aria-modal="true" aria-label="School Challenge" onClick={onClose}>
       <div className="sheet ch-sheet" onClick={(e) => e.stopPropagation()}>

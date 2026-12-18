@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 import { updateDemo, useDemo, type DemoState } from './demoState'
 import { showNotice } from './notice'
+import { fmt, fmtTime } from './tz'
 import { quietHours } from './community/sun-prairie'
-import { canSend, type NudgeKind } from './nudges'
+import { allOn, canSend, nextAllowed, type NudgeKind } from './nudges'
 import type { DemoEvent } from './events'
 import { placeById } from './data/places'
-import { allowed, confirmBy, dueReminder, manualTime, needsStillGoing, noShows, pickNewPosted, releaseUnconfirmed, reminderNotice } from './plans'
+import { allowed, arrivesAt, confirmBy, dueReminder, manualTime, needsStillGoing, noShows, pickNewPosted, releaseUnconfirmed, reminderNotice, skipPassed } from './plans'
 import { categoryById } from './data/categories'
 import type { CategoryId } from './data/categories'
 
@@ -16,13 +17,18 @@ import type { CategoryId } from './data/categories'
 // Spots that weren't confirmed in time are always given back, notifications or not.
 export const FIRST_CHECK_AFTER_MS = 60000
 
-const clock = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+const clock = (t: number) => fmtTime(t)
 
 export const missedCount = (d: DemoState, events: DemoEvent[], now = Date.now()) =>
   noShows(events, d.going, Object.keys(d.checkins), now, d.sampleNoShows)
+const miaMissed = (d: DemoState, events: DemoEvent[], now = Date.now()) =>
+  noShows(events, d.miaPlans.going, Object.keys(d.mia.checkins), now)
 
-export function stillGoingNotice(e: DemoEvent, by: number) {
-  return { title: `Still going to ${e.title}?`, body: `Tap Yes or Can’t make it by ${clock(by)}, or your spot goes to someone on the waitlist.`, eventId: e.id }
+// The label on a demo preview: when it would really arrive (Sun Prairie time; quiet hours push it later).
+export const sampleLine = (t: number, now = Date.now()) => arrivesAt(nextAllowed(Math.max(now, t), quietHours), now)
+
+export function stillGoingNotice(e: DemoEvent, by: number, sample?: string) {
+  return { sample, title: `Still going to ${e.title}?`, body: `Tap Yes or Can’t make it by ${clock(by)}, or your spot goes to someone on the waitlist.`, eventId: e.id }
 }
 
 // Categories the teen has checked into before (real check-ins and the demo's past-week visits).
@@ -34,13 +40,26 @@ export const triedCats = (d: DemoState, events: DemoEvent[]) => {
 }
 
 export function newPostedNotice(e: DemoEvent) {
-  return { title: `New ${categoryById[e.category].label.toLowerCase()} posted`, body: `${e.title} · ${e.start.toLocaleDateString(undefined, { weekday: 'short' })} ${clock(e.start.getTime())}`, eventId: e.id }
+  return { title: `New ${categoryById[e.category].label.toLowerCase()} posted`, body: `${e.title} · ${fmt(e.start, { weekday: 'short' })} ${clock(e.start.getTime())}`, eventId: e.id }
 }
 
 export function useNudges(events: DemoEvent[]) {
   const demo = useDemo()
   const latest = useRef({ demo, events })
   latest.current = { demo, events }
+
+  // Reminders switched on after their time had passed are skipped, not sent late (see skipPassed in plans.ts).
+  const seen = useRef({ on: demo.notif.on, going: demo.going, pOn: demo.parentNotif.on, mGoing: demo.miaPlans.going })
+  useEffect(() => {
+    const prev = seen.current
+    seen.current = { on: demo.notif.on, going: demo.going, pOn: demo.parentNotif.on, mGoing: demo.miaPlans.going }
+    const fresh = (on: boolean, wasOn: boolean, going: string[], was: string[]) => (on && !wasOn ? going : going.filter((id) => !was.includes(id)))
+    const ids = fresh(demo.notif.on, prev.on, demo.going, prev.going)
+    const mIds = fresh(demo.parentNotif.on, prev.pOn, demo.miaPlans.going, prev.mGoing)
+    const evs = latest.current.events, now = Date.now()
+    if (ids.length) updateDemo((s) => skipPassed(s, evs, ids, now))
+    if (mIds.length) updateDemo((s) => ({ ...s, miaPlans: skipPassed(s.miaPlans, evs, mIds, now) }))
+  }, [demo.notif.on, demo.going, demo.parentNotif.on, demo.miaPlans.going])
 
   // Spots not confirmed in time go back to the waitlist (every few seconds, always on).
   useEffect(() => {
@@ -49,6 +68,8 @@ export function useNudges(events: DemoEvent[]) {
       const now = Date.now()
       const [, out] = releaseUnconfirmed(d, evs, now, missedCount(d, evs, now))
       if (out.length) updateDemo((s) => releaseUnconfirmed(s, evs, now, missedCount(s, evs, now))[0])
+      const [, outMia] = releaseUnconfirmed(d.miaPlans, evs, now, miaMissed(d, evs, now))
+      if (outMia.length) updateDemo((s) => ({ ...s, miaPlans: releaseUnconfirmed(s.miaPlans, evs, now, miaMissed(s, evs, now))[0] }))
     }
     release()
     const t = setInterval(release, 5000)
@@ -75,6 +96,25 @@ export function useNudges(events: DemoEvent[]) {
             updateDemo((s) => ({ ...s, parentReminders: [...s.parentReminders, `p:${e.id}:${slot}`] }))
             showNotice(reminderNotice(e, slot, now, placeById[e.placeId].name, 'Jordan'))
             return
+          }
+        }
+        // Events the parent is going to with Mia: the same reminders and "Still going?" checks, on the parent's switch.
+        const quietOk = canSend('reminders', now, [], allOn, quietHours).ok
+        const sendMia = (ref: string, n: { title: string; body: string; eventId?: string }) => {
+          updateDemo((s) => ({ ...s, miaPlans: { ...s.miaPlans, remindersShown: [...s.miaPlans.remindersShown, ref] } }))
+          showNotice(n)
+        }
+        const mp = d.miaPlans, mm = miaMissed(d, evs, now)
+        for (const e of evs.filter((x) => mp.going.includes(x.id))) {
+          if (!quietOk) break
+          if (d.parentNotif.on && needsStillGoing(e, mp, now, mm) && !mp.remindersShown.includes(`${e.id}:still`))
+            return sendMia(`${e.id}:still`, stillGoingNotice(e, confirmBy(e, mm)))
+          const slot = dueReminder(e, now, mp.remindersShown)
+          if (slot && d.parentNotif.on) return sendMia(`${e.id}:${slot}`, reminderNotice(e, slot, now, placeById[e.placeId].name))
+          if (!d.parentNotif.on) for (const r of mp.remindMe[e.id] ?? []) {
+            const ref = `${e.id}:m-${r}`
+            if (now >= manualTime(e, r) && now < e.start.getTime() && !mp.remindersShown.includes(ref))
+              return sendMia(ref, reminderNotice(e, r === 'dayOf' ? 'hour' : 'eve', now, placeById[e.placeId].name))
           }
         }
         return

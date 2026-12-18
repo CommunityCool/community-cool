@@ -6,10 +6,9 @@ const out = '/home/user/community-cool/screenshots/';
   await require('./phone.cjs').passPrimer(p);
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type()==='error' && errs.push(m.text()));
   await p.goto('http://localhost:5173/'); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(800);
-  // teen: set "photos from behind only" via parent first, then teen checks in to Hoops
+  // teen: parent approves first, then teen checks in to Hoops
   await p.click('.viewing'); await p.click('.role:has-text("Parent")'); await p.waitForTimeout(300);
   await p.click('.consent'); await p.click('.approve .btn.primary');
-  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("behind")');
   await p.click('.viewing'); await p.click('.role:has-text("Teen")'); await p.waitForTimeout(300);
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);
   await p.click('.ci-sheet .btn:has-text("Done")');
@@ -23,7 +22,7 @@ const out = '/home/user/community-cool/screenshots/';
     let h = 2166136261; for (const ch of `hoops-night:${Math.floor(Date.now()/60000)}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
     return String(h % 10000).padStart(4, '0');
   });
-  console.log('code', code, 'matches teen formula', code === expected, '| asks:', await p.textContent('.asks-card strong'));
+  console.log('code', code, 'matches teen formula', code === expected, '| no "from behind" count:', !(await p.$('.asks-card')) && !/behind/.test(await p.textContent('.livecode')));
   await p.screenshot({ path: out + 'step9-live-code.png' });
   await p.click('.code-card .btn'); await p.waitForTimeout(300);
   await p.screenshot({ path: out + 'step9-code-big.png' });

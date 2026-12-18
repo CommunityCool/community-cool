@@ -1,6 +1,6 @@
 import { useEvents } from '../useEvents'
 import { Fragment, useState } from 'react'
-import { categories, categoryById, type CategoryId } from '../data/categories'
+import { categories, type CategoryId } from '../data/categories'
 import { placeById } from '../data/places'
 import { dayLabel, isLive, sameDay, timeRange, type DemoEvent } from '../events'
 import { EventImage } from '../components/EventCover'
@@ -16,6 +16,7 @@ import { BoredSheet } from '../components/BoredSheet'
 import { SeasonMini } from '../components/SeasonCard'
 import { defaultLevels, levels, matchesLevels, type Level } from '../ages'
 import { kids } from '../data/family'
+import { addDays, fmt, fmtTime, wall } from '../tz'
 
 type DayPick = 'all' | 'weekend' | number // number = days from today
 
@@ -35,18 +36,14 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
   const [lv, setLv] = useState<Level[]>(startLevels)
   const lvChanged = lv.length !== startLevels.length || lv.some((l) => !startLevels.includes(l))
 
-  const days = Array.from({ length: 14 }, (_, i) => {
-    const d = new Date(now)
-    d.setDate(now.getDate() + i)
-    return d
-  })
+  const days = Array.from({ length: 14 }, (_, i) => addDays(now, i))
 
   const live = events.filter((e) => isLive(e, now) && matchesLevels(e.grades, lv))
   const shown = events.filter((e) => {
     if (e.end < now) return false
     if (!matchesLevels(e.grades, lv)) return false
     if (cat !== 'all' && e.category !== cat) return false
-    if (day === 'weekend') return e.start.getDay() === 0 || e.start.getDay() === 6
+    if (day === 'weekend') return [0, 6].includes(wall(e.start).dow)
     if (typeof day === 'number') return sameDay(e.start, days[day])
     return true
   })
@@ -102,7 +99,7 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
                   <span className="live-tag">LIVE</span>
                 </div>
                 <span className="now-title">{e.title}</span>
-                <span className="now-meta">{hereNow(e, demo)} here now · ends {e.end.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</span>
+                <span className="now-meta">{hereNow(e, demo)} here now · ends {fmtTime(e.end)}</span>
               </button>
             ))}
           </div>
@@ -118,8 +115,8 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
         <button className={'chip' + (day === 'weekend' ? ' on' : '')} onClick={() => setDay('weekend')}>Weekend</button>
         {days.map((d, i) => (
           <button key={i} className={'chip day' + (day === i ? ' on' : '')} onClick={() => setDay(i)}>
-            <small>{i === 0 ? 'Today' : d.toLocaleDateString(undefined, { weekday: 'short' })}</small>
-            <strong>{d.getDate()}</strong>
+            <small>{i === 0 ? 'Today' : fmt(d, { weekday: 'short' })}</small>
+            <strong>{wall(d).d}</strong>
           </button>
         ))}
       </div>
@@ -162,7 +159,6 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
           <h2 className="day-head">{g.label}</h2>
           <ul className="ev-list">
             {g.items.map((e) => {
-              const c = categoryById[e.category]
               const liveNow = isLive(e, now)
               const mine = demo.going.includes(e.id)
               return (
@@ -174,8 +170,7 @@ export function Explore({ onOpen, onSeason }: { onOpen: (e: DemoEvent) => void; 
                       <strong>{e.title}</strong>
                       <span className="ev-place">{placeById[e.placeId].name}</span>
                       <span className="ev-foot">
-                        <span className="ev-cat"><Icon name={categoryIcon[e.category]} size={13} /> {e.kindName ?? c.label}</span>
-                        <span className="ev-age">{e.grades.replace('Grades ', '')}</span>
+                        <span className="ev-age">{e.grades}</span>
                         <span>{liveNow ? `${hereNow(e, demo)} here · ` : ''}{goingCount(e, demo)} going</span>
                         {mine && <span className="ev-mine"><Icon name="tick" size={13} /> You’re going</span>}
                         {spotsLabel(spotsLeft(e.capacity, goingCount(e, demo))) && <span className={'ev-spots' + (spotsLeft(e.capacity, goingCount(e, demo)) === 0 ? ' full' : '')}>{spotsLabel(spotsLeft(e.capacity, goingCount(e, demo)))}</span>}

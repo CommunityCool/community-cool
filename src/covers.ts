@@ -3,6 +3,7 @@
 
 import type { CategoryId } from './data/categories'
 import { fitsKind } from './activities.ts'
+import { wall } from './tz.ts'
 
 export type CoverStyle =
   | 'scoreboard' // school games: "CARDINALS vs VERONA · 7:15 · HOME"
@@ -85,8 +86,8 @@ export function fitSize(text: string, opts: { width?: number; charWidth?: number
 }
 
 export function clock(d: Date): { time: string; ampm: string } {
-  const h = d.getHours()
-  return { time: `${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`, ampm: h < 12 ? 'AM' : 'PM' }
+  const { h, mi } = wall(d) // Sun Prairie time
+  return { time: `${h % 12 || 12}:${String(mi).padStart(2, '0')}`, ampm: h < 12 ? 'AM' : 'PM' }
 }
 
 // One or two words saying what the event actually is, for small square tiles (owner asked: no

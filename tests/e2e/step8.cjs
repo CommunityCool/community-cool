@@ -14,9 +14,9 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('approve disabled before box:', await p.$eval('.approve .btn.primary', b => b.disabled));
   await p.click('.consent'); await p.click('.approve .btn.primary'); await p.waitForTimeout(300);
   console.log('approved:', await p.textContent('.ok-pill'));
-  // photo setting for Jordan -> from behind only; no "No photos" option any more
-  if (await p.$('.ps-opt:has-text("No photos")')) { console.log('FAIL: "No photos" option still shown'); }
-  await p.click('.kid-card >> nth=0 >> .ps-opt:has-text("behind")');
+  // Photo settings are gone (owner, Dec 18 2026): one line instead
+  if (await p.$('.photo-set')) { console.log('FAIL: a photo setting is still shown'); }
+  console.log('photo rule:', await p.textContent('.kid-card >> nth=0 >> .photo-rule'));
   // Mia chaperone
   console.log('Mia can join now:', await p.$$eval('.chap-row strong', x => x.map(n => n.textContent)));
   await p.click('.chap-row .btn'); await p.waitForTimeout(2600);
@@ -43,7 +43,7 @@ const out = '/home/user/community-cool/screenshots/';
   console.log('teen banner gone:', !(await p.$('.wait-banner')), 'wallet', await p.textContent('.pts-chip'));
   await p.click('.tab:has-text("Check in")'); await p.click('.ci-row:has-text("Hoops") .btn'); await p.waitForTimeout(2800);
   if (await p.$('.ci-primer')) { await p.evaluate(() => document.querySelector('.ci-primer .btn.primary').click()); await p.waitForTimeout(1500); }
-  console.log('teen photo badge:', await p.textContent('.photo-badge'));
+  if (await p.$('.photo-badge')) console.log('FAIL: "Photos from behind only" badge still shown');
   await p.screenshot({ path: out + 'step8-teen-badge.png' });
   await p.reload(); await p.waitForTimeout(800);
   console.log('after reload: banner', !!(await p.$('.wait-banner')), 'ok');

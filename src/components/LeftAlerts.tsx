@@ -3,6 +3,7 @@ import { updateDemo, useDemo } from '../demoState'
 import { leftWords } from '../family'
 import { useEvents } from '../useEvents'
 import { Icon } from './Icon'
+import { fmtTime } from '../tz'
 
 // Parent's choice: get an alert when their kid checks out of an event (tap or event end). Off unless the parent turns it on.
 export function LeftAlerts({ kid, name }: { kid: KidId; name: string }) {
@@ -25,7 +26,7 @@ export function LeftAlerts({ kid, name }: { kid: KidId; name: string }) {
             return (
               <li key={a.at + a.eventId}>
                 <strong><Icon name="bell" size={14} /> {first} {leftWords[a.reason]} {e?.title ?? 'an event'}</strong>
-                <span>{new Date(a.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+                <span>{fmtTime(a.at)}</span>
               </li>
             )
           })}
